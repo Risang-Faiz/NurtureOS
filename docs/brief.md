@@ -170,3 +170,16 @@ layer and never hard-code content.
 - Sky keyframes (`src/engine/palette.ts`): Morning 0, Noon 0.25, Afternoon 0.5, Golden hour 0.65,
   Sunset 0.8, Night 1.
 - Reduced motion: Lenis is off (native scroll); the sky still follows scroll because the visitor drives it.
+
+### 10.6 Phase 2 as built so far
+- The engine now blends a whole **world state** per section, not only time: `t`, `horizon`
+  (screen-y of the horizon), `eye` (camera height), `cloudBase/cloudHeight/cloudAlpha`, `slice`
+  (0 whole bank → 1 sliced strips → >1 strips drift away), `arc` and `labels` (overlay opacities).
+  Values per chapter live in `src/engine/schedule.ts`.
+- Story of the first two chapters: Opening = above a sea of clouds looking up, sun rising, sun arc
+  draws itself, greeting with Jakarta's real time. Hello = the bank slices into strips (ref 2) with
+  skills as vertical serif-italic labels and ✦ sparkles, the camera drops to the grass, the name rises.
+  Scrolling on, the strips float away and the meadow opens up.
+- Sun path is a smooth arc derived from the hill clock (sunrise 06.00, sunset 18.36), shared by the
+  WebGL sun and the SVG arc (`src/engine/projection.ts`).
+- Microcopy lives in `src/content/copy.ts`.

@@ -1,8 +1,10 @@
 /**
- * Home — Phase 1 skeleton. Each chapter is an empty, full-height section that
- * tells the sky engine what time it is there, so the whole morning → sunset
- * journey can be scrolled and checked. Real sections arrive in Phase 2.
+ * Home — one long scroll; scroll = time of day.
+ * Built section by section in Phase 2. Chapters not built yet render as empty
+ * placeholders so the whole morning → sunset journey can still be scrolled.
  */
+import { Hero } from "@/components/home/Hero";
+import { Opening } from "@/components/home/Opening";
 import { getProfile } from "@/content";
 import { timeLabel } from "@/engine/palette";
 import { HOME_CHAPTERS } from "@/engine/schedule";
@@ -13,11 +15,14 @@ export default async function Home() {
 
   return (
     <main>
-      {HOME_CHAPTERS.map((c) => (
+      <Opening profile={profile} />
+      <Hero profile={profile} />
+
+      {HOME_CHAPTERS.slice(2).map((c) => (
         <SkySection
           key={c.id}
           id={c.id}
-          t={c.t}
+          world={c.world}
           aria-label={c.title}
           className="relative flex min-h-[110svh] flex-col justify-between px-6 py-8 text-[var(--on-sky)] md:px-12"
         >
@@ -25,14 +30,9 @@ export default async function Home() {
             <span>
               {c.number} / {c.title}
             </span>
-            <span>{timeLabel(c.t)}</span>
+            <span>{timeLabel(c.world.t)}</span>
           </div>
-
-          {c.id === "hero" && (
-            <h1 className="text-display font-medium">{profile.name}</h1>
-          )}
-
-          <p className="meta-label opacity-60">Phase 1 skeleton · scroll to move time</p>
+          <p className="meta-label opacity-60">Coming next in Phase 2</p>
         </SkySection>
       ))}
     </main>
