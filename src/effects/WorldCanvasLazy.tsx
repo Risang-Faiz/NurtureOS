@@ -1,13 +1,13 @@
 "use client";
 /**
- * Loads the WebGL sky only in the browser and only after first paint, so the
- * CSS sky shows instantly and three.js never blocks the page. If WebGL is not
+ * Loads the WebGL world only in the browser and only after first paint, so the
+ * CSS sky shows instantly and three.js never blocks the page. If WebGL2 is not
  * available the CSS sky simply stays.
  */
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
-const SkyCanvas = dynamic(() => import("./SkyCanvas"), { ssr: false });
+const WorldCanvas = dynamic(() => import("./WorldCanvas"), { ssr: false });
 
 function hasWebGL2() {
   try {
@@ -17,7 +17,7 @@ function hasWebGL2() {
   }
 }
 
-export function SkyCanvasLazy() {
+export function WorldCanvasLazy() {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -32,5 +32,5 @@ export function SkyCanvasLazy() {
     return () => clearTimeout(id);
   }, []);
 
-  return enabled ? <SkyCanvas /> : null;
+  return enabled ? <WorldCanvas /> : null;
 }
