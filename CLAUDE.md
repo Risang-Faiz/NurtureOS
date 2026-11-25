@@ -5,12 +5,11 @@ brief, prd.md, design-brief.md or start prompt). If this file and the brief disa
 
 ## How we work
 - Talk to the owner in **Bahasa Indonesia**, plain words, no unexplained jargon.
-- Small, inspectable steps. Never wholesale rewrites. Stop for review after each step of each phase.
+- Small, inspectable steps. Never wholesale rewrites. Commit each working step; stop for the owner's review after each phase.
 - Plan → wait for OK → build → self-check (typecheck, lint, build) → report what changed and where to look.
-- Commit after each working step (git is initialised at the start of Phase 1).
 - Don't start a dev server or browser test without asking first.
 - Be honest: flag risks, heavy effects and conflicts instead of silently complying.
-- Current phase: **Step 0 done, waiting for OK before Phase 1.**
+- Current phase: **Phase 1 (Foundation) built, waiting for the owner's review before Phase 2.**
 - ZettBOT.md (workflow plugin switch) is present: its plan → approval → execute flow applies, but
   docs/brief.md replaces its prd.md, and its Google Apps Script / Sheets rules do not apply here.
 
@@ -53,4 +52,12 @@ src/
 - Readable contrast over the sky, visible keyboard focus, alt text on every image, SEO + OG image per page.
 
 ## Commands
-(filled in once Phase 1 scaffolds the project)
+- `npm run dev`: dev server on http://localhost:3000 (dev-only extras: /tokens page + sky time slider)
+- `npm run build`: production build (must pass before every commit)
+- `npm run lint`: ESLint. `npx tsc --noEmit` works after a build/dev run (route types are generated).
+
+## Next.js 16 notes
+- Read `node_modules/next/dist/docs/` before using an API (see AGENTS.md); this version has breaking changes.
+- `cacheComponents` + `partialPrefetching` are on. Content functions get `'use cache'` + `cacheTag` in Phase 4.
+- Hidden routes stay mounted inside `<Activity>` (effects clean up, DOM may remain), so the sky engine
+  registers sections from effects, never from DOM queries.

@@ -1,26 +1,175 @@
 @import "tailwindcss";
 
+/* ──────────────────────────────────────────────────────────────
+   Design tokens. Static tokens live here (single source).
+   Time-of-day colours live in src/engine/palette.ts and arrive as
+   the live --sky-* / --sun-* / --light-* variables set by the sky engine.
+   ────────────────────────────────────────────────────────────── */
+
+/* "static" keeps every token as a CSS variable even when unused, so shaders,
+   inline styles and the /tokens page can always read them. */
+@theme static {
+  /* Sky */
+  --color-sky-900: #0a2a8f;
+  --color-sky-700: #0b3fd4; /* cobalt */
+  --color-sky-500: #3d7cf0;
+  --color-sky-300: #8fb3ee;
+  --color-sky-100: #d6e2f7; /* pale haze */
+  --color-haze-lilac: #ddd6ee;
+
+  /* Grass */
+  --color-grass-100: #e2f2bd;
+  --color-grass-300: #a8d86a; /* fresh spring */
+  --color-grass-500: #6fae3a;
+  --color-grass-700: #3f7a26; /* deep meadow */
+  --color-grass-900: #1f4416;
+
+  /* Light */
+  --color-cloud: #f7f8fb;
+  --color-sun-200: #fff1c2;
+  --color-sun-400: #ffd36b; /* warm sunlight */
+  --color-sun-600: #f5a93b;
+
+  /* Sunset */
+  --color-peach: #ffb48a;
+  --color-blush: #f59bb0;
+  --color-dusk: #6b5ca5;
+
+  /* Night */
+  --color-night-900: #071a1f;
+  --color-night-700: #0e2a2a; /* navy-green */
+  --color-night-500: #1d4040;
+
+  /* Ink */
+  --color-ink: #0f1a2b;
+  --color-ink-soft: #3b4a63;
+
+  /* Type */
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+
+  --text-meta: 0.6875rem;
+  --text-meta--letter-spacing: 0.2em;
+  --text-meta--line-height: 1.4;
+  --text-display: clamp(4.5rem, 15vw, 15rem);
+  --text-display--line-height: 0.86;
+  --text-display--letter-spacing: -0.045em;
+  --text-headline: clamp(2.25rem, 5.5vw, 4.75rem);
+  --text-headline--line-height: 0.98;
+  --text-headline--letter-spacing: -0.03em;
+
+  /* Shape */
+  --radius-card: 2rem;
+  --radius-pill: 999px;
+
+  /* Shadow follows the sun (see --light-x / --light-y below). */
+  --shadow-card: var(--light-x) var(--light-y) 48px -16px rgb(15 26 43 / 0.28), 0 1px 0 0 rgb(255 255 255 / 0.6) inset;
+  --shadow-lift: calc(var(--light-x) * 1.6) calc(var(--light-y) * 1.8) 64px -18px rgb(15 26 43 / 0.32), 0 1px 0 0 rgb(255 255 255 / 0.6) inset;
+
+  /* Motion */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-drift: cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* Live time-of-day variables. These defaults equal "morning" so the first
+   paint already looks right before any JavaScript runs. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --sky-t: 0;
+  --sky-zenith: #3566d6;
+  --sky-mid: #8bb0ea;
+  --sky-horizon: #f3dccb;
+  --sun-color: #fff1c9;
+  --sun-x: 0.18;
+  --sun-y: 0.22;
+  --grass-tint: #9fcf5e;
+  --light-x: 10px;
+  --light-y: 20px;
+  --on-sky: #ffffff;
+
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--sky-zenith);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100dvh;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* The CSS sky: shows instantly, and stays as the calm fallback under WebGL. */
+  background: linear-gradient(
+      to bottom,
+      var(--sky-zenith) 0%,
+      var(--sky-mid) 55%,
+      var(--sky-horizon) 100%
+    )
+    fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tiny wide-tracked meta label (ref 1). */
+@utility meta-label {
+  font-size: var(--text-meta);
+  letter-spacing: var(--text-meta--letter-spacing);
+  line-height: var(--text-meta--line-height);
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* The one serif-italic word in a grotesk headline (ref 12). */
+@utility serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Frosted floating card (ref 10). */
+@utility frost-card {
+  border-radius: var(--radius-card);
+  background: rgb(255 255 255 / 0.62);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: var(--shadow-card);
+}
+
+/* Keyboard focus that is visible on both sky and cards. */
+:focus-visible {
+  outline: 2px solid var(--color-sun-400);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--color-sun-400);
+  color: var(--color-ink);
+}
+
+/* Calm version: no smooth-scroll easing, no CSS animation or transition. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Lenis recommended base styles. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }

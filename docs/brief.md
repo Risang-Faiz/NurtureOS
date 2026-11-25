@@ -2,7 +2,7 @@
 
 > Source: POLARIS-PROMPT-v2.md (cleaned up). This file replaces every earlier Polaris brief
 > (POLARIS-START-PROMPT.md, older CLAUDE.md, docs/design-brief.md, prd.md).
-> Section 10 holds the Step 0 proposals; they become part of the brief only after the owner's OK.
+> Section 10 holds the Step 0 decisions, approved by the owner on 2026-11-25.
 
 ---
 
@@ -115,7 +115,7 @@ layer and never hard-code content.
 
 ---
 
-## 10. Step 0 proposals (PENDING owner OK)
+## 10. Step 0 decisions (approved 2026-11-25)
 
 ### 10.1 Architecture
 - **One world canvas.** A single fixed R3F canvas behind the page renders sky, sun, clouds, hill and grass.
@@ -155,5 +155,18 @@ layer and never hard-code content.
   socials `{ label, url }`, `resumeUrl` (optional).
 - SiteSettings: `secretEnabled`, `soundDefaultOn`, `secretPath`.
 
-### 10.4 Open questions for the owner
-See the Step 0 reply in chat; answers get folded back into this file.
+### 10.4 Defaults in use until the owner says otherwise
+- Live greeting uses Jakarta's real time; the sky still always starts at morning (part of the story).
+- Secret page at a fixed path (`/night`, stored in `SiteSettings.secretPath`), switchable from /admin.
+- Database: Supabase + Drizzle.
+- Portrait, audio, scribbles: placeholders until the owner provides real ones.
+- Fonts: Instrument Sans (grotesk) + Instrument Serif Italic (accent), via next/font.
+- Domain: not decided yet.
+- `Design References/` is git-ignored (third-party images, not ours to publish).
+
+### 10.5 Phase 1 as built
+- Sky time per home chapter (`src/engine/schedule.ts`): Opening 0, Hello 0.08, Contents 0.25,
+  About 0.42, Work 0.6, Thanks 0.8. Night (1.0) is reserved for the secret page.
+- Sky keyframes (`src/engine/palette.ts`): Morning 0, Noon 0.25, Afternoon 0.5, Golden hour 0.65,
+  Sunset 0.8, Night 1.
+- Reduced motion: Lenis is off (native scroll); the sky still follows scroll because the visitor drives it.
