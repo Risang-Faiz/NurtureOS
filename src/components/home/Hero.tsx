@@ -4,6 +4,7 @@
  * down to the grass; the scene then holds (sticky) so the moment can breathe.
  * Vertical labels on the strips come from the profile's skills.
  */
+import { Emphasis } from "@/components/Emphasis";
 import type { Profile } from "@/content/types";
 import { CloudSliceOverlay } from "@/effects/CloudSliceOverlay";
 import { SplitRise } from "@/effects/SplitRise";
@@ -28,7 +29,7 @@ export function Hero({ profile }: { profile: Pick<Profile, "name" | "headline" |
           className="text-display mt-3 -ml-[0.04em] font-semibold drop-shadow-[0_2px_24px_rgb(10_42_143/0.18)]"
         />
         <p className="mt-5 max-w-md text-lg leading-snug font-medium drop-shadow-[0_1px_10px_rgb(10_42_143/0.45)] md:text-xl">
-          {profile.headline}
+          <Emphasis text={profile.headline} />
         </p>
       </div>
     </SkySection>

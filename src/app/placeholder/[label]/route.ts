@@ -26,8 +26,18 @@ export async function GET(request: Request, ctx: RouteContext<"/placeholder/[lab
     </linearGradient>
   </defs>
   <rect width="100%" height="100%" fill="url(#g)"/>
-  <text x="50%" y="42%" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${fontSize}" fill="#fff" opacity="0.92">${text}</text>
-  <text x="50%" y="42%" dy="${fontSize * 1.4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${Math.round(fontSize * 0.38)}" letter-spacing="${fontSize * 0.08}" fill="#fff" opacity="0.7">PLACEHOLDER · ${w}×${h}</text>
+  ${
+    // A head-and-shoulders silhouette for portrait placeholders, so the dither
+    // effect has a recognisable shape to assemble.
+    /portrait/i.test(text)
+      ? `<g fill="#f3dccb" opacity="0.95">
+    <circle cx="${w * 0.5}" cy="${h * 0.4}" r="${w * 0.17}"/>
+    <path d="M ${w * 0.16} ${h} C ${w * 0.18} ${h * 0.7} ${w * 0.32} ${h * 0.6} ${w * 0.5} ${h * 0.6} C ${w * 0.68} ${h * 0.6} ${w * 0.82} ${h * 0.7} ${w * 0.84} ${h} Z"/>
+  </g>`
+      : ""
+  }
+  <text x="50%" y="${/portrait/i.test(text) ? "12%" : "42%"}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${fontSize}" fill="#fff" opacity="0.92">${text}</text>
+  <text x="50%" y="${/portrait/i.test(text) ? "12%" : "42%"}" dy="${fontSize * 1.4}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${Math.round(fontSize * 0.38)}" letter-spacing="${fontSize * 0.08}" fill="#fff" opacity="0.7">PLACEHOLDER · ${w}×${h}</text>
 </svg>`;
 
   return new Response(svg, {

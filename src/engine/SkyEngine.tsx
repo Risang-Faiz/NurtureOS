@@ -49,7 +49,8 @@ function blend(points: Point[], y: number, fallback: number): number {
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i];
     const b = points[i + 1];
-    if (y <= b.y) return a.v + ((y - a.y) / (b.y - a.y)) * (b.v - a.v);
+    // Same y (e.g. measured before layout settled) would be 0/0 = NaN.
+    if (y <= b.y) return b.y - a.y < 1e-6 ? b.v : a.v + ((y - a.y) / (b.y - a.y)) * (b.v - a.v);
   }
   return last.v;
 }

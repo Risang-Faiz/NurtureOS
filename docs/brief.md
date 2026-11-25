@@ -189,3 +189,10 @@ layer and never hard-code content.
   record; clicking jumps there (Lenis). The record spins faster while the page scrolls and only
   animates while on screen. The list is the keyboard/screen-reader path; the SVG is aria-hidden.
   Bottom meta row: name · Portfolio · N projects · year range (from content).
+- About (afternoon, on the hill): floating cards over the meadow (ref 10). Dark portrait card where
+  the photo assembles from dithered "+" crosses and scatters under the cursor
+  (`src/effects/DitherPortrait.tsx`, 2D canvas, runs only while moving). White bio card
+  "Hi, I'm *Name*", meadow-tinted glass cards for skills and "Currently" (pulsing dot), white
+  "Based in" card with live local time. Cards rise from the grass once, then drift gently.
+- Text fields support `*word*` to set one word in serif italic (`src/components/Emphasis.tsx`);
+  the seed headline uses it. Owner can do the same from /admin later.

@@ -27,7 +27,7 @@ const story = (title: string) => `## The problem
 
 export const seedProfile: Profile = {
   name: "Polaris",
-  headline: "Placeholder headline — designer & developer who likes making things move",
+  headline: "Placeholder headline — designer & developer who likes making things *move*",
   bio: "Placeholder bio. Two or three honest sentences about who I am, what I make and why. Replace me in /admin.",
   skills: ["Placeholder skill A", "Placeholder skill B", "Placeholder skill C", "Placeholder skill D"],
   portrait: placeholder("Portrait", 900, 1200),

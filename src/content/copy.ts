@@ -40,4 +40,13 @@ export const copy = {
       projects: (n: number) => `${n} ${n === 1 ? "project" : "projects"}`,
     },
   },
+  about: {
+    /** *word* = the one serif-italic word (ref 12). */
+    title: (name: string) => `Hi, I'm *${name}*`,
+    currently: "Currently",
+    skills: "Things I like working with",
+    basedIn: "Based in",
+    localNow: (time: string) => `it's ${time} there right now :)`,
+    portraitHint: "psst, try hovering",
+  },
 } as const;

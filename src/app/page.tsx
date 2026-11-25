@@ -3,6 +3,7 @@
  * Built section by section in Phase 2. Chapters not built yet render as empty
  * placeholders so the whole morning → sunset journey can still be scrolled.
  */
+import { About } from "@/components/home/About";
 import { Contents } from "@/components/home/Contents";
 import { Hero } from "@/components/home/Hero";
 import { Opening } from "@/components/home/Opening";
@@ -31,7 +32,9 @@ export default async function Home() {
         projectCount={projects.length}
       />
 
-      {HOME_CHAPTERS.slice(3).map((c) => (
+      <About profile={profile} />
+
+      {HOME_CHAPTERS.slice(4).map((c) => (
         <SkySection
           key={c.id}
           id={c.id}
