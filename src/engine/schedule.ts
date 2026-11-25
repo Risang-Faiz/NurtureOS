@@ -41,3 +41,15 @@ export const HOME_CHAPTERS = [
 ] as const satisfies readonly Chapter[];
 
 export type ChapterId = (typeof HOME_CHAPTERS)[number]["id"];
+
+/**
+ * A project page is a quiet afternoon on the hill: the title in open sky,
+ * the story laid out on the grass, and the light turns golden by the time you
+ * reach "next project". Every channel is set at the top so nothing leaks in
+ * from the defaults.
+ */
+export const PROJECT_WORLD = {
+  top: { t: 0.45, horizon: 0.14, eye: 1.3, cloudBase: 0.75, cloudHeight: 0.3, cloudAlpha: 0, slice: 1.6, arc: 0, labels: 0, star: 0 },
+  story: { t: 0.55, horizon: 0.62, eye: 1.5 },
+  next: { t: 0.68, horizon: 0.2, eye: 1.2 },
+} as const satisfies Record<string, Partial<WorldState>>;

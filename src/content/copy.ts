@@ -67,4 +67,21 @@ export const copy = {
     intro: "A few favourites, planted on the hill. Each one has a story inside.",
     view: "View project",
   },
+  project: {
+    back: "Back to the hill",
+    /** "Project 02 / 05" */
+    position: (n: number, total: number) =>
+      `Project ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
+    year: "Year",
+    role: "Role",
+    tags: "Tags",
+    story: "The story",
+    process: "From the sketchbook",
+    links: "Have a look",
+    next: "Next up",
+    allWork: "All work",
+    hello: "Liked this one? Say hi",
+    notFoundTitle: "This path *wanders off* the hill",
+    notFoundLead: "There's no project here (yet). Maybe it moved, or was never planted.",
+  },
 } as const;

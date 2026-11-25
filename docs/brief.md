@@ -201,7 +201,7 @@ layer and never hard-code content.
   is drawn through the cards as you scroll, shimmering lime → pink → lilac → sky; a ring at each
   card fills as the thread reaches it. Hover/focus lifts the card and bends the WebGL grass away
   from its bottom edge (`src/engine/grass-push.ts` → Meadow shader). Cards link to
-  `/work/[slug]` (page arrives in Phase 3; links 404 until then).
+  `/work/[slug]` (built in Phase 3, see 10.8).
 - Work cards (revised): a "print" pinned to the hill. Cover framed inside a warm paper card,
   card tilted ±1.3–1.5° (hand-placed, ref 14) and straightening on hover, meta row
   "01 — 2026" on the cover, big title, round arrow that turns on hover, tags in serif italic
@@ -233,3 +233,30 @@ layer and never hard-code content.
   (5) login: generic error, max 5 failures per 15 min per client (hashed key in DB);
   (6) RLS enabled on every table with no policies, so nothing but the server's own DB role can
   read or write (matters on Supabase, whose REST API is public); (7) secrets only in env vars.
+
+### 10.8 Phase 3 as built: project page + cloud-slice transitions
+- `/work/[slug]` (`src/components/project/ProjectView.tsx`), one template for every project:
+  back pill + "Project 02 / 05" → meta (year — role), huge title, summary, Year/Role/Tags card →
+  **dither cover reveal** (`src/effects/DitherCover.tsx`: the cover assembles from pixel crosses on
+  a dark frame, then the real photo fades in; reduced motion shows the photo straight away) →
+  the story on a paper sheet over the grass → links → "Next up" with a peek of the next cover →
+  "All work" + "Liked this one? Say hi" (mailto).
+- The story is the project's markdown split at each `## Heading` into numbered chapters
+  (`src/components/project/story.ts`), heading on the left (sticky on desktop), text on the right.
+  The gallery ("From the sketchbook") goes right after the chapter whose heading mentions
+  process / making / sketch, otherwise after the whole story. Raw HTML in markdown is never
+  rendered; external links open in a new tab.
+- Sky on a project page (`PROJECT_WORLD` in `src/engine/schedule.ts`): afternoon with the title in
+  open sky → the story over the grass → golden hour at "Next up".
+- Published projects are prerendered at build; a project added later from /admin renders on its
+  first visit, then is cached. Unknown or unpublished slugs show a friendly "wanders off the hill"
+  page (marked `noindex`). Each page has its own title, description and share image (the cover).
+  `SITE_URL` (optional on Vercel) makes share-image links absolute.
+- **Cloud-slice page transitions** (`src/effects/CloudSliceTransition.tsx` +
+  `src/components/TransitionLink.tsx`): 8 vertical strips of one cloud picture (tinted by the live
+  sky) slide in from above and below until the screen is covered, the destination's name shows on
+  the cloud, the route changes underneath, the page jumps to the top or to `#work`, then the
+  strips slide away. Ctrl/⌘/middle-click still open new tabs; reduced motion = plain navigation.
+  Used by the Work cards, "Back to the hill", "Next up" and "All work".
+- Coming back to the home page no longer replays the opening veil and greeting animation
+  (`<html data-opened>` after the first route change).

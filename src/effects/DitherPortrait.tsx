@@ -2,7 +2,8 @@
 /**
  * DitherPortrait — an image that assembles itself from glowing pixel crosses
  * (ref 12). One of the max-3 "special moments": portrait, project covers,
- * secret page.
+ * secret page. Used by the About portrait, and by DitherCover for project
+ * covers (assemble first, then the real photo fades in).
  *
  * How it works:
  * - The image is drawn small into an offscreen canvas (one pixel per cell,
@@ -51,15 +52,22 @@ export function DitherPortrait({
   alt,
   className = "",
   cell = 7,
+  onAssembled,
 }: {
   src: string;
   alt: string;
   className?: string;
   /** Size of one pixel cell in CSS px. */
   cell?: number;
+  /** Called once the picture has assembled (or right away if it can't: reduced motion, no CORS, load error). */
+  onAssembled?: () => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const onAssembledRef = useRef(onAssembled);
+  useEffect(() => {
+    onAssembledRef.current = onAssembled;
+  }, [onAssembled]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -80,6 +88,12 @@ export function DitherPortrait({
     let cellPx = cell;
     let img: HTMLImageElement | null = null;
     let cancelled = false;
+    let reported = false;
+    const report = () => {
+      if (reported || cancelled) return;
+      reported = true;
+      onAssembledRef.current?.();
+    };
 
     const build = () => {
       if (!img) return;
@@ -107,7 +121,8 @@ export function DitherPortrait({
       try {
         data = octx.getImageData(0, 0, cols, rows).data;
       } catch {
-        return; // tainted (no CORS): leave the card empty rather than crash
+        report(); // tainted (no CORS): leave the canvas empty rather than crash
+        return;
       }
 
       const ox = (w - cols * cellPx) / 2 + cellPx / 2;
@@ -192,7 +207,10 @@ export function DitherPortrait({
         }
       }
       ctx.globalAlpha = 1;
-      if (!assembled && done && start >= 0) assembled = true;
+      if (!assembled && done && start >= 0) {
+        assembled = true;
+        report();
+      }
       return !assembled || moving || pointer !== null;
     };
 
@@ -234,10 +252,14 @@ export function DitherPortrait({
     img.onload = () => {
       if (cancelled) return;
       build();
-      if (reduced) draw(performance.now());
+      if (reduced) {
+        draw(performance.now());
+        report();
+      }
       io.observe(wrap);
       ro.observe(wrap);
     };
+    img.onerror = report;
     img.src = src;
 
     if (!reduced) {

@@ -14,7 +14,8 @@ import { gsap, ScrollTrigger } from "./gsap";
 import { usePrefersReducedMotion } from "./reduced-motion";
 
 type ScrollTarget = string | number | HTMLElement;
-type ScrollApi = { scrollTo: (target: ScrollTarget, opts?: { offset?: number }) => void };
+/** `immediate` jumps without the glide (used by page transitions while the screen is covered). */
+type ScrollApi = { scrollTo: (target: ScrollTarget, opts?: { offset?: number; immediate?: boolean }) => void };
 
 const ScrollContext = createContext<ScrollApi>({ scrollTo: () => {} });
 
@@ -48,13 +49,15 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     const offset = opts?.offset ?? 0;
     const lenis = lenisRef.current;
     if (lenis) {
-      lenis.scrollTo(target, { offset, duration: 1.6 });
+      // After a route change the page height is new; Lenis would clamp to the old one.
+      if (opts?.immediate) lenis.resize();
+      lenis.scrollTo(target, opts?.immediate ? { offset, immediate: true, force: true } : { offset, duration: 1.6 });
       return;
     }
     // Native fallback (reduced motion): instant jump.
     const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
     const y = typeof el === "number" ? el : el ? el.getBoundingClientRect().top + window.scrollY : 0;
-    window.scrollTo({ top: y + offset, behavior: "auto" });
+    window.scrollTo({ top: y + offset, behavior: "instant" });
   }, []);
 
   const api = useMemo(() => ({ scrollTo }), [scrollTo]);

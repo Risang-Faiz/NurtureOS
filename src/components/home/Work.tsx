@@ -7,13 +7,13 @@
  *   and the thread runs down the left edge.
  * - Hover / focus: the card lifts, its cover eases in, and the WebGL grass
  *   around its bottom edge bends away (engine/grass-push.ts).
- * - Click: the project page (/work/[slug], built in Phase 3).
+ * - Click: the project page (/work/[slug]), through the cloud-slice transition.
  * - Cards rise out of the grass once as they come into view.
  */
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Emphasis } from "@/components/Emphasis";
+import { TransitionLink } from "@/components/TransitionLink";
 import { copy } from "@/content/copy";
 import type { Project } from "@/content/types";
 import { IridescentThread } from "@/effects/IridescentThread";
@@ -21,15 +21,13 @@ import { Sparkle } from "@/effects/Sparkle";
 import { grassPush } from "@/engine/grass-push";
 import { HOME_CHAPTERS } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
+import { skipOptimizer } from "@/lib/images";
 import { gsap } from "@/lib/motion/gsap";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 
 const chapter = HOME_CHAPTERS[4];
 
 export type WorkCard = Pick<Project, "slug" | "title" | "year" | "role" | "tags" | "summary" | "cover">;
-
-/** Generated placeholders / SVGs skip the image optimizer. */
-const unoptimized = (url: string) => url.startsWith("/placeholder/") || url.endsWith(".svg");
 
 /**
  * One project, as a print pinned to the hill: the cover is framed inside a
@@ -53,8 +51,9 @@ function ProjectCard({ project, index }: { project: WorkCard; index: number }) {
         className={`absolute top-10 left-[1.4rem] size-1 md:top-[32%] ${left ? "md:left-auto md:-right-20" : "md:-left-20"}`}
       />
       <div className="drift" style={{ animationDelay: `${-index * 1.7}s` }}>
-        <Link
+        <TransitionLink
           href={`/work/${project.slug}`}
+          transitionLabel={project.title}
           onPointerEnter={(e) => grassPush.set(e.currentTarget)}
           onPointerLeave={(e) => grassPush.clear(e.currentTarget)}
           onFocus={(e) => grassPush.set(e.currentTarget)}
@@ -69,7 +68,7 @@ function ProjectCard({ project, index }: { project: WorkCard; index: number }) {
               alt={project.cover.alt}
               width={project.cover.width}
               height={project.cover.height}
-              unoptimized={unoptimized(project.cover.url)}
+              unoptimized={skipOptimizer(project.cover.url)}
               sizes="(min-width: 768px) 52vw, 100vw"
               className="h-full w-full object-cover transition duration-[1.2s] ease-soft group-hover:scale-[1.04]"
             />
@@ -115,7 +114,7 @@ function ProjectCard({ project, index }: { project: WorkCard; index: number }) {
             )}
             <span className="sr-only">{copy.work.view}</span>
           </div>
-        </Link>
+        </TransitionLink>
       </div>
     </li>
   );
