@@ -65,9 +65,10 @@ const fragment = /* glsl */ `
     float low = 1.0 - clamp(uSunPos.y, 0.0, 1.0);          // 1 when sun sits on the horizon
     float visible = smoothstep(-0.25, 0.02, uSunPos.y);     // fades out after sunset
 
-    float glow = exp(-dist * mix(5.0, 3.2, low)) * mix(0.35, 0.6, low);
-    float disc = smoothstep(0.034, 0.028, dist);
-    float wash = exp(-pow(y / 0.35, 2.0)) * low * 0.45;      // warm band along the horizon
+    // Kept calm on purpose (ref 1): a soft halo, not a lens flare.
+    float glow = exp(-dist * mix(7.0, 4.5, low)) * mix(0.16, 0.32, low);
+    float disc = smoothstep(0.026, 0.021, dist);
+    float wash = exp(-pow(y / 0.28, 2.0)) * low * low * 0.22; // warm band along the horizon
 
     col += uSun * (glow + wash) * visible;
     col = mix(col, uSun * 1.1 + 0.05, disc * visible);

@@ -89,22 +89,19 @@
   color-scheme: light;
 }
 
+/* The CSS sky: shows instantly, and stays as the calm fallback under WebGL.
+   It lives on <html> (the root background is painted BELOW negative z-index
+   layers), so the fixed WebGL canvas at -z-10 can sit on top of it. <body>
+   must stay transparent or it would cover the canvas. */
 html {
-  background: var(--sky-zenith);
+  background: var(--sky-zenith)
+    linear-gradient(to bottom, var(--sky-zenith) 0%, var(--sky-mid) 55%, var(--sky-horizon) 100%) fixed;
 }
 
 body {
   min-height: 100dvh;
   color: var(--color-ink);
   font-family: var(--font-sans);
-  /* The CSS sky: shows instantly, and stays as the calm fallback under WebGL. */
-  background: linear-gradient(
-      to bottom,
-      var(--sky-zenith) 0%,
-      var(--sky-mid) 55%,
-      var(--sky-horizon) 100%
-    )
-    fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

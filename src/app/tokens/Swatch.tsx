@@ -35,8 +35,9 @@ export function LiveVar({ name }: { name: string }) {
   const [value, setValue] = useState("");
   useEffect(() => {
     // Read after the engine's rAF write.
+    // Computed style: covers both engine-written values and static defaults.
     const id = requestAnimationFrame(() =>
-      setValue(document.documentElement.style.getPropertyValue(name).trim()),
+      setValue(getComputedStyle(document.documentElement).getPropertyValue(name).trim()),
     );
     return () => cancelAnimationFrame(id);
   }, [name, t]);
