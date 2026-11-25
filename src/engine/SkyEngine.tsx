@@ -1,17 +1,18 @@
 "use client";
 /**
- * SkyEngine — turns scroll position into time of day, and time of day into
- * CSS variables.
+ * SkyEngine — turns scroll position into the state of the world, and the time
+ * of day into CSS variables.
  *
  * How it works:
- * 1. Every <SkySection t> is measured once (and again on resize): we store the
- *    page-Y of its vertical middle.
- * 2. Each GSAP tick, the middle of the viewport is compared with those points;
- *    the time is blended linearly between the two nearest sections and clamped
- *    at both ends. Nothing is recomputed while the page is still.
- * 3. Whenever the time changes, `sampleSky(t)` gives the colours / sun position
- *    and we write them to :root as --sky-*, --sun-*, --light-*, --grass-tint.
- *    CSS (card shadows, the fallback sky) and the WebGL sky both follow.
+ * 1. Every <SkySection world> is measured once (and again on resize): we store
+ *    the page-Y of its vertical middle and the channels it sets.
+ * 2. Each GSAP tick, the middle of the viewport is compared with those points.
+ *    For each channel, the value is blended linearly between the two nearest
+ *    sections that define it, clamped at both ends. Nothing is recomputed while
+ *    the page is still.
+ * 3. When the time of day changes, `sampleSky(t)` gives colours and sun
+ *    position, written to :root as --sky-*, --sun-*, --light-*, --grass-tint.
+ *    CSS (card shadows, the fallback sky) and WebGL both follow.
  *
  * Renders nothing.
  */
@@ -19,9 +20,9 @@ import { useEffect } from "react";
 import { gsap } from "@/lib/motion/gsap";
 import { linearToHex, sampleSky } from "./palette";
 import { sectionRegistry } from "./sections";
-import { timeStore } from "./time-store";
+import { WORLD_CHANNELS, WORLD_DEFAULTS, worldStore, type WorldChannel, type WorldState } from "./world-store";
 
-type Point = { y: number; t: number };
+type Point = { y: number; v: number };
 
 export function writeSkyVars(t: number, root: HTMLElement = document.documentElement) {
   const s = sampleSky(t);
@@ -40,41 +41,45 @@ export function writeSkyVars(t: number, root: HTMLElement = document.documentEle
   st.setProperty("--light-y", `${(12 + (1 - height) * 16).toFixed(1)}px`);
 }
 
+function blend(points: Point[], y: number, fallback: number): number {
+  if (points.length === 0) return fallback;
+  if (y <= points[0].y) return points[0].v;
+  const last = points[points.length - 1];
+  if (y >= last.y) return last.v;
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    if (y <= b.y) return a.v + ((y - a.y) / (b.y - a.y)) * (b.v - a.v);
+  }
+  return last.v;
+}
+
 export function SkyEngine() {
   useEffect(() => {
-    let points: Point[] = [];
-    let still: number | null = null;
+    const channels = {} as Record<WorldChannel, Point[]>;
+    let still: Partial<WorldState> | null = null;
     let lastVersion = -1;
     let dirty = true;
-    let lastY = -1;
+    let lastY = Number.NaN;
+    const next: WorldState = { ...WORLD_DEFAULTS };
 
     const measure = () => {
       still = null;
-      const pts: Point[] = [];
-      for (const { el, t } of sectionRegistry.list()) {
-        if (el.dataset.skyStill !== undefined) {
-          still = t;
+      for (const k of WORLD_CHANNELS) channels[k] = [];
+      for (const { el, values, still: isStill } of sectionRegistry.list()) {
+        if (isStill) {
+          still = values;
           continue;
         }
         const r = el.getBoundingClientRect();
         if (r.height === 0) continue; // hidden (e.g. inactive route)
-        pts.push({ y: r.top + window.scrollY + r.height / 2, t });
+        const y = r.top + window.scrollY + r.height / 2;
+        for (const k of WORLD_CHANNELS) {
+          const v = values[k];
+          if (v !== undefined) channels[k].push({ y, v });
+        }
       }
-      points = pts.sort((a, b) => a.y - b.y);
-    };
-
-    const timeAt = (y: number): number => {
-      if (still !== null) return still;
-      if (points.length === 0) return 0;
-      if (y <= points[0].y) return points[0].t;
-      const last = points[points.length - 1];
-      if (y >= last.y) return last.t;
-      for (let i = 0; i < points.length - 1; i++) {
-        const a = points[i];
-        const b = points[i + 1];
-        if (y <= b.y) return a.t + ((y - a.y) / (b.y - a.y)) * (b.t - a.t);
-      }
-      return last.t;
+      for (const k of WORLD_CHANNELS) channels[k].sort((a, b) => a.y - b.y);
     };
 
     const tick = () => {
@@ -86,12 +91,16 @@ export function SkyEngine() {
       if (dirty) {
         measure();
         dirty = false;
-        lastY = -1;
+        lastY = Number.NaN;
       }
       const y = window.scrollY + window.innerHeight / 2;
       if (y === lastY) return;
       lastY = y;
-      timeStore.setScrollTime(timeAt(y));
+      for (const k of WORLD_CHANNELS) {
+        const s = still as Partial<WorldState> | null;
+        next[k] = s && s[k] !== undefined ? s[k]! : blend(channels[k], y, WORLD_DEFAULTS[k]);
+      }
+      worldStore.setScrollWorld(next);
     };
 
     const ro = new ResizeObserver(() => {
@@ -101,18 +110,22 @@ export function SkyEngine() {
     const onResize = () => (dirty = true);
     window.addEventListener("resize", onResize);
 
-    // Write CSS variables whenever time changes, at most once per frame.
+    // Write CSS variables when the time changes, at most once per frame.
     let raf = 0;
+    let writtenT = Number.NaN;
     const write = () => {
       raf = 0;
-      writeSkyVars(timeStore.getTime());
+      const t = worldStore.getTime();
+      if (t === writtenT) return;
+      writtenT = t;
+      writeSkyVars(t);
     };
-    const unsubscribe = timeStore.subscribe(() => {
+    const unsubscribe = worldStore.subscribe(() => {
       if (!raf) raf = requestAnimationFrame(write);
     });
 
     tick();
-    writeSkyVars(timeStore.getTime());
+    write();
     gsap.ticker.add(tick);
 
     return () => {

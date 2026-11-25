@@ -10,23 +10,35 @@
 export type SkyKeyframe = {
   t: number;
   label: string;
+  /** Clock time on the hill, in hours (6.5 = 06.30). */
+  hour: number;
   zenith: string; // top of the sky
   mid: string; // middle band
   horizon: string; // haze just above the hill
   sun: string; // sun disc + glow colour
   grass: string; // light falling on the grass
-  /** Sun position: x 0..1 across the screen, y 0 = horizon, 1 = high noon, < 0 = set. */
-  sunX: number;
-  sunY: number;
 };
 
+/** Sunrise / sunset on the hill, hours. The sun's path is derived from these. */
+const SUNRISE = 6;
+const SUNSET = 18.6;
+
+/**
+ * Sun position from the clock: a smooth arc (ref 1), not keyframes.
+ * x 0..1 across the screen; y 0 = horizon, ~1 = high noon, < 0 = below.
+ */
+export function sunFromHour(hour: number) {
+  const day = (hour - SUNRISE) / (SUNSET - SUNRISE);
+  return { sunX: 0.12 + 0.76 * day, sunY: Math.sin(Math.PI * day) * 0.95 };
+}
+
 export const SKY_KEYFRAMES: SkyKeyframe[] = [
-  { t: 0.0, label: "Morning", zenith: "#3566d6", mid: "#8bb0ea", horizon: "#f3dccb", sun: "#fff1c9", grass: "#9fcf5e", sunX: 0.18, sunY: 0.22 },
-  { t: 0.25, label: "Noon", zenith: "#0b3fd4", mid: "#3d7cf0", horizon: "#cfe1f8", sun: "#ffffff", grass: "#8cc552", sunX: 0.5, sunY: 0.9 },
-  { t: 0.5, label: "Afternoon", zenith: "#1546c4", mid: "#5b90e6", horizon: "#e2d8ec", sun: "#fff0c2", grass: "#86bb4c", sunX: 0.72, sunY: 0.55 },
-  { t: 0.65, label: "Golden hour", zenith: "#2b4fb5", mid: "#9aa6dc", horizon: "#ffd6a6", sun: "#ffd27a", grass: "#a3b04a", sunX: 0.82, sunY: 0.25 },
-  { t: 0.8, label: "Sunset", zenith: "#33407f", mid: "#c87f9f", horizon: "#ffaa76", sun: "#ff8a4c", grass: "#7d7a3c", sunX: 0.88, sunY: 0.04 },
-  { t: 1.0, label: "Night", zenith: "#06141b", mid: "#0b2328", horizon: "#173a3c", sun: "#ff8a4c", grass: "#0f2a22", sunX: 0.95, sunY: -0.3 },
+  { t: 0.0, label: "Morning", hour: 6.5, zenith: "#3566d6", mid: "#8bb0ea", horizon: "#f3dccb", sun: "#fff1c9", grass: "#9fcf5e" },
+  { t: 0.25, label: "Noon", hour: 12, zenith: "#0b3fd4", mid: "#3d7cf0", horizon: "#cfe1f8", sun: "#ffffff", grass: "#8cc552" },
+  { t: 0.5, label: "Afternoon", hour: 15, zenith: "#1546c4", mid: "#5b90e6", horizon: "#e2d8ec", sun: "#fff0c2", grass: "#86bb4c" },
+  { t: 0.65, label: "Golden hour", hour: 16.75, zenith: "#2b4fb5", mid: "#9aa6dc", horizon: "#ffd6a6", sun: "#ffd27a", grass: "#a3b04a" },
+  { t: 0.8, label: "Sunset", hour: 18.25, zenith: "#33407f", mid: "#c87f9f", horizon: "#ffaa76", sun: "#ff8a4c", grass: "#7d7a3c" },
+  { t: 1.0, label: "Night", hour: 21, zenith: "#06141b", mid: "#0b2328", horizon: "#173a3c", sun: "#ff8a4c", grass: "#0f2a22" },
 ];
 
 /** Where the home page's scroll journey ends (sunset). Night is the secret page. */
@@ -43,6 +55,7 @@ export type SkySample = {
   grass: Rgb;
   sunX: number;
   sunY: number;
+  hour: number;
 };
 
 const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -81,17 +94,27 @@ export function sampleSky(rawT: number): SkySample {
   while (i < FRAMES.length - 2 && t > FRAMES[i + 1].t) i++;
   const a = FRAMES[i];
   const b = FRAMES[i + 1];
-  const k = smooth((t - a.t) / (b.t - a.t));
+  const raw = (t - a.t) / (b.t - a.t);
+  const k = smooth(raw);
+  const hour = lerp(a.hour, b.hour, raw); // clocks tick evenly, colours ease
   return {
     t,
+    hour,
+    ...sunFromHour(hour),
     zenith: mix(a.zenithL, b.zenithL, k),
     mid: mix(a.midL, b.midL, k),
     horizon: mix(a.horizonL, b.horizonL, k),
     sun: mix(a.sunL, b.sunL, k),
     grass: mix(a.grassL, b.grassL, k),
-    sunX: lerp(a.sunX, b.sunX, k),
-    sunY: lerp(a.sunY, b.sunY, k),
   };
+}
+
+/** "06.30"-style clock for a time in hours. */
+export function formatClock(hours: number): string {
+  const total = Math.round(hours * 60);
+  const h = Math.floor(total / 60) % 24;
+  const m = total % 60;
+  return `${String(h).padStart(2, "0")}.${String(m).padStart(2, "0")}`;
 }
 
 /** Name of the nearest keyframe, for labels and the dev slider. */

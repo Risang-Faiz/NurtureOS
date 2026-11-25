@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Instrument_Serif } from "next/font/google";
 import { DevTimeSlider } from "@/engine/DevTimeSlider";
 import { SkyEngine } from "@/engine/SkyEngine";
-import { SkyCanvasLazy } from "@/effects/SkyCanvasLazy";
+import { WorldCanvasLazy } from "@/effects/WorldCanvasLazy";
 import { SmoothScroll } from "@/lib/motion/SmoothScroll";
 import "./globals.css";
 
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <SmoothScroll>
           <SkyEngine />
-          <SkyCanvasLazy />
+          <WorldCanvasLazy />
           {children}
           {isDev && <DevTimeSlider />}
         </SmoothScroll>

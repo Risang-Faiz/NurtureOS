@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useSkyTime } from "@/engine/time-store";
+import { useSkyTime } from "@/engine/world-store";
 
 /** Reads a static CSS variable's value from :root once, after paint. */
 function useCssVar(name: string) {

@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { HOME_END_T, timeLabel } from "./palette";
-import { timeStore, useSkyTime, useTimeOverride } from "./time-store";
+import { timeStore, useSkyTime, useTimeOverride } from "./world-store";
 
 export function DevTimeSlider() {
   const t = useSkyTime();

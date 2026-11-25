@@ -1,14 +1,43 @@
 /**
- * The home page's day: which chapter happens at which time.
- * Used by the home sections now, and by the Contents record in Phase 2.
+ * The home page's day: which chapter happens at which state of the world.
+ * Used by the home sections, and by the Contents record later.
+ *
+ * Story: Opening = high in the sky above a sea of clouds, looking up.
+ * Hello = the clouds slice into strips (ref 2) as we drop to the grass.
+ * Contents = the strips drift away; the hill opens up. About/Work = standing
+ * on the hill. Thanks = sunset, the sun arc comes back to close the day.
  */
+import type { WorldState } from "./world-store";
+
+type Chapter = {
+  id: string;
+  number: string;
+  title: string;
+  world: Partial<WorldState> & { t: number };
+};
+
 export const HOME_CHAPTERS = [
-  { id: "opening", number: "00", title: "Opening", t: 0.0 },
-  { id: "hero", number: "01", title: "Hello", t: 0.08 },
-  { id: "contents", number: "02", title: "Contents", t: 0.25 },
-  { id: "about", number: "03", title: "About", t: 0.42 },
-  { id: "work", number: "04", title: "Work", t: 0.6 },
-  { id: "ending", number: "05", title: "Thanks", t: 0.8 },
-] as const;
+  {
+    id: "opening",
+    number: "00",
+    title: "Opening",
+    world: { t: 0.0, horizon: -0.45, eye: 0.6, cloudBase: -0.04, cloudHeight: 0.5, cloudAlpha: 1, slice: 0, arc: 1, labels: 0 },
+  },
+  {
+    id: "hero",
+    number: "01",
+    title: "Hello",
+    world: { t: 0.08, horizon: 0.17, eye: 0.55, cloudBase: 0.2, cloudHeight: 0.3, cloudAlpha: 1, slice: 1, arc: 0.3, labels: 1 },
+  },
+  {
+    id: "contents",
+    number: "02",
+    title: "Contents",
+    world: { t: 0.25, horizon: 0.3, eye: 1.0, cloudBase: 0.75, cloudHeight: 0.3, cloudAlpha: 0, slice: 1.6, arc: 0.15, labels: 0 },
+  },
+  { id: "about", number: "03", title: "About", world: { t: 0.42, horizon: 0.5, eye: 1.5, arc: 0.1 } },
+  { id: "work", number: "04", title: "Work", world: { t: 0.6, horizon: 0.55, eye: 1.6, arc: 0.1 } },
+  { id: "ending", number: "05", title: "Thanks", world: { t: 0.8, horizon: 0.32, eye: 1.2, arc: 0.6 } },
+] as const satisfies readonly Chapter[];
 
 export type ChapterId = (typeof HOME_CHAPTERS)[number]["id"];

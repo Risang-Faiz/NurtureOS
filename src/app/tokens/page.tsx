@@ -5,7 +5,7 @@
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SKY_KEYFRAMES } from "@/engine/palette";
+import { SKY_KEYFRAMES, sunFromHour } from "@/engine/palette";
 import { SkyStill } from "@/engine/SkySection";
 import { COLOR_GROUPS, LIVE_VARS } from "@/styles/tokens";
 import { LiveVar, Swatch } from "./Swatch";
@@ -26,7 +26,7 @@ export default function TokensPage() {
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-12 md:px-8">
-      <SkyStill t={0.25} />
+      <SkyStill world={{ t: 0.25, horizon: -0.2, cloudAlpha: 0 }} />
 
       <header className="pb-4 text-[var(--on-sky)]">
         <p className="meta-label opacity-80">Polaris · design tokens</p>
@@ -61,12 +61,12 @@ export default function TokensPage() {
                 className="relative h-40 overflow-hidden rounded-2xl"
                 style={{ background: `linear-gradient(to bottom, ${k.zenith}, ${k.mid} 55%, ${k.horizon})` }}
               >
-                {k.sunY > -0.1 && (
+                {sunFromHour(k.hour).sunY > -0.1 && (
                   <span
                     className="absolute size-3 -translate-x-1/2 rounded-full"
                     style={{
-                      left: `${k.sunX * 100}%`,
-                      bottom: `${(0.12 + Math.max(0, k.sunY) * 0.74) * 100}%`,
+                      left: `${sunFromHour(k.hour).sunX * 100}%`,
+                      bottom: `${(0.12 + Math.max(0, sunFromHour(k.hour).sunY) * 0.74) * 100}%`,
                       background: k.sun,
                       boxShadow: `0 0 18px 6px ${k.sun}`,
                     }}
