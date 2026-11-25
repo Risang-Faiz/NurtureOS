@@ -1,0 +1,80 @@
+/** /admin — all projects (drafts included), in display order. */
+import Image from "next/image";
+import Link from "next/link";
+import { IconPencil, IconPlus } from "@/components/admin/icons";
+import { listProjects } from "./queries";
+import { ProjectRowActions } from "./ProjectRowActions";
+
+const unoptimized = (url: string) => url.startsWith("/placeholder/") || url.startsWith("/uploads/") || url.endsWith(".svg");
+
+export default async function AdminProjectsPage() {
+  const projects = await listProjects();
+
+  return (
+    <>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
+          <p className="text-sm text-ink-soft">
+            {projects.filter((p) => p.published).length} published · {projects.filter((p) => p.featured && p.published).length}{" "}
+            featured on the home page (max 6)
+          </p>
+        </div>
+        <Link href="/admin/projects/new" className="admin-btn-primary">
+          <IconPlus /> New project
+        </Link>
+      </div>
+
+      {projects.length === 0 ? (
+        <div className="admin-card p-8 text-center text-ink-soft">No projects yet. Add your first one.</div>
+      ) : (
+        <ol className="space-y-3">
+          {projects.map((p, i) => (
+            <li key={p.id} className="admin-card flex flex-wrap items-center gap-4 p-3 sm:flex-nowrap">
+              <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-black/5">
+                <Image
+                  src={p.cover.url}
+                  alt=""
+                  fill
+                  sizes="96px"
+                  unoptimized={unoptimized(p.cover.url)}
+                  className="object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link href={`/admin/projects/${p.id}`} className="font-semibold hover:underline">
+                    {p.title}
+                  </Link>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                      p.published ? "bg-grass-100 text-grass-900" : "bg-black/5 text-ink-soft"
+                    }`}
+                  >
+                    {p.published ? "Published" : "Draft"}
+                  </span>
+                  {p.featured && <span className="rounded-full bg-sun-200 px-2 py-0.5 text-xs font-medium text-ink">Featured</span>}
+                </div>
+                <p className="mt-0.5 text-sm text-ink-soft">
+                  {p.year} · /work/{p.slug}
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <ProjectRowActions
+                  id={p.id}
+                  published={p.published}
+                  featured={p.featured}
+                  isFirst={i === 0}
+                  isLast={i === projects.length - 1}
+                />
+                <Link href={`/admin/projects/${p.id}`} className="admin-btn" aria-label={`Edit ${p.title}`}>
+                  <IconPencil width={16} height={16} /> Edit
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  );
+}

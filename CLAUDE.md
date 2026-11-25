@@ -29,8 +29,12 @@ brief, prd.md, design-brief.md or start prompt). If this file and the brief disa
 - Motion: GSAP + ScrollTrigger, Lenis smooth scroll (native scroll on touch devices).
 - Graphics: React Three Fiber + custom GLSL shaders. **One** shared, fixed WebGL canvas for the world
   (sky, sun, clouds, hill, grass); small extra canvases only for dither moments, lazy-loaded and paused offscreen.
-- Data (Phase 4): Supabase (Postgres + Storage + Auth) with Drizzle ORM. Public pages are static and
-  revalidated on save from /admin.
+- Data: Postgres + Drizzle. Local = PGlite in `.data/` (auto-migrated + seeded); production =
+  `DATABASE_URL` (Supabase/Neon). Images: Vercel Blob in production, `.data/uploads` locally.
+- Auth: single owner, own JWT cookie (`src/lib/auth/`). Every admin page/action calls the DAL
+  (`requireOwner` / `assertOwner`); the Proxy is only the first gate. Env names in `.env.example`.
+- Public content functions in `src/content/index.ts` are `use cache` + tag `content`;
+  admin actions call `updateTag("content")`.
 
 ## Structure (planned)
 ```
@@ -55,6 +59,9 @@ src/
 - `npm run dev`: dev server on http://localhost:3000 (dev-only extras: /tokens page + sky time slider)
 - `npm run build`: production build (must pass before every commit)
 - `npm run lint`: ESLint. `npx tsc --noEmit` works after a build/dev run (route types are generated).
+- `npm run hash-password` / `npm run gen-secret`: values for OWNER_PASSWORD_HASH / SESSION_SECRET.
+- `npm run db:generate` after schema changes; `npm run db:migrate` against production Postgres.
+- Local dev login: see the comment at the top of `.env.local` (gitignored, test-only values).
 
 ## Next.js 16 notes
 - Read `node_modules/next/dist/docs/` before using an API (see AGENTS.md); this version has breaking changes.

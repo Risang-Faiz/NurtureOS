@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Instrument_Serif } from "next/font/google";
-import { DevTimeSlider } from "@/engine/DevTimeSlider";
-import { SkyEngine } from "@/engine/SkyEngine";
-import { WorldCanvasLazy } from "@/effects/WorldCanvasLazy";
-import { SmoothScroll } from "@/lib/motion/SmoothScroll";
 import "./globals.css";
 
 const sans = Instrument_Sans({
@@ -29,19 +25,11 @@ export const viewport: Viewport = {
   themeColor: "#3566d6",
 };
 
-const isDev = process.env.NODE_ENV === "development";
-
+/** Root: fonts + global CSS only. The hill world lives in (site)/layout.tsx; /admin has its own calm layout. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
-      <body>
-        <SmoothScroll>
-          <SkyEngine />
-          <WorldCanvasLazy />
-          {children}
-          {isDev && <DevTimeSlider />}
-        </SmoothScroll>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

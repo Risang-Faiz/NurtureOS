@@ -1,0 +1,66 @@
+/**
+ * Database schema (Postgres). Same schema runs on:
+ * - PGlite (embedded Postgres in a file, .data/pglite) for local development
+ * - any hosted Postgres (Supabase / Neon) in production via DATABASE_URL
+ * Rich fields (images, links, tags) are jsonb so the shapes match src/content/types.ts.
+ */
+import { boolean, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import type { ImageAsset, LinkItem } from "@/content/types";
+
+export const projects = pgTable(
+  "projects",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    year: integer("year").notNull(),
+    role: text("role").notNull().default(""),
+    tags: jsonb("tags").$type<string[]>().notNull().default([]),
+    summary: text("summary").notNull().default(""),
+    cover: jsonb("cover").$type<ImageAsset>().notNull(),
+    gallery: jsonb("gallery").$type<ImageAsset[]>().notNull().default([]),
+    story: text("story").notNull().default(""),
+    links: jsonb("links").$type<LinkItem[]>().notNull().default([]),
+    featured: boolean("featured").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    published: boolean("published").notNull().default(false),
+    seoDescription: text("seo_description"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("projects_slug_idx").on(t.slug)],
+);
+
+/** Single row (id = 1). */
+export const profile = pgTable("profile", {
+  id: integer("id").primaryKey().default(1),
+  name: text("name").notNull(),
+  headline: text("headline").notNull().default(""),
+  bio: text("bio").notNull().default(""),
+  skills: jsonb("skills").$type<string[]>().notNull().default([]),
+  portrait: jsonb("portrait").$type<ImageAsset>().notNull(),
+  currentStatus: text("current_status").notNull().default(""),
+  socials: jsonb("socials").$type<LinkItem[]>().notNull().default([]),
+  contactEmail: text("contact_email").notNull().default(""),
+  location: text("location").notNull().default(""),
+  timezone: text("timezone").notNull().default("Asia/Jakarta"),
+  resumeUrl: text("resume_url"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Single row (id = 1). */
+export const siteSettings = pgTable("site_settings", {
+  id: integer("id").primaryKey().default(1),
+  secretEnabled: boolean("secret_enabled").notNull().default(true),
+  soundDefaultOn: boolean("sound_default_on").notNull().default(false),
+  secretPath: text("secret_path").notNull().default("night"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Failed sign-in attempts, for rate limiting. `key` is a hash, never a raw IP. */
+export const loginAttempts = pgTable("login_attempts", {
+  id: serial("id").primaryKey(),
+  key: text("key").notNull(),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+});

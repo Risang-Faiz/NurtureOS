@@ -203,12 +203,24 @@ layer and never hard-code content.
   from its bottom edge (`src/engine/grass-push.ts` → Meadow shader). Cards link to
   `/work/[slug]` (page arrives in Phase 3; links 404 until then).
 
-### 10.7 How content gets in, and who can change it (Phase 4 plan)
-- Owner signs in at `/login` (Supabase Auth, one allowed email in `OWNER_EMAIL`; public sign-up
-  disabled). `/admin` edits projects (create/edit/reorder/publish/featured, cover + gallery upload,
-  markdown story with live preview), About fields and site settings.
-- Visitors can only read: public pages are static HTML with no write endpoints.
-- Protection in layers: proxy redirects `/admin` without a session; every server action re-checks
-  the session and the owner email on the server; Postgres Row Level Security allows public SELECT
-  of published rows only and writes only for the owner; the image bucket is public-read,
-  owner-write; all keys live in Vercel env vars (the service key never reaches the browser).
+### 10.7 Backstage: how content gets in, and who can change it (built, moved ahead of Phase 3)
+- **Changed from 10.1:** no Supabase Auth. A self-contained single-owner login is simpler and needs
+  no third-party account: `OWNER_EMAIL` + `OWNER_PASSWORD_HASH` (scrypt, `npm run hash-password`)
+  + `SESSION_SECRET`. Session = signed JWT (HS256) in an httpOnly, SameSite=Lax cookie, 7 days.
+- **Database:** Postgres via Drizzle (`src/db/schema.ts`, migrations in `drizzle/`). Locally an
+  embedded Postgres (PGlite, `.data/pglite`) starts itself and is seeded with the fake content.
+  Production: any Postgres (`DATABASE_URL`, Supabase or Neon) + `npm run db:migrate`.
+  Without a database the site serves the read-only seed and /admin says so.
+- **Images:** production on Vercel Blob (`BLOB_READ_WRITE_TOKEN`), locally in `.data/uploads`.
+  Server checks type (JPG/PNG/WebP/AVIF/GIF), size (≤10 MB) and real dimensions.
+- `/admin` (Projects / About / Settings): create, edit, delete, reorder, publish/unpublish,
+  feature, cover + gallery upload with alt text and captions, markdown story with live preview,
+  links, SEO description; About fields, portrait, skills, socials; secret page + sound settings.
+- Public pages read through cached functions (`use cache`, tag `content`); every save calls
+  `updateTag("content")` so the site updates on the next visit.
+- Protection in layers: (1) Proxy redirects `/admin*` without a valid session; (2) the admin
+  layout re-checks the owner on the server; (3) every Server Action calls `assertOwner()` and
+  validates input with zod; (4) Next's Server Action origin check blocks cross-site posts;
+  (5) login: generic error, max 5 failures per 15 min per client (hashed key in DB);
+  (6) RLS enabled on every table with no policies, so nothing but the server's own DB role can
+  read or write (matters on Supabase, whose REST API is public); (7) secrets only in env vars.
