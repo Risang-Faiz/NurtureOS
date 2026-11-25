@@ -17,6 +17,7 @@ import { Emphasis } from "@/components/Emphasis";
 import { copy } from "@/content/copy";
 import type { Project } from "@/content/types";
 import { IridescentThread } from "@/effects/IridescentThread";
+import { Sparkle } from "@/effects/Sparkle";
 import { grassPush } from "@/engine/grass-push";
 import { HOME_CHAPTERS } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
@@ -30,20 +31,26 @@ export type WorkCard = Pick<Project, "slug" | "title" | "year" | "role" | "tags"
 /** Generated placeholders / SVGs skip the image optimizer. */
 const unoptimized = (url: string) => url.startsWith("/placeholder/") || url.endsWith(".svg");
 
+/**
+ * One project, as a print pinned to the hill: the cover is framed inside a
+ * warm paper card, the card sits a degree off-straight (hand-placed, ref 14)
+ * and settles straight on hover, the round arrow turns toward you.
+ */
 function ProjectCard({ project, index }: { project: WorkCard; index: number }) {
   const left = index % 2 === 0;
   const number = String(index + 1).padStart(2, "0");
+  const tilt = left ? -1.3 : 1.5;
 
   return (
     <li
       data-work-card
-      className={`relative w-full pl-12 md:w-[58%] md:pl-0 ${left ? "md:mr-auto" : "md:ml-auto"}`}
+      className={`relative w-full pl-12 md:w-[52%] md:pl-0 ${left ? "md:mr-auto md:ml-[3%]" : "md:mr-[3%] md:ml-auto"}`}
     >
       {/* Where the thread stitches this card (inner edge, upper third). */}
       <span
         data-thread-anchor
         aria-hidden
-        className={`absolute top-10 left-[1.4rem] size-1 md:top-[30%] ${left ? "md:left-auto md:-right-16" : "md:-left-16"}`}
+        className={`absolute top-10 left-[1.4rem] size-1 md:top-[32%] ${left ? "md:left-auto md:-right-20" : "md:-left-20"}`}
       />
       <div className="drift" style={{ animationDelay: `${-index * 1.7}s` }}>
         <Link
@@ -52,53 +59,61 @@ function ProjectCard({ project, index }: { project: WorkCard; index: number }) {
           onPointerLeave={(e) => grassPush.clear(e.currentTarget)}
           onFocus={(e) => grassPush.set(e.currentTarget)}
           onBlur={(e) => grassPush.clear(e.currentTarget)}
-          className="group frost-card block overflow-hidden transition duration-500 ease-soft hover:-translate-y-2 hover:shadow-lift focus-visible:-translate-y-2 focus-visible:shadow-lift"
+          style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}
+          className="group relative block rotate-[var(--tilt)] rounded-[2rem] border border-white/80 bg-[#fbf9f4]/92 p-2.5 text-ink shadow-card backdrop-blur-md transition duration-700 ease-soft hover:-translate-y-2 hover:rotate-0 hover:shadow-lift focus-visible:-translate-y-2 focus-visible:rotate-0 focus-visible:shadow-lift md:p-3"
         >
-          <div className="relative aspect-[16/10] overflow-hidden">
+          {/* Framed cover */}
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-sky-100">
             <Image
               src={project.cover.url}
               alt={project.cover.alt}
               width={project.cover.width}
               height={project.cover.height}
               unoptimized={unoptimized(project.cover.url)}
-              sizes="(min-width: 768px) 58vw, 100vw"
-              className="h-full w-full object-cover transition duration-700 ease-soft group-hover:scale-[1.035]"
+              sizes="(min-width: 768px) 52vw, 100vw"
+              className="h-full w-full object-cover transition duration-[1.2s] ease-soft group-hover:scale-[1.04]"
             />
-            <span className="meta-label absolute top-4 left-4 rounded-pill bg-white/85 px-3 py-1 text-ink tabular-nums">
-              {project.year}
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-transparent" />
+            <span className="meta-label absolute top-4 left-5 text-white tabular-nums drop-shadow-[0_1px_6px_rgb(0_0_0/0.35)]">
+              {number} — {project.year}
             </span>
+            <Sparkle
+              size={14}
+              delay={index * 0.6}
+              className="absolute top-4 right-5 text-white drop-shadow-[0_0_6px_rgb(255_255_255/0.6)]"
+            />
           </div>
-          <div className="p-5 md:p-7">
-            <div className="flex items-baseline justify-between gap-4">
-              <h3 className="text-2xl font-semibold tracking-tight text-ink md:text-3xl">{project.title}</h3>
-              <span className="meta-label shrink-0 text-ink-soft tabular-nums">{number}</span>
-            </div>
-            <p className="mt-1 text-sm text-ink-soft">{project.role}</p>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-ink">{project.summary}</p>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <ul className="flex flex-wrap gap-1.5">
-                {project.tags.map((t) => (
-                  <li key={t} className="rounded-pill bg-ink/5 px-2.5 py-1 text-xs font-medium text-ink-soft">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                {copy.work.view}
-                <svg
-                  aria-hidden
-                  viewBox="0 0 16 16"
-                  className="size-4 transition duration-300 ease-soft group-hover:translate-x-1"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
+
+          {/* Caption, like the back of a print */}
+          <div className="px-3 pt-5 pb-3 md:px-4 md:pt-6 md:pb-4">
+            <div className="flex items-start justify-between gap-5">
+              <div className="min-w-0">
+                <p className="meta-label text-ink-soft">{project.role}</p>
+                <h3 className="mt-2 text-[clamp(1.9rem,3.4vw,2.9rem)] leading-[0.95] font-semibold tracking-[-0.035em]">
+                  {project.title}
+                </h3>
+              </div>
+              <span
+                aria-hidden
+                className="mt-1 grid size-12 shrink-0 place-items-center rounded-full bg-ink text-white transition duration-500 ease-soft group-hover:-rotate-45 group-hover:bg-sky-900 md:size-14"
+              >
+                <svg viewBox="0 0 16 16" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 8h10M9 4l4 4-4 4" />
                 </svg>
               </span>
             </div>
+            <p className="mt-4 max-w-lg text-[1.02rem] leading-relaxed text-ink-soft">{project.summary}</p>
+            {project.tags.length > 0 && (
+              <p className="serif-accent mt-4 text-base text-ink-soft">
+                {project.tags.map((t, i) => (
+                  <span key={t}>
+                    {i > 0 && <span className="mx-2 text-sun-600 not-italic">✦</span>}
+                    {t}
+                  </span>
+                ))}
+              </p>
+            )}
+            <span className="sr-only">{copy.work.view}</span>
           </div>
         </Link>
       </div>

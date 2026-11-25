@@ -6,7 +6,7 @@
 import type { Profile, Project, SiteSettings } from "./types";
 
 const placeholder = (label: string, width = 1600, height = 1000) => ({
-  url: `/placeholder/${encodeURIComponent(label)}?w=${width}&h=${height}`,
+  url: `/placeholder/${encodeURIComponent(label)}?v=2&w=${width}&h=${height}`,
   alt: `Placeholder image: ${label}`,
   width,
   height,

@@ -202,6 +202,15 @@ layer and never hard-code content.
   card fills as the thread reaches it. Hover/focus lifts the card and bends the WebGL grass away
   from its bottom edge (`src/engine/grass-push.ts` → Meadow shader). Cards link to
   `/work/[slug]` (page arrives in Phase 3; links 404 until then).
+- Work cards (revised): a "print" pinned to the hill. Cover framed inside a warm paper card,
+  card tilted ±1.3–1.5° (hand-placed, ref 14) and straightening on hover, meta row
+  "01 — 2026" on the cover, big title, round arrow that turns on hover, tags in serif italic
+  separated by ✦. Placeholder covers are small generated landscapes (5 times of day).
+- Thanks (sunset): "Thanks for watching :)", lead line, contact card (mailto + copy), socials,
+  "Watch the day again" (scrolls to morning), footer. The Polaris star (sky shader, world
+  channel `star`) fades in from golden hour and shines at sunset, top-right.
+- A "Say hi" pill appears top-right after the Opening (hidden at the Thanks section), so
+  contact is one click away from anywhere on the page.
 
 ### 10.7 Backstage: how content gets in, and who can change it (built, moved ahead of Phase 3)
 - **Changed from 10.1:** no Supabase Auth. A self-contained single-owner login is simpler and needs
