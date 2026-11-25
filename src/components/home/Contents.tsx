@@ -1,0 +1,98 @@
+"use client";
+/**
+ * 02 · Contents — the spinning record table of contents (ref 14).
+ * Noon. The clouds have drifted off; the record floats in the open sky.
+ * Two ways in: the record (hover a groove, click to jump) and a plain numbered
+ * list, which is the accessible / keyboard path. Both drive the same tonearm.
+ */
+import { useState } from "react";
+import { copy } from "@/content/copy";
+import { RecordIndex, type RecordEntry } from "@/effects/RecordIndex";
+import { Scribble } from "@/effects/Scribble";
+import { HOME_CHAPTERS } from "@/engine/schedule";
+import { SkySection } from "@/engine/SkySection";
+import { useSmoothScroll } from "@/lib/motion/SmoothScroll";
+
+const chapter = HOME_CHAPTERS[2];
+const LISTED = ["hero", "about", "work", "ending"] as const;
+
+const ENTRIES: RecordEntry[] = LISTED.map((id) => {
+  const c = HOME_CHAPTERS.find((x) => x.id === id)!;
+  return { id, number: c.number, title: c.title, line: copy.contents.chapters[id] };
+});
+
+export function Contents({ name, years, projectCount }: { name: string; years: string; projectCount: number }) {
+  const [active, setActive] = useState<string | null>(null);
+  const { scrollTo } = useSmoothScroll();
+  const go = (id: string) => scrollTo(`#${id}`);
+
+  return (
+    <SkySection
+      id={chapter.id}
+      world={chapter.world}
+      aria-labelledby="contents-title"
+      className="relative flex min-h-[115svh] flex-col px-6 pt-[10svh] pb-[30svh] text-[var(--on-sky)] md:px-12"
+    >
+      {/* Phone: title, record, list. Desktop: title + list left, record right. */}
+      <div className="grid flex-1 content-center gap-x-10 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_auto]">
+        <div className="md:self-end">
+          <p className="meta-label opacity-80">
+            {chapter.number} / {chapter.title}
+          </p>
+          <h2 id="contents-title" className="text-headline mt-3 font-semibold">
+            <span className="mr-1 align-top text-[0.55em]">*</span>
+            {copy.contents.title}
+            <span className="ml-1">{copy.contents.smile}</span>
+          </h2>
+          <Scribble mark="underline" className="mt-1 h-4 w-48 opacity-80" />
+          <p className="mt-5 max-w-sm text-lg leading-snug opacity-90">{copy.contents.intro}</p>
+        </div>
+
+        <RecordIndex
+          entries={ENTRIES}
+          activeId={active}
+          onHover={setActive}
+          onSelect={go}
+          className="mx-auto aspect-square w-full max-w-[min(640px,78svh)] md:col-start-2 md:row-span-2 md:row-start-1 md:self-center"
+        />
+
+        {/* On phones the list sits over the grass: a soft shadow keeps it readable. */}
+        <div className="drop-shadow-[0_1px_8px_rgb(15_26_43/0.35)] md:self-start md:drop-shadow-none">
+          <nav aria-label={copy.contents.navLabel}>
+            <ol className="space-y-1">
+              {ENTRIES.map((e) => (
+                <li key={e.id}>
+                  <a
+                    href={`#${e.id}`}
+                    onClick={(ev) => {
+                      ev.preventDefault();
+                      go(e.id);
+                    }}
+                    onMouseEnter={() => setActive(e.id)}
+                    onMouseLeave={() => setActive(null)}
+                    onFocus={() => setActive(e.id)}
+                    onBlur={() => setActive(null)}
+                    className={`group flex items-baseline gap-4 rounded-xl px-3 py-2 -mx-3 transition duration-300 ease-soft hover:bg-white/10 ${
+                      active === e.id ? "bg-white/10" : ""
+                    }`}
+                  >
+                    <span className="meta-label w-6 opacity-70 tabular-nums">{e.number}</span>
+                    <span className="text-xl font-semibold">{e.title}</span>
+                    <span className="serif-accent text-lg opacity-75 transition group-hover:opacity-100">{e.line}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      </div>
+
+      <div className="meta-label mt-10 flex flex-wrap justify-between gap-x-8 gap-y-2 drop-shadow-[0_1px_6px_rgb(15_26_43/0.45)]">
+        <span>{name}</span>
+        <span>{copy.contents.meta.portfolio}</span>
+        <span>{copy.contents.meta.projects(projectCount)}</span>
+        <span className="tabular-nums">{years}</span>
+      </div>
+    </SkySection>
+  );
+}

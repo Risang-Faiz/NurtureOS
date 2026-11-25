@@ -23,4 +23,21 @@ export const copy = {
   hero: {
     chapter: "Hello",
   },
+  contents: {
+    title: "Contents",
+    smile: ":)",
+    intro: "Welcome to my little hill. Pick a chapter, or just keep scrolling and let the day happen.",
+    navLabel: "Chapters",
+    /** One short line per chapter, shown on the record and in the list. */
+    chapters: {
+      hero: "say hello",
+      about: "who's behind this",
+      work: "things I made",
+      ending: "see you at sunset",
+    },
+    meta: {
+      portfolio: "Portfolio",
+      projects: (n: number) => `${n} ${n === 1 ? "project" : "projects"}`,
+    },
+  },
 } as const;

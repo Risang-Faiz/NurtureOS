@@ -9,7 +9,7 @@ brief, prd.md, design-brief.md or start prompt). If this file and the brief disa
 - Plan → wait for OK → build → self-check (typecheck, lint, build) → report what changed and where to look.
 - Don't start a dev server or browser test without asking first.
 - Be honest: flag risks, heavy effects and conflicts instead of silently complying.
-- Current phase: **Phase 2, step 1 (Opening + Hero) built, waiting for review before Contents.**
+- Current phase: **Phase 2: Opening, Hero, Contents built; waiting for review before About.**
 - ZettBOT.md (workflow plugin switch) is present: its plan → approval → execute flow applies, but
   docs/brief.md replaces its prd.md, and its Google Apps Script / Sheets rules do not apply here.
 

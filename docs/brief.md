@@ -183,3 +183,9 @@ layer and never hard-code content.
 - Sun path is a smooth arc derived from the hill clock (sunrise 06.00, sunset 18.36), shared by the
   WebGL sun and the SVG arc (`src/engine/projection.ts`).
 - Microcopy lives in `src/content/copy.ts`.
+- Contents (noon): "*Contents :)" + intro + numbered chapter list on the left, spinning record on
+  the right (`src/effects/RecordIndex.tsx`). Each chapter is a groove with its name on a circular
+  text path; hovering a groove or list item swings the tonearm onto that groove and slows the
+  record; clicking jumps there (Lenis). The record spins faster while the page scrolls and only
+  animates while on screen. The list is the keyboard/screen-reader path; the SVG is aria-hidden.
+  Bottom meta row: name · Portfolio · N projects · year range (from content).

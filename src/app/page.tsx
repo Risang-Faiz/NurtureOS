@@ -3,22 +3,35 @@
  * Built section by section in Phase 2. Chapters not built yet render as empty
  * placeholders so the whole morning → sunset journey can still be scrolled.
  */
+import { Contents } from "@/components/home/Contents";
 import { Hero } from "@/components/home/Hero";
 import { Opening } from "@/components/home/Opening";
-import { getProfile } from "@/content";
+import { getProfile, getProjects } from "@/content";
 import { timeLabel } from "@/engine/palette";
 import { HOME_CHAPTERS } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
 
+function yearRange(years: number[]) {
+  if (years.length === 0) return "";
+  const min = Math.min(...years);
+  const max = Math.max(...years);
+  return min === max ? String(min) : `${min}–${max}`;
+}
+
 export default async function Home() {
-  const profile = await getProfile();
+  const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
 
   return (
     <main>
       <Opening profile={profile} />
       <Hero profile={profile} />
+      <Contents
+        name={profile.name}
+        years={yearRange(projects.map((p) => p.year))}
+        projectCount={projects.length}
+      />
 
-      {HOME_CHAPTERS.slice(2).map((c) => (
+      {HOME_CHAPTERS.slice(3).map((c) => (
         <SkySection
           key={c.id}
           id={c.id}
