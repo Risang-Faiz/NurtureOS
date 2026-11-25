@@ -5,9 +5,10 @@
  */
 import { About } from "@/components/home/About";
 import { Contents } from "@/components/home/Contents";
+import { Work } from "@/components/home/Work";
 import { Hero } from "@/components/home/Hero";
 import { Opening } from "@/components/home/Opening";
-import { getProfile, getProjects } from "@/content";
+import { getFeaturedProjects, getProfile, getProjects } from "@/content";
 import { timeLabel } from "@/engine/palette";
 import { HOME_CHAPTERS } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
@@ -20,7 +21,7 @@ function yearRange(years: number[]) {
 }
 
 export default async function Home() {
-  const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
+  const [profile, projects, featured] = await Promise.all([getProfile(), getProjects(), getFeaturedProjects()]);
 
   return (
     <main>
@@ -33,8 +34,9 @@ export default async function Home() {
       />
 
       <About profile={profile} />
+      <Work projects={featured} />
 
-      {HOME_CHAPTERS.slice(4).map((c) => (
+      {HOME_CHAPTERS.slice(5).map((c) => (
         <SkySection
           key={c.id}
           id={c.id}

@@ -17,12 +17,15 @@
  *   per-blade flutter. Bend grows with height², so roots stay put.
  * - Blades are packed densely near the camera and thin out with distance
  *   (the ground colour fills the gaps). Count scales with screen size.
+ * - Hovered project cards (engine/grass-push.ts) bend nearby blades away
+ *   from the card on screen; the strength eases in and out.
  * - Reduced motion: time is frozen, so the grass is still but still leaning.
  */
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { sampleSky } from "@/engine/palette";
+import { grassPush } from "@/engine/grass-push";
 import { CAMERA_Z } from "@/engine/projection";
 import { worldStore } from "@/engine/world-store";
 import { GLSL_COMMON } from "./glsl/common";
@@ -37,6 +40,8 @@ function makeUniforms() {
     uFog: { value: new THREE.Vector3() },
     uSunDir: { value: new THREE.Vector3(0, 1, -1).normalize() },
     uBacklight: { value: 0 },
+    uPush: { value: new THREE.Vector3() },
+    uPushSize: { value: new THREE.Vector2(0.3, 0.25) },
   };
 }
 type Uniforms = ReturnType<typeof makeUniforms>;
@@ -95,6 +100,8 @@ const grassVertex = /* glsl */ `
   attribute float aHeight;
   attribute float aShade;
   uniform float uTime;
+  uniform vec3 uPush;      // card bottom-centre in NDC (x, y) + strength (z)
+  uniform vec2 uPushSize;  // reach of the push in NDC (half-width, height)
   varying float vT;
   varying float vShade;
   varying float vDist;
@@ -115,7 +122,19 @@ const grassVertex = /* glsl */ `
     p.z += bend * aHeight * 0.2;
     p.y -= bend * bend * aHeight * 0.3;
 
-    vec3 world = vec3(aOffset.x, hill(aOffset) - 0.02, aOffset.y) + p;
+    vec3 root = vec3(aOffset.x, hill(aOffset) - 0.02, aOffset.y);
+
+    // Hovered card: blades around its bottom edge lean away from it, on screen.
+    if (uPush.z > 0.001) {
+      vec4 rc = projectionMatrix * viewMatrix * vec4(root, 1.0);
+      vec2 d = rc.xy / rc.w - uPush.xy;
+      float fall = 1.0 - smoothstep(0.55, 1.15, length(d / uPushSize));
+      float f = uPush.z * fall * t * t;
+      p.x += sign(d.x) * f * aHeight * 1.1;
+      p.y -= f * aHeight * 0.35;
+    }
+
+    vec3 world = root + p;
     vec4 mv = viewMatrix * vec4(world, 1.0);
     vT = t;
     vShade = aShade;
@@ -224,7 +243,7 @@ export function Meadow({ reduced = false }: { reduced?: boolean }) {
     [materials],
   );
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const w = worldStore.getWorld();
     const s = sampleSky(w.t);
     uniforms.uTime.value = reduced ? 0 : state.clock.elapsedTime;
@@ -234,6 +253,18 @@ export function Meadow({ reduced = false }: { reduced?: boolean }) {
     // Sun in front of us (we look toward it), left/right from its screen x.
     uniforms.uSunDir.value.set((s.sunX - 0.5) * 2, Math.max(s.sunY, 0.05) * 1.4, -1).normalize();
     uniforms.uBacklight.value = 0.12 * (1 - Math.min(1, Math.max(0, s.sunY)));
+
+    // Grass bending around a hovered card (see engine/grass-push.ts).
+    const el = grassPush.get();
+    const push = uniforms.uPush.value;
+    if (el && !reduced) {
+      const r = el.getBoundingClientRect();
+      push.x = ((r.left + r.width / 2) / window.innerWidth) * 2 - 1;
+      push.y = 1 - (r.bottom / window.innerHeight) * 2;
+      uniforms.uPushSize.value.set(Math.max(0.15, r.width / window.innerWidth), 0.28);
+    }
+    const goal = el && !reduced ? 1 : 0;
+    push.z += (goal - push.z) * Math.min(1, delta * 6);
   });
 
   return (

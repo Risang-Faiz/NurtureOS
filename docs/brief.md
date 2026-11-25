@@ -196,3 +196,19 @@ layer and never hard-code content.
   "Based in" card with live local time. Cards rise from the grass once, then drift gently.
 - Text fields support `*word*` to set one word in serif italic (`src/components/Emphasis.tsx`);
   the seed headline uses it. Owner can do the same from /admin later.
+- Work (golden hour): "Things I *made*" + featured projects (max 6) as frosted cards zig-zagging
+  down the hill (stacked on phones). One iridescent thread (`src/effects/IridescentThread.tsx`)
+  is drawn through the cards as you scroll, shimmering lime → pink → lilac → sky; a ring at each
+  card fills as the thread reaches it. Hover/focus lifts the card and bends the WebGL grass away
+  from its bottom edge (`src/engine/grass-push.ts` → Meadow shader). Cards link to
+  `/work/[slug]` (page arrives in Phase 3; links 404 until then).
+
+### 10.7 How content gets in, and who can change it (Phase 4 plan)
+- Owner signs in at `/login` (Supabase Auth, one allowed email in `OWNER_EMAIL`; public sign-up
+  disabled). `/admin` edits projects (create/edit/reorder/publish/featured, cover + gallery upload,
+  markdown story with live preview), About fields and site settings.
+- Visitors can only read: public pages are static HTML with no write endpoints.
+- Protection in layers: proxy redirects `/admin` without a session; every server action re-checks
+  the session and the owner email on the server; Postgres Row Level Security allows public SELECT
+  of published rows only and writes only for the owner; the image bucket is public-read,
+  owner-write; all keys live in Vercel env vars (the service key never reaches the browser).

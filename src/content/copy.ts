@@ -49,4 +49,9 @@ export const copy = {
     localNow: (time: string) => `it's ${time} there right now :)`,
     portraitHint: "psst, try hovering",
   },
+  work: {
+    title: "Things I *made*",
+    intro: "A few favourites, planted on the hill. Each one has a story inside.",
+    view: "View project",
+  },
 } as const;
