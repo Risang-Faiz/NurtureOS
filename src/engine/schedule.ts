@@ -36,8 +36,8 @@ export const HOME_CHAPTERS = [
     world: { t: 0.25, horizon: 0.3, eye: 1.0, cloudBase: 0.75, cloudHeight: 0.3, cloudAlpha: 0, slice: 1.6, arc: 0.15, labels: 0 },
   },
   { id: "about", number: "03", title: "About", world: { t: 0.42, horizon: 0.5, eye: 1.5, arc: 0.1 } },
-  { id: "work", number: "04", title: "Work", world: { t: 0.6, horizon: 0.55, eye: 1.6, arc: 0.1 } },
-  { id: "ending", number: "05", title: "Thanks", world: { t: 0.8, horizon: 0.32, eye: 1.2, arc: 0.6 } },
+  { id: "work", number: "04", title: "Work", world: { t: 0.6, horizon: 0.55, eye: 1.6, arc: 0.1, star: 0 } },
+  { id: "ending", number: "05", title: "Thanks", world: { t: 0.8, horizon: 0.32, eye: 1.2, arc: 0.6, star: 1 } },
 ] as const satisfies readonly Chapter[];
 
 export type ChapterId = (typeof HOME_CHAPTERS)[number]["id"];

@@ -53,9 +53,15 @@ export function SplitRise({
 
   return (
     <Tag ref={ref} className={className} aria-label={text}>
-      {Array.from(text).map((c, i) => (
-        <span key={i} data-char aria-hidden className="inline-block whitespace-pre will-change-transform">
-          {c}
+      {/* Letters are grouped per word so lines only break between words. */}
+      {text.split(" ").map((word, w, words) => (
+        <span key={w} aria-hidden className="inline-block whitespace-nowrap">
+          {Array.from(word).map((c, i) => (
+            <span key={i} data-char className="inline-block will-change-transform">
+              {c}
+            </span>
+          ))}
+          {w < words.length - 1 && <span className="inline-block">&nbsp;</span>}
         </span>
       ))}
     </Tag>

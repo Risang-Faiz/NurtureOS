@@ -12,6 +12,7 @@
  *   slice        cloud-slice amount: 0 whole, 1 sliced strips (ref 2), >1 strips drift away
  *   arc          opacity of the sun-arc overlay
  *   labels       opacity of the vertical labels in the cloud strips
+ *   star         brightness of the Polaris star (Ending, secret page)
  *
  * SkyEngine fills it from the page position; the dev slider can override `t`.
  * WebGL reads `getWorld()` every frame without React; UI uses the hooks.
@@ -28,6 +29,8 @@ export type WorldState = {
   slice: number;
   arc: number;
   labels: number;
+  /** Brightness of the Polaris star (0 hidden … 1 shining). */
+  star: number;
 };
 
 export type WorldChannel = keyof WorldState;
@@ -42,6 +45,7 @@ export const WORLD_CHANNELS: WorldChannel[] = [
   "slice",
   "arc",
   "labels",
+  "star",
 ];
 
 /** Used for pages that never mention a channel. */
@@ -55,6 +59,7 @@ export const WORLD_DEFAULTS: WorldState = {
   slice: 0,
   arc: 0,
   labels: 0,
+  star: 0,
 };
 
 type Listener = () => void;

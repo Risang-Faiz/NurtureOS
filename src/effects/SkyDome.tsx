@@ -21,10 +21,11 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { sampleSky } from "@/engine/palette";
-import { MAX_STRIPS, stripCount, stripOffsets, sunBase, sunScreen } from "@/engine/projection";
+import { MAX_STRIPS, STAR_POS, stripCount, stripOffsets, sunBase, sunScreen } from "@/engine/projection";
 import { worldStore } from "@/engine/world-store";
 import { GLSL_CLOUDS } from "./glsl/clouds";
 import { GLSL_COMMON } from "./glsl/common";
+import { GLSL_STAR } from "./glsl/star";
 
 const vertex = /* glsl */ `
   varying vec2 vUv;
@@ -48,6 +49,7 @@ const fragment = /* glsl */ `
 
   ${GLSL_COMMON}
   ${GLSL_CLOUDS}
+  ${GLSL_STAR}
 
   void main() {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
@@ -73,6 +75,9 @@ const fragment = /* glsl */ `
     col = mix(col, uSun * 1.1 + 0.05, disc * (1.0 - cloud.a));
     col += vec3(1.0) * glowAbove;
     col = col * (1.0 - cloud.a) + cloud.rgb;
+
+    // Polaris appears as the day ends.
+    col += polarisStar(vUv, aspect, uTime);
 
     gl_FragColor = vec4(ditherOut(toSrgb(col), gl_FragCoord.xy), 1.0);
   }
@@ -104,6 +109,8 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
           uStrips: { value: new Float32Array(MAX_STRIPS) },
           uStripCount: { value: 10 },
           uSlice: { value: 0 },
+          uStar: { value: 0 },
+          uStarPos: { value: new THREE.Vector2(STAR_POS.x, STAR_POS.y) },
           uTime: { value: 0 },
         },
       }),
@@ -130,6 +137,7 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
     u.uCloudAlpha.value = w.cloudAlpha;
     stripOffsets(w.slice, u.uStrips.value as Float32Array);
     u.uSlice.value = w.slice;
+    u.uStar.value = w.star;
     u.uStripCount.value = stripCount(size.width / Math.max(size.height, 1));
     u.uTime.value = reduced ? 0 : state.clock.elapsedTime;
   });

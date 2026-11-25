@@ -63,3 +63,6 @@ export function hillHeight(x: number, z: number): number {
 
 /** Where the camera stands. */
 export const CAMERA_Z = 8;
+
+/** Where the Polaris star sits on screen (x, y up). Shared by the shader and any DOM hit area. */
+export const STAR_POS = { x: 0.8, y: 0.9 };

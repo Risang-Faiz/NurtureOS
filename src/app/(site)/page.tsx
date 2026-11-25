@@ -1,17 +1,16 @@
 /**
  * Home — one long scroll; scroll = time of day.
- * Built section by section in Phase 2. Chapters not built yet render as empty
- * placeholders so the whole morning → sunset journey can still be scrolled.
+ * Opening (morning, above the clouds) → Hello → Contents (noon) → About
+ * (afternoon) → Work (golden hour) → Thanks (sunset, Polaris appears).
  */
 import { About } from "@/components/home/About";
 import { Contents } from "@/components/home/Contents";
-import { Work } from "@/components/home/Work";
+import { Ending } from "@/components/home/Ending";
 import { Hero } from "@/components/home/Hero";
 import { Opening } from "@/components/home/Opening";
+import { SayHi } from "@/components/home/SayHi";
+import { Work } from "@/components/home/Work";
 import { getFeaturedProjects, getProfile, getProjects } from "@/content";
-import { timeLabel } from "@/engine/palette";
-import { HOME_CHAPTERS } from "@/engine/schedule";
-import { SkySection } from "@/engine/SkySection";
 
 function yearRange(years: number[]) {
   if (years.length === 0) return "";
@@ -22,37 +21,17 @@ function yearRange(years: number[]) {
 
 export default async function Home() {
   const [profile, projects, featured] = await Promise.all([getProfile(), getProjects(), getFeaturedProjects()]);
+  const years = yearRange(projects.map((p) => p.year));
 
   return (
     <main>
+      <SayHi />
       <Opening profile={profile} />
       <Hero profile={profile} />
-      <Contents
-        name={profile.name}
-        years={yearRange(projects.map((p) => p.year))}
-        projectCount={projects.length}
-      />
-
+      <Contents name={profile.name} years={years} projectCount={projects.length} />
       <About profile={profile} />
       <Work projects={featured} />
-
-      {HOME_CHAPTERS.slice(5).map((c) => (
-        <SkySection
-          key={c.id}
-          id={c.id}
-          world={c.world}
-          aria-label={c.title}
-          className="relative flex min-h-[110svh] flex-col justify-between px-6 py-8 text-[var(--on-sky)] md:px-12"
-        >
-          <div className="meta-label flex justify-between opacity-80">
-            <span>
-              {c.number} / {c.title}
-            </span>
-            <span>{timeLabel(c.world.t)}</span>
-          </div>
-          <p className="meta-label opacity-60">Coming next in Phase 2</p>
-        </SkySection>
-      ))}
+      <Ending profile={profile} years={years} />
     </main>
   );
 }
