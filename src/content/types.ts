@@ -1,0 +1,61 @@
+/**
+ * Content types — the shape of everything the site shows.
+ * Components only ever see these types, never the storage behind them
+ * (seed file today, Supabase in Phase 4).
+ */
+
+export type ImageAsset = {
+  url: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption?: string;
+};
+
+export type LinkItem = {
+  label: string;
+  url: string;
+};
+
+export type Project = {
+  slug: string;
+  title: string;
+  year: number;
+  role: string;
+  tags: string[];
+  summary: string;
+  cover: ImageAsset;
+  gallery: ImageAsset[];
+  /** Markdown. */
+  story: string;
+  links: LinkItem[];
+  featured: boolean;
+  sortOrder: number;
+  published: boolean;
+  seoDescription?: string;
+  createdAt: string; // ISO date
+  updatedAt: string; // ISO date
+  publishedAt?: string; // ISO date
+};
+
+export type Profile = {
+  name: string;
+  headline: string;
+  bio: string;
+  skills: string[];
+  portrait: ImageAsset;
+  currentStatus: string;
+  socials: LinkItem[];
+  contactEmail: string;
+  location: string;
+  /** IANA zone used for the live greeting, e.g. "Asia/Jakarta". */
+  timezone: string;
+  resumeUrl?: string;
+};
+
+export type SiteSettings = {
+  secretEnabled: boolean;
+  soundDefaultOn: boolean;
+  /** Path of the night page, without the leading slash. */
+  secretPath: string;
+};
