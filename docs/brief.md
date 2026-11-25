@@ -1,0 +1,159 @@
+# Polaris — project brief
+
+> Source: POLARIS-PROMPT-v2.md (cleaned up). This file replaces every earlier Polaris brief
+> (POLARIS-START-PROMPT.md, older CLAUDE.md, docs/design-brief.md, prd.md).
+> Section 10 holds the Step 0 proposals; they become part of the brief only after the owner's OK.
+
+---
+
+## 1. Goal
+A personal portfolio website that makes people go "woah".
+Beautiful, over-crafted and full of motion, but never random: everything belongs to one world and one story.
+
+## 2. Vibe
+Nature and technology living together (inspired by the *feeling* of a certain album; mood only).
+- Endless green grass, big blue sky, sunlight, wind, soft clouds.
+- Earnest, hopeful, warm, a little nostalgic. Handmade and human, not corporate.
+- Technology lives *inside* nature: small pixel/dither artifacts, glitches, scan lines, digital particles
+  in the grass and sky, as if the world is softly rendered by a computer.
+- **Never** use the album name, song titles, lyrics, artist name, or recreate the album artwork.
+
+## 3. Concept: "One day on a hill"
+The whole site is one journey: arrive in the sky → fall through the clouds → land on a green hill where
+the work is shown → leave at sunset.
+**Scrolling moves time forward:** morning → noon → afternoon → sunset → (night = secret page).
+Sky color, light direction and shadows change smoothly with scroll position.
+
+## 4. Design references (`Design References/`, read-only)
+Each reference has exactly one job. If an element has no job here, it does not go on the site.
+
+| Ref | Job | Where |
+|---|---|---|
+| 1. Sun | FOUNDATION: sky gradient (deep blue → pale haze), thin sun-arc line, calm tiny type | Whole site |
+| 2. Focal Point | TRANSITIONS: clouds sliced into vertical strips that shift between sections; small ✦ sparkles; vertical labels | Hero + every section change |
+| 10. Next-level digital | LAYOUT: rounded white/frosted cards floating over green rolling hills | About, Work |
+| 14. two different | TONE: playful hand-drawn marks and scribbles, casual friendly copy, "Contents :)" record index, "Thanks for watching" ending | Copy + accents everywhere |
+| 12. advertisement words | SPECIAL MOMENTS ONLY: image assembling from dither/pixel particles; grotesk headline with one serif-italic word | Portrait, project covers, secret page (max 3 places) |
+| 3. TwelveLabs / 5. Главная | UI DETAIL: one iridescent "thread" winding down the page connecting projects; small iridescent ring indicators | Work section only |
+
+Not used: 4, 6, 7, 8, 9, 11, 13, 15.
+
+## 5. Visual language
+- **Palette:** sky blues (cobalt → pale haze), grass greens (fresh spring → deep meadow), cloud white,
+  warm sunlight yellow; sunset adds peach and pink; night is deep navy-green.
+- **Texture:** soft film grain everywhere; dither/pixel as the "technology layer" on top of nature.
+- **Type:** clean grotesk for headlines and body; tiny wide-tracked meta labels; one serif italic for
+  emphasis; hand-drawn scribbles/arrows as accents.
+- **Shape:** rounded cards, soft shadows, lots of air.
+- **Sound (optional):** soft ambient wind/birds loop, OFF by default, small toggle. Royalty-free or own audio only.
+
+## 6. Site structure
+
+### Public
+**`/` Home** — one long scroll, scroll = time of day
+0. **Opening** — sky opens, sun arc draws itself; live greeting "Good morning/afternoon/evening from Jakarta".
+1. **Hero** — name huge in the sky, clouds slice apart (ref 2), wind moves the grass at the bottom.
+2. **Contents** — spinning record as table of contents (ref 14); click a chapter to jump there.
+3. **About** — floating cards over the hill (ref 10): portrait assembling from dither particles (ref 12),
+   short bio, skills/stack, a "currently" status line.
+4. **Work** — 3–6 featured projects as floating cards on the hill, linked by the iridescent thread (ref 3/5).
+   Hover = card lifts and the grass bends around it; click = project page.
+5. **Ending** — sunset, "Thanks for watching :)" (ref 14), contact + socials, the Polaris star appears.
+
+**`/work/[slug]`** — project detail, one shared template:
+dither cover reveal (ref 12) → the problem → my role → process (images) → result → links → "next project".
+Page transitions use the cloud-slice effect (ref 2).
+
+**Secret page** — night version of the same hill: star particles, dither, Polaris shining (ref 12).
+Unlocked by an easter egg: clicking the sun 7 times, or typing "polaris" anywhere on the home page.
+
+### Private (owner only)
+`/login` → `/admin`
+
+## 7. How people use it
+- **Visitor in a hurry (HR, client):** "woah" within 5 s from the hero; sees best work within 30 s via
+  Contents or scrolling; contact is one click away from anywhere.
+- **Curious visitor:** reads project stories, plays with the effects, finds the secret page.
+- **Owner:** updates everything from /admin without touching code:
+  - Projects: create / edit / reorder / publish-unpublish / mark featured; upload cover + gallery;
+    write the story in markdown with live preview.
+  - About: bio, skills, portrait, "currently" status, social links, contact email.
+  - Site settings: secret page on/off, sound toggle on/off.
+
+## 8. Data model (starting point)
+- **Project:** slug, title, year, role, tags[], summary, cover image, gallery images[], story (markdown),
+  links[], featured, sort order, published.
+- **Profile:** name, headline, bio, skills[], portrait image, current status, socials[], contact email.
+- **SiteSettings:** secret page enabled, sound enabled by default.
+
+Seed with clearly fake placeholder projects so the site looks complete. Components read from the data
+layer and never hard-code content.
+
+## 9. Tech & quality
+- Next.js (App Router) + TypeScript + Tailwind CSS on Vercel.
+- GSAP + ScrollTrigger, Lenis smooth scroll.
+- WebGL (React Three Fiber / custom shaders) for sky, clouds, wind-blown grass, dither particles.
+- Postgres (Neon or Supabase) + ORM (Drizzle or Prisma); images in Supabase Storage or Vercel Blob.
+- Single-user auth; every /admin page and write API checks the session on the server; secrets in env vars.
+- No Google Apps Script / Google Sheets.
+- 60fps on a mid-range laptop; pause offscreen canvases; lazy-load heavy scenes.
+- `prefers-reduced-motion` → calm static version.
+- Desktop first; phones still feel good (lighter effects OK).
+- Readable contrast over the sky; keyboard focus states; alt text.
+- SEO basics + OG share image per page.
+- Each effect in its own component in `src/effects/` with a short header comment on how it works.
+
+### Phases (stop for review after each step)
+- **Phase 1 — Foundation:** scaffold Next.js here (leave `Design References/` untouched), folders, typed
+  content layer + seed data, design tokens on a `/tokens` preview page, Lenis + GSAP, reduced-motion
+  handling, the sky engine (sky changes time of day with scroll) + dev-only time slider.
+- **Phase 2 — Home:** Opening + Hero → Contents → About → Work → Ending, one section at a time.
+- **Phase 3 — Project page:** `/work/[slug]` template + cloud-slice page transitions.
+- **Phase 4 — Backstage:** database, image storage, auth, /admin.
+- **Phase 5 — Secret + polish + launch:** secret night page, sound toggle, performance pass, mobile pass,
+  SEO/OG, deploy to Vercel.
+
+---
+
+## 10. Step 0 proposals (PENDING owner OK)
+
+### 10.1 Architecture
+- **One world canvas.** A single fixed R3F canvas behind the page renders sky, sun, clouds, hill and grass.
+  DOM content scrolls on top. Extra canvases only for the dither moments, lazy-loaded, paused offscreen.
+- **Sky engine.** One number `t` (0 = morning … 0.8 = sunset, 1 = night) mapped from scroll position by
+  ScrollTrigger. Shaders read it as a uniform; the DOM reads it as CSS variables (`--sky-top`,
+  `--sun-x`, `--shadow-x/y`, `--text-on-sky`), so card shadows follow the sun.
+- **CSS sky first.** A plain CSS gradient sky renders instantly; WebGL fades in when ready (protects the
+  5-second "woah" and Core Web Vitals).
+- **Content layer as a repository** (`getProfile()`, `getProjects()`, `getProject(slug)`, `getSettings()`):
+  seed implementation now, Supabase implementation in Phase 4, components unchanged.
+- **Static public pages** with on-demand revalidation when /admin saves.
+- **Backstage:** Supabase for Postgres + Storage + Auth (one account, one dashboard) with Drizzle ORM.
+  Login allowed for one email only; checked in middleware and again in every server action.
+
+### 10.2 Effects plan
+| Effect | Ref | How |
+|---|---|---|
+| Sky gradient + sun arc | 1 | Fragment shader gradient driven by `t`; sun arc as an SVG path drawn with stroke-dashoffset; tiny meta type in DOM |
+| Clouds | 2 | Shader clouds (fbm noise) so they can turn peach at sunset; photo-cloud texture as an option |
+| Cloud-slice transition | 2 | Same cloud layer cut into N vertical strips in the shader (`floor(uv.x*N)` → per-strip Y offset) animated by GSAP between sections; for route changes a full-screen overlay closes, the route changes, then it opens |
+| ✦ sparkles + vertical labels | 2 | SVG sparkles that twinkle; `writing-mode: vertical-rl` labels |
+| Grass + wind | — | Instanced blades, vertex shader bends them with noise-based wind; blade count scales with device (≈ 40k desktop, ≈ 8k phone, none on reduced motion) |
+| Grass bends around hovered card | 10 | Hovered card's screen position → uniform → blades within a radius lean away |
+| Floating frosted cards | 10 | DOM cards, `backdrop-filter` blur, soft shadow following the sun; GSAP lift on hover |
+| Spinning record index | 14 | SVG record, chapter names on circular text paths, slow rotation; click → Lenis `scrollTo`; plus an accessible plain list for keyboard/screen readers |
+| Scribbles | 14 | Hand-drawn SVG paths drawn in with stroke animation when they enter view |
+| Dither assembly | 12 | Sample the image on a grid (canvas `getImageData`), one point per cell; points fly in from scatter to grid in a points shader; ordered-dither look in the fragment shader |
+| Iridescent thread + rings | 3/5 | SVG path through the project cards, recomputed on resize, drawn with scroll; animated hue-shifting gradient + soft glow; small conic-gradient rings as indicators (WebGL ribbon as a later upgrade) |
+| Film grain | — | Fixed CSS overlay with a small noise texture, stepped animation, `pointer-events: none` |
+| Polaris star | — | Shader glow + cross flare in the world canvas, appears near the end of scroll |
+
+### 10.3 Data model additions
+- Project: `coverAlt`, gallery items `{ url, alt, caption, width, height }`, links `{ label, url }`,
+  `seoDescription`, `createdAt`, `updatedAt`, `publishedAt`.
+- Profile: `location` ("Jakarta"), `timezone` ("Asia/Jakarta") for the live greeting,
+  socials `{ label, url }`, `resumeUrl` (optional).
+- SiteSettings: `secretEnabled`, `soundDefaultOn`, `secretPath`.
+
+### 10.4 Open questions for the owner
+See the Step 0 reply in chat; answers get folded back into this file.
