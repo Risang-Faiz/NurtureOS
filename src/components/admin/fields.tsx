@@ -329,7 +329,7 @@ export function SaveBar({
   dirty?: boolean;
 }) {
   return (
-    <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-black/5 bg-white/90 p-3 shadow-lg backdrop-blur">
+    <div className="glass-bar sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-black/5 bg-white/90 p-3 shadow-lg backdrop-blur">
       {error && (
         <p role="alert" className="mr-auto text-sm text-red-700">
           {error}

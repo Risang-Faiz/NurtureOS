@@ -70,3 +70,20 @@ export const NIGHT_WORLD = {
   labels: 0,
   star: 1,
 } as const satisfies Partial<WorldState>;
+
+/**
+ * Behind /admin and /login: a calm mid-afternoon on the hill, clouds gone, the
+ * horizon low so the grass sits along the bottom edge (one still state).
+ */
+export const BACKSTAGE_WORLD = {
+  t: 0.4,
+  horizon: 0.2,
+  eye: 1.25,
+  cloudBase: 0.75,
+  cloudHeight: 0.3,
+  cloudAlpha: 0,
+  slice: 1.6,
+  arc: 0,
+  labels: 0,
+  star: 0,
+} satisfies WorldState;

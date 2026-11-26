@@ -6,6 +6,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { BackstageWorld } from "@/components/admin/BackstageWorld";
 import { IconExternal } from "@/components/admin/icons";
 import { requireOwner } from "@/lib/auth/dal";
 import { logout } from "../login/actions";
@@ -20,8 +21,8 @@ async function Gate({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-black/5 bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+      <header className="sticky top-3 z-20 mx-auto mt-3 max-w-5xl px-3">
+        <div className="glass-bar flex items-center gap-3 rounded-full px-4 py-2.5">
           <Link href="/admin" className="shrink-0 font-semibold tracking-tight">
             Polaris <span className="serif-accent font-normal text-ink-soft">backstage</span>
           </Link>
@@ -38,7 +39,7 @@ async function Gate({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="glass-sheet mx-3 my-6 max-w-5xl px-4 py-7 sm:px-7 md:mx-auto md:my-8 md:py-9">
         {db ? (
           children
         ) : (
@@ -57,8 +58,9 @@ async function Gate({ children }: { children: ReactNode }) {
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="admin-root">
-      <Suspense fallback={<p className="p-8 text-sm text-ink-soft">Checking your session…</p>}>
+    <div className="admin-root backstage">
+      <BackstageWorld />
+      <Suspense fallback={<p className="p-8 text-sm font-medium text-white drop-shadow-[0_1px_8px_rgb(10_42_143/0.6)]">Checking your session…</p>}>
         <Gate>{children}</Gate>
       </Suspense>
     </div>

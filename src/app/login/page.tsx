@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { BackstageWorld } from "@/components/admin/BackstageWorld";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
 export default function LoginPage() {
   return (
-    <main className="admin-root grid min-h-dvh place-items-center px-4">
-      <div className="w-full max-w-sm rounded-3xl border border-black/5 bg-white p-7 shadow-[0_20px_60px_-30px_rgb(15_26_43/0.35)]">
+    <main className="admin-root backstage grid min-h-dvh place-items-center px-4">
+      <BackstageWorld />
+      <div className="glass-sheet w-full max-w-sm p-7">
         <p className="meta-label text-ink-soft">Polaris · backstage</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink">
           Welcome <span className="serif-accent">back</span>

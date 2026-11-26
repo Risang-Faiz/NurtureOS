@@ -18,7 +18,8 @@
  * - Blades are packed densely near the camera and thin out with distance
  *   (the ground colour fills the gaps). Count scales with screen size.
  * - Blade count by screen width (60k desktop, 28k tablet, 8k phone); on a
- *   slow device AdaptiveQuality can halve it (engine/quality.ts).
+ *   slow device AdaptiveQuality can halve it (engine/quality.ts). The `lite`
+ *   meadow behind /admin uses 30% of that, with a slower wind.
  * - Hovered project cards (engine/grass-push.ts) bend nearby blades away
  *   from the card on screen; the strength eases in and out.
  * - Reduced motion: time is frozen, so the grass is still but still leaning.
@@ -219,9 +220,9 @@ function bladeCount(width: number) {
   return 8000;
 }
 
-export function Meadow({ reduced = false }: { reduced?: boolean }) {
+export function Meadow({ reduced = false, lite = false }: { reduced?: boolean; lite?: boolean }) {
   const width = useThree((s) => s.size.width);
-  const count = bladeCount(width);
+  const count = lite ? Math.round(bladeCount(width) * 0.3) : bladeCount(width);
 
   const uniforms = useMemo<Uniforms>(() => makeUniforms(), []);
   const grassGeo = useMemo(() => bladeGeometry(count), [count]);
@@ -252,7 +253,7 @@ export function Meadow({ reduced = false }: { reduced?: boolean }) {
     // Lowest quality level (slow device): draw only half the blades.
     grassGeo.instanceCount = quality.level() === 0 ? Math.floor(count / 2) : count;
     const s = sampleSky(w.t);
-    uniforms.uTime.value = reduced ? 0 : state.clock.elapsedTime;
+    uniforms.uTime.value = reduced ? 0 : state.clock.elapsedTime * (lite ? 0.6 : 1);
     uniforms.uGrass.value.set(...s.grass);
     uniforms.uSun.value.set(...s.sun);
     uniforms.uFog.value.set(...s.horizon);

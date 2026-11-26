@@ -17,7 +17,7 @@ function hasWebGL2() {
   }
 }
 
-export function WorldCanvasLazy() {
+export function WorldCanvasLazy({ lite = false }: { lite?: boolean }) {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -32,5 +32,5 @@ export function WorldCanvasLazy() {
     return () => clearTimeout(id);
   }, []);
 
-  return enabled ? <WorldCanvas /> : null;
+  return enabled ? <WorldCanvas lite={lite} /> : null;
 }
