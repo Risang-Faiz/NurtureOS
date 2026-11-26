@@ -84,6 +84,12 @@ export const copy = {
     notFoundTitle: "This path *wanders off* the hill",
     notFoundLead: "There's no project here (yet). Maybe it moved, or was never planted.",
   },
+  /** The ambient sound pill (bottom-left). */
+  sound: {
+    label: "Ambient sound",
+    on: "Sound on",
+    off: "Sound off",
+  },
   /** Any other address that doesn't exist. */
   notFound: {
     title: "This path *wanders off* the hill",

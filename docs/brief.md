@@ -280,3 +280,16 @@ layer and never hard-code content.
   one way out: "Back to the morning". Words live in `copy.night`.
 - Night light on the grass is cool moonlight now (palette Night `sun` = `#9fc8c4`), so blade
   tips no longer glow orange after dark.
+
+### 10.10 Phase 5b as built: ambient sound
+- A small "Sound off / Sound on" pill bottom-left on every public page (`src/components/SoundToggle.tsx`,
+  rendered from `src/app/(site)/layout.tsx`). Off by default; "Ambient sound on by default" in
+  /admin → Settings turns it on for new visitors, but browsers only allow sound after a click or
+  key press, so it starts at the visitor's first interaction. The visitor's own choice is
+  remembered in their browser (localStorage `polaris-sound`).
+- The sound is generated live in the browser (`src/effects/ambience.ts`, Web Audio), so there are no
+  audio files and nothing to license: looping brown-noise wind with slow gusts, occasional soft
+  bird phrases by day (thinning out at sunset), short cricket trills at night (secret page).
+  Day/night follows the sky engine's `t`. Fades in and out; pauses while the tab is hidden.
+- If the owner later records real ambience, it can replace the generated layers in `ambience.ts`.
+- Dev only: the Next.js badge moved to top-left so it doesn't cover the pill.

@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
   },
   partialPrefetching: true,
+  // Keep the dev-only Next badge away from the sound pill (bottom-left).
+  devIndicators: { position: "top-left" },
   turbopack: {
     rules: {
       "*.css": {
