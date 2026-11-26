@@ -9,7 +9,7 @@ brief, prd.md, design-brief.md or start prompt). If this file and the brief disa
 - Plan → wait for OK → build → self-check (typecheck, lint, build) → report what changed and where to look.
 - Don't start a dev server or browser test without asking first.
 - Be honest: flag risks, heavy effects and conflicts instead of silently complying.
-- Current phase: **Phase 5 complete (5e: deploy guide in docs/deploy.md + upload shrink for Vercel). Next: owner deploys following docs/deploy.md; then real content.**
+- Current phase: **Phase 6 built (admin + database + liquid cursor, see brief 10.14–10.15). Before pushing: run `npm run db:migrate` on production. Next: owner checks in the browser, then real content.**
 - ZettBOT.md (workflow plugin switch) is present: its plan → approval → execute flow applies, but
   docs/brief.md replaces its prd.md, and its Google Apps Script / Sheets rules do not apply here.
 

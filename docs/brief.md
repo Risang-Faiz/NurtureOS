@@ -360,3 +360,24 @@ layer and never hard-code content.
 - **Admin look:** the same sky + hill world behind /admin (lighter: fewer blades, slower, paused when
   the tab is hidden), panels and buttons as liquid glass with readable text and visible focus.
 - **Draft preview:** `/preview/<id>`, owner-only, `noindex`.
+
+### 10.15 Phase 6 as built
+- **Migration** `drizzle/0002_project_story_trash.sql`: adds columns only (all with defaults or
+  nullable). Must run on production (`npm run db:migrate`) **before** pushing this code.
+- **Project form** (`src/app/admin/projects/ProjectForm.tsx`): Basics (+ client, timeline, team),
+  Cover, The story (four markdown parts + "more chapters"), Gallery (multi-upload, one by one, with
+  progress and a message per failed file), Links & SEO. The zod schema runs in the browser and on the
+  server; errors name the field in plain words and the page jumps to it. Publishing (form or the
+  quick button in the list) needs a real cover, alt text on every image and a summary. Unsaved
+  changes are guarded; Ctrl/⌘+S saves; a save never overwrites a newer version from another tab.
+  Duplicate makes a draft copy. Covers and the portrait are always stored as JPEG/PNG so share
+  pictures can draw them.
+- **Preview:** `/preview/<id>` (`src/app/(site)/preview/[id]/page.tsx`), last saved version.
+- **Trash:** `/admin/trash`. Restore = back as a draft. Delete for good also removes the uploaded
+  images that nothing else uses (`deleteImages` in `src/lib/storage.ts`).
+- **Backstage look:** `src/components/admin/BackstageWorld.tsx` (world in lite mode, world state
+  `BACKSTAGE_WORLD`), glass styles under `.backstage` in `globals.css`.
+- **Liquid cursor:** `src/effects/liquid.ts`, used by `DitherPortrait` with `liquid` (About portrait,
+  night picture). Measured ~0.04 ms per simulation step; settles in ~4 s and stops drawing.
+- Other fixes: résumé link in the Thanks card; Work shows a friendly card when nothing is featured;
+  admin warns when more than 6 projects are featured; old failed-login records are cleaned up.
