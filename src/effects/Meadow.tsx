@@ -17,6 +17,8 @@
  *   per-blade flutter. Bend grows with height², so roots stay put.
  * - Blades are packed densely near the camera and thin out with distance
  *   (the ground colour fills the gaps). Count scales with screen size.
+ * - Blade count by screen width (60k desktop, 28k tablet, 8k phone); on a
+ *   slow device AdaptiveQuality can halve it (engine/quality.ts).
  * - Hovered project cards (engine/grass-push.ts) bend nearby blades away
  *   from the card on screen; the strength eases in and out.
  * - Reduced motion: time is frozen, so the grass is still but still leaning.
@@ -27,6 +29,7 @@ import * as THREE from "three";
 import { sampleSky } from "@/engine/palette";
 import { grassPush } from "@/engine/grass-push";
 import { CAMERA_Z } from "@/engine/projection";
+import { quality } from "@/engine/quality";
 import { worldStore } from "@/engine/world-store";
 import { GLSL_COMMON } from "./glsl/common";
 
@@ -209,10 +212,11 @@ function bladeGeometry(count: number) {
   return g;
 }
 
+/** Blades by screen width (phones get the light meadow, ~8k as in the brief). */
 function bladeCount(width: number) {
   if (width >= 1200) return 60000;
-  if (width >= 768) return 32000;
-  return 16000;
+  if (width >= 768) return 28000;
+  return 8000;
 }
 
 export function Meadow({ reduced = false }: { reduced?: boolean }) {
@@ -245,6 +249,8 @@ export function Meadow({ reduced = false }: { reduced?: boolean }) {
 
   useFrame((state, delta) => {
     const w = worldStore.getWorld();
+    // Lowest quality level (slow device): draw only half the blades.
+    grassGeo.instanceCount = quality.level() === 0 ? Math.floor(count / 2) : count;
     const s = sampleSky(w.t);
     uniforms.uTime.value = reduced ? 0 : state.clock.elapsedTime;
     uniforms.uGrass.value.set(...s.grass);

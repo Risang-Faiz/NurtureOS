@@ -1,10 +1,12 @@
 "use client";
 /**
  * Dev-only time slider: scrub the time of day by hand, or let it follow scroll.
+ * Also shows the live fps of the WebGL world and its quality level (engine/quality.ts).
  * Never rendered in production (see layout.tsx).
  */
 import { useState } from "react";
 import { HOME_END_T, timeLabel } from "./palette";
+import { useQuality } from "./quality";
 import { timeStore, useSkyTime, useTimeOverride } from "./world-store";
 
 export function DevTimeSlider() {
@@ -12,6 +14,7 @@ export function DevTimeSlider() {
   const override = useTimeOverride();
   const [open, setOpen] = useState(true);
   const following = override === null;
+  const q = useQuality();
 
   return (
     <div
@@ -20,6 +23,9 @@ export function DevTimeSlider() {
     >
       <div className="flex items-center justify-between gap-2">
         <span className="meta-label text-ink-soft">dev · sky time</span>
+        <span className="meta-label tabular-nums text-ink-soft" title="Frames per second of the WebGL world, and its quality level (2 full, 1 lighter, 0 lightest)">
+          {q.fps ? `${q.fps} fps` : "… fps"} · q{q.level}
+        </span>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}

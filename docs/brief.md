@@ -309,3 +309,22 @@ layer and never hard-code content.
 - **sitemap.xml** (`src/app/sitemap.ts`): home + published projects with their last update.
   **robots.txt** (`src/app/robots.ts`): blocks /admin, /login, /tokens. The secret page is
   deliberately not listed (that would reveal it); it has its own `noindex`.
+
+### 10.12 Phase 5d as built: performance + mobile pass
+- **Adaptive quality** (`src/engine/quality.ts` + `src/effects/AdaptiveQuality.tsx`): the world
+  canvas measures real frame times in 2-second windows; below ~42 fps it steps down once per
+  window — first pixel density to 1×, then half the grass blades. Never steps back up within a
+  visit; ignores the first 3 s and hidden tabs; off in reduced motion (that canvas only draws on
+  scroll anyway).
+- **Grass budget:** 60k blades on desktop (≥1200 px), 28k tablet, 8k phone (as in 10.2).
+- **Dev panel** shows live fps of the WebGL world and the quality level (q2 full … q0 lightest),
+  so the owner can check on their own laptop and phone (`npm run dev`, open on the phone via the
+  laptop's network address).
+- **Reduced motion:** every effect already had a calm path; CSS animation/transition delays are now
+  zeroed too, so the opening text no longer waits ~2 s to appear.
+- **Mobile:** no horizontal overflow on home, project, night and 404 at 375 px. Tap targets raised
+  to ≥44 px for the contact email (Thanks) and the project page footer links.
+- Project title gets a soft blue text shadow so it stays readable where the afternoon sun sits
+  behind it on narrow screens.
+- Not measured here: real fps numbers (the in-app browser runs the page as a background tab, which
+  throttles animation). To check on the real devices with the dev panel.

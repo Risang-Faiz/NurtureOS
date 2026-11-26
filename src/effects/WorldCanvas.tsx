@@ -10,12 +10,14 @@
  * - Reduced motion: frameloop "demand"; a frame is drawn only when the world
  *   changes (i.e. when the visitor scrolls), with time frozen.
  * - Fades in once the GPU is ready; the CSS sky shows until then.
+ * - AdaptiveQuality lowers pixel density, then grass, if frames are slow.
  */
 import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useState } from "react";
 import { worldStore } from "@/engine/world-store";
 import { FOV } from "@/engine/projection";
 import { usePrefersReducedMotion } from "@/lib/motion/reduced-motion";
+import { AdaptiveQuality } from "./AdaptiveQuality";
 import { CameraRig } from "./CameraRig";
 import { Meadow } from "./Meadow";
 import { SkyDome } from "./SkyDome";
@@ -47,6 +49,7 @@ export default function WorldCanvas() {
         onCreated={() => setReady(true)}
       >
         <InvalidateOnWorld />
+        {!reduced && <AdaptiveQuality />}
         <CameraRig />
         <SkyDome reduced={reduced} />
         <Meadow reduced={reduced} />

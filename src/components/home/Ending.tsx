@@ -74,7 +74,7 @@ export function Ending({
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <a
               href={`mailto:${profile.contactEmail}`}
-              className="text-xl font-semibold break-all underline decoration-sun-600/60 decoration-2 underline-offset-4 transition hover:decoration-sun-600 md:text-2xl"
+              className="inline-block py-1.5 text-xl font-semibold break-all underline decoration-sun-600/60 decoration-2 underline-offset-4 transition hover:decoration-sun-600 md:text-2xl"
             >
               {profile.contactEmail}
             </a>

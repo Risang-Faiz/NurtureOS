@@ -94,7 +94,7 @@ export function ProjectView({
           </p>
           <h1
             id="project-title"
-            className="mt-4 text-[clamp(3rem,9vw,8.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-balance drop-shadow-[0_2px_30px_rgb(10_42_143/0.3)]"
+            className="mt-4 text-[clamp(3rem,9vw,8.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-balance drop-shadow-[0_2px_30px_rgb(10_42_143/0.3)] [text-shadow:0_1px_16px_rgb(10_42_143/0.45)]"
           >
             <Emphasis text={project.title} />
           </h1>
@@ -216,11 +216,11 @@ export function ProjectView({
         )}
 
         <footer className="mx-auto mt-14 flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm font-semibold">
-          <TransitionLink href="/#work" transitionLabel={copy.project.back} className="inline-flex items-center gap-2 underline-offset-4 hover:underline">
+          <TransitionLink href="/#work" transitionLabel={copy.project.back} className="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline">
             <Arrow className="size-4 rotate-180" />
             {copy.project.allWork}
           </TransitionLink>
-          <a href={`mailto:${contactEmail}`} className="inline-flex items-center gap-2 underline-offset-4 hover:underline">
+          <a href={`mailto:${contactEmail}`} className="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline">
             <Sparkle size={12} className="text-sun-400" />
             {copy.project.hello}
           </a>
