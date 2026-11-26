@@ -109,6 +109,7 @@ const RESERVED_PATHS = new Set([
   "tokens",
   "admin",
   "login",
+  "preview",
   "placeholder",
   "uploads",
   "api",

@@ -1,6 +1,6 @@
 import "server-only";
 /** Uncached reads for /admin (always fresh, includes drafts). */
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, isNull } from "drizzle-orm";
 import { connection } from "next/server";
 import { getDb, schema } from "@/db";
 
@@ -13,7 +13,11 @@ export async function listProjects() {
   await connection(); // always fresh, never prerendered
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(schema.projects).orderBy(asc(schema.projects.sortOrder), asc(schema.projects.id));
+  return db
+    .select()
+    .from(schema.projects)
+    .where(isNull(schema.projects.deletedAt))
+    .orderBy(asc(schema.projects.sortOrder), asc(schema.projects.id));
 }
 
 export async function getProjectById(id: number) {

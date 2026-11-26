@@ -164,6 +164,16 @@ export function ProjectForm({
               Duplicate
             </button>
           )}
+          {id !== null && (
+            <Link
+              href={`/preview/${id}`}
+              target="_blank"
+              className="admin-btn"
+              title={dirty ? "Shows the last saved version. Save first to see your latest changes." : "See it exactly as visitors will"}
+            >
+              Preview{dirty ? " (last save)" : ""} <IconExternal width={15} height={15} />
+            </Link>
+          )}
           {liveSlug && (
             <Link href={`/work/${liveSlug}`} target="_blank" className="admin-btn">
               View live <IconExternal width={15} height={15} />

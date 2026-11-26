@@ -93,6 +93,13 @@ export const copy = {
     notFoundTitle: "This path *wanders off* the hill",
     notFoundLead: "There's no project here (yet). Maybe it moved, or was never planted.",
   },
+  /** Owner-only draft preview (/preview/<id>). */
+  preview: {
+    metaTitle: "Preview",
+    bannerDraft: "Preview of a draft · only you can see this page",
+    bannerLive: "Preview · this project is published",
+    back: "Back to editing",
+  },
   /** Share pictures (Open Graph) and search snippets. */
   og: {
     homeMeta: (location: string) => `Portfolio · ${location}`,

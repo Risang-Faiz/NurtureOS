@@ -8,7 +8,7 @@ import { siteUrl } from "@/lib/site-url";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/login", "/tokens"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/login", "/tokens", "/preview"] },
     sitemap: new URL("/sitemap.xml", siteUrl()).toString(),
   };
 }
