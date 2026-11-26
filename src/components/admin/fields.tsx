@@ -15,9 +15,9 @@ import { IconDown, IconPlus, IconTrash, IconUp, IconUpload } from "./icons";
 const unoptimized = (url: string) =>
   url.startsWith("/placeholder/") || url.startsWith("/uploads/") || url.endsWith(".svg");
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function Field({ label, hint, children, field }: { label: string; hint?: string; children: ReactNode; field?: string }) {
   return (
-    <label className="block">
+    <label className="block" data-field={field}>
       <span className="text-sm font-medium text-ink">{label}</span>
       {hint && <span className="mt-0.5 block text-xs text-ink-soft">{hint}</span>}
       <div className="mt-1.5">{children}</div>
@@ -25,9 +25,9 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   );
 }
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children, field }: { title: string; children: ReactNode; field?: string }) {
   return (
-    <section className="admin-card space-y-4 p-5 md:p-6">
+    <section className="admin-card space-y-4 p-5 md:p-6" data-field={field}>
       <h2 className="text-base font-semibold">{title}</h2>
       {children}
     </section>
@@ -283,23 +283,51 @@ export function GalleryEditor({
 }
 
 /** Markdown with a live preview, side by side on wide screens. */
-export function MarkdownEditor({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function MarkdownEditor({
+  value,
+  onChange,
+  label,
+  placeholder,
+  tall = true,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  /** Accessible name of the text box. */
+  label?: string;
+  placeholder?: string;
+  /** false = a shorter box, for the four story parts. */
+  tall?: boolean;
+}) {
+  const h = tall ? "min-h-[360px]" : "min-h-[200px]";
   return (
     <div className="grid gap-3 lg:grid-cols-2">
       <textarea
-        className="admin-input min-h-[360px] font-mono text-sm leading-relaxed"
+        className={`admin-input ${h} font-mono text-sm leading-relaxed`}
         value={value}
+        aria-label={label}
+        placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
         spellCheck
       />
-      <div className="prose-polaris min-h-[360px] overflow-auto rounded-xl border border-black/5 bg-[#fafbfc] p-4">
+      <div className={`prose-polaris ${h} overflow-auto rounded-xl border border-black/5 bg-[#fafbfc] p-4`} aria-label={label ? `${label} preview` : undefined}>
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{value || "*Nothing written yet.*"}</ReactMarkdown>
       </div>
     </div>
   );
 }
 
-export function SaveBar({ pending, message, error }: { pending: boolean; message?: string | null; error?: string | null }) {
+export function SaveBar({
+  pending,
+  message,
+  error,
+  dirty = false,
+}: {
+  pending: boolean;
+  message?: string | null;
+  error?: string | null;
+  /** Unsaved changes in the form. */
+  dirty?: boolean;
+}) {
   return (
     <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-black/5 bg-white/90 p-3 shadow-lg backdrop-blur">
       {error && (
@@ -307,9 +335,14 @@ export function SaveBar({ pending, message, error }: { pending: boolean; message
           {error}
         </p>
       )}
-      {!error && message && (
+      {!error && message && !dirty && (
         <p role="status" className="mr-auto text-sm text-grass-700">
           {message}
+        </p>
+      )}
+      {!error && dirty && (
+        <p role="status" className="mr-auto text-sm text-ink-soft">
+          Unsaved changes
         </p>
       )}
       <button type="submit" className="admin-btn-primary" disabled={pending}>

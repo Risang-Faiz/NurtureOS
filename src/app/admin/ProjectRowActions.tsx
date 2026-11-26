@@ -1,7 +1,7 @@
 "use client";
 /** Quick actions on a project row: reorder, publish/unpublish, feature. */
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { IconDown, IconEye, IconEyeOff, IconStar, IconUp } from "@/components/admin/icons";
 import { moveProject, setProjectFlag } from "./actions";
 
@@ -20,14 +20,22 @@ export function ProjectRowActions({
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const run = (fn: () => Promise<void>) =>
+  const [error, setError] = useState<string | null>(null);
+  const run = (fn: () => Promise<{ error?: string } | void>) =>
     start(async () => {
-      await fn();
+      setError(null);
+      const res = await fn();
+      if (res && res.error) setError(res.error);
       router.refresh();
     });
 
   return (
-    <div className="flex items-center gap-1" aria-busy={pending}>
+    <div className="flex flex-wrap items-center justify-end gap-1" aria-busy={pending}>
+      {error && (
+        <p role="alert" className="w-full text-right text-xs text-red-700 sm:order-last">
+          {error}
+        </p>
+      )}
       <button type="button" className="admin-btn px-2" disabled={pending || isFirst} onClick={() => run(() => moveProject(id, -1))} aria-label="Move up">
         <IconUp width={16} height={16} />
       </button>

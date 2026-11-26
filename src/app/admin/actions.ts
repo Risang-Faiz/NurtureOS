@@ -14,13 +14,21 @@ import { assertOwner } from "@/lib/auth/dal";
 import { storeImage } from "@/lib/storage";
 import {
   firstIssue,
+  issueField,
   profileSchema,
   projectSchema,
   settingsSchema,
 } from "@/lib/validation";
 import type { ImageAsset } from "@/content/types";
 
-export type ActionResult = { ok?: boolean; error?: string };
+export type ActionResult = {
+  ok?: boolean;
+  error?: string;
+  /** Top-level form field the error is about, so the form can jump to it. */
+  field?: string;
+  /** The saved row's new updatedAt (ISO), for the next save's conflict check. */
+  updatedAt?: string;
+};
 
 async function dbOrError() {
   const db = await getDb();
@@ -44,21 +52,33 @@ function asId(id: unknown): number {
 
 /* ── Projects ─────────────────────────────────────────────────────────── */
 
-export async function saveProject(id: number | null, payload: string): Promise<ActionResult> {
+/**
+ * Create (id = null) or update a project. `baseUpdatedAt` is the updatedAt the
+ * form was loaded with: if the row changed since (another tab saved), nothing
+ * is overwritten and the owner is asked to reload.
+ */
+export async function saveProject(id: number | null, payload: string, baseUpdatedAt?: string): Promise<ActionResult> {
   await assertOwner();
   const parsed = projectSchema.safeParse(parseJson(payload));
-  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  if (!parsed.success) return { error: firstIssue(parsed.error), field: issueField(parsed.error) };
   const input = parsed.data;
   const db = await dbOrError();
 
   const clash = await db
-    .select({ id: schema.projects.id })
+    .select({ id: schema.projects.id, deletedAt: schema.projects.deletedAt })
     .from(schema.projects)
     .where(eq(schema.projects.slug, input.slug))
     .limit(1);
-  if (clash.length && clash[0].id !== id) return { error: `Another project already uses the slug "${input.slug}".` };
+  if (clash.length && clash[0].id !== id)
+    return {
+      error: clash[0].deletedAt
+        ? `Slug: "${input.slug}" is used by a project in the Trash. Pick another, or empty the Trash first.`
+        : `Slug: another project already uses "${input.slug}".`,
+      field: "slug",
+    };
 
-  const values = { ...input, seoDescription: input.seoDescription || null, updatedAt: new Date() };
+  const now = new Date();
+  const values = { ...input, seoDescription: input.seoDescription || null, updatedAt: now };
 
   if (id === null) {
     const last = await db
@@ -68,7 +88,7 @@ export async function saveProject(id: number | null, payload: string): Promise<A
     const sortOrder = last.length ? last[last.length - 1].sortOrder + 1 : 0;
     const [row] = await db
       .insert(schema.projects)
-      .values({ ...values, sortOrder, publishedAt: input.published ? new Date() : null })
+      .values({ ...values, sortOrder, publishedAt: input.published ? now : null })
       .returning({ id: schema.projects.id });
     updateTag(CONTENT_TAG);
     redirect(`/admin/projects/${row.id}?saved=1`);
@@ -76,17 +96,67 @@ export async function saveProject(id: number | null, payload: string): Promise<A
 
   const projectId = asId(id);
   const [current] = await db
-    .select({ publishedAt: schema.projects.publishedAt })
+    .select({
+      slug: schema.projects.slug,
+      publishedAt: schema.projects.publishedAt,
+      previousSlugs: schema.projects.previousSlugs,
+      updatedAt: schema.projects.updatedAt,
+      deletedAt: schema.projects.deletedAt,
+    })
     .from(schema.projects)
     .where(eq(schema.projects.id, projectId))
     .limit(1);
-  if (!current) return { error: "Project not found." };
+  if (!current) return { error: "This project doesn't exist any more (deleted in another tab?)." };
+  if (current.deletedAt) return { error: "This project is in the Trash. Restore it first to edit it." };
+  if (baseUpdatedAt && current.updatedAt.toISOString() !== baseUpdatedAt)
+    return {
+      error:
+        "This project was saved somewhere else (another tab or device) after you opened it. Copy anything you need, then reload the page so nothing gets overwritten.",
+    };
+
+  // A published address that changes keeps working: the old slug redirects.
+  let previousSlugs = current.previousSlugs.filter((s) => s !== input.slug);
+  if (current.slug !== input.slug && current.publishedAt) previousSlugs = [...previousSlugs, current.slug].slice(-20);
+
   await db
     .update(schema.projects)
-    .set({ ...values, publishedAt: current.publishedAt ?? (input.published ? new Date() : null) })
+    .set({ ...values, previousSlugs, publishedAt: current.publishedAt ?? (input.published ? now : null) })
     .where(eq(schema.projects.id, projectId));
   updateTag(CONTENT_TAG);
-  return { ok: true };
+  return { ok: true, updatedAt: now.toISOString() };
+}
+
+/** Copy a project as a new draft ("… (copy)", slug "…-copy") and open it. */
+export async function duplicateProject(id: number): Promise<ActionResult> {
+  await assertOwner();
+  const db = await dbOrError();
+  const [src] = await db.select().from(schema.projects).where(eq(schema.projects.id, asId(id))).limit(1);
+  if (!src) return { error: "Project not found." };
+
+  const taken = new Set((await db.select({ slug: schema.projects.slug }).from(schema.projects)).map((r) => r.slug));
+  const stem = `${src.slug}-copy`.slice(0, 74);
+  let slug = stem;
+  for (let n = 2; taken.has(slug); n++) slug = `${stem}-${n}`;
+
+  const last = await db
+    .select({ sortOrder: schema.projects.sortOrder })
+    .from(schema.projects)
+    .orderBy(asc(schema.projects.sortOrder));
+  const { id: _id, createdAt: _c, updatedAt: _u, publishedAt: _p, deletedAt: _d, ...rest } = src;
+  void [_id, _c, _u, _p, _d];
+  const [row] = await db
+    .insert(schema.projects)
+    .values({
+      ...rest,
+      slug,
+      title: `${src.title} (copy)`.slice(0, 120),
+      published: false,
+      featured: false,
+      previousSlugs: [],
+      sortOrder: (last.at(-1)?.sortOrder ?? 0) + 1,
+    })
+    .returning({ id: schema.projects.id });
+  redirect(`/admin/projects/${row.id}?copied=1`);
 }
 
 export async function deleteProject(id: number): Promise<void> {
@@ -97,24 +167,28 @@ export async function deleteProject(id: number): Promise<void> {
   redirect("/admin");
 }
 
-export async function setProjectFlag(id: number, flag: "published" | "featured", value: boolean): Promise<void> {
+export async function setProjectFlag(id: number, flag: "published" | "featured", value: boolean): Promise<ActionResult> {
   await assertOwner();
   if (flag !== "published" && flag !== "featured") throw new Error("Bad flag");
   const db = await dbOrError();
   const projectId = asId(id);
+  const [row] = await db.select().from(schema.projects).where(eq(schema.projects.id, projectId)).limit(1);
+  if (!row) return { error: "Project not found." };
   if (flag === "published") {
-    const [row] = await db
-      .select({ publishedAt: schema.projects.publishedAt })
-      .from(schema.projects)
-      .where(eq(schema.projects.id, projectId));
+    if (value) {
+      // Same rules as the form: a published project needs a real cover, alt text and a summary.
+      const check = projectSchema.safeParse({ ...row, seoDescription: row.seoDescription ?? undefined, published: true });
+      if (!check.success) return { error: `Can't publish "${row.title}" yet. ${firstIssue(check.error)}` };
+    }
     await db
       .update(schema.projects)
-      .set({ published: !!value, publishedAt: row?.publishedAt ?? (value ? new Date() : null), updatedAt: new Date() })
+      .set({ published: !!value, publishedAt: row.publishedAt ?? (value ? new Date() : null), updatedAt: new Date() })
       .where(eq(schema.projects.id, projectId));
   } else {
     await db.update(schema.projects).set({ featured: !!value, updatedAt: new Date() }).where(eq(schema.projects.id, projectId));
   }
   updateTag(CONTENT_TAG);
+  return { ok: true };
 }
 
 /** Move a project one step up (-1) or down (+1) in the order. */

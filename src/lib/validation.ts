@@ -22,26 +22,54 @@ export const imageSchema = z.object({
 
 export const linkSchema = z.object({ label: text(80).min(1, "needs a label (e.g. GitHub)"), url });
 
-export const projectSchema = z.object({
-  slug: z
-    .string()
-    .trim()
-    .min(1, "can't be empty")
-    .max(80)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lowercase letters, numbers and dashes only"),
-  title: text(120).min(1, "can't be empty"),
-  year: z.number({ error: "Year: enter a year like 2026" }).int("Year: whole years only").min(1990, "Year: 1990 or later").max(2100, "Year: 2100 or earlier"),
-  role: text(160),
-  tags: z.array(text(40).min(1)).max(12),
-  summary: text(400),
-  cover: imageSchema,
-  gallery: z.array(imageSchema).max(40),
-  story: text(40000),
-  links: z.array(linkSchema).max(10),
-  featured: z.boolean(),
-  published: z.boolean(),
-  seoDescription: text(300).optional(),
-});
+const isPlaceholder = (url: string) => url.startsWith("/placeholder/");
+
+export const projectSchema = z
+  .object({
+    slug: z
+      .string()
+      .trim()
+      .min(1, "can't be empty")
+      .max(80)
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lowercase letters, numbers and dashes only"),
+    title: text(120).min(1, "can't be empty"),
+    year: z.number({ error: "Year: enter a year like 2026" }).int("Year: whole years only").min(1990, "Year: 1990 or later").max(2100, "Year: 2100 or earlier"),
+    role: text(160),
+    client: text(120),
+    timeline: text(80),
+    team: text(200),
+    tags: z.array(text(40).min(1)).max(12),
+    summary: text(400),
+    cover: imageSchema,
+    gallery: z.array(imageSchema).max(40),
+    problem: text(20000),
+    contribution: text(20000),
+    process: text(20000),
+    result: text(20000),
+    story: text(40000),
+    links: z.array(linkSchema).max(10),
+    featured: z.boolean(),
+    published: z.boolean(),
+    seoDescription: text(300).optional(),
+  })
+  .superRefine((p, ctx) => {
+    // Only what visitors will see has to be complete; drafts can be messy.
+    if (!p.published) return;
+    if (isPlaceholder(p.cover.url))
+      ctx.addIssue({ code: "custom", path: ["cover"], message: "Cover image: upload a real cover before publishing" });
+    if (!p.cover.alt)
+      ctx.addIssue({ code: "custom", path: ["cover", "alt"], message: "Cover image: describe it in the alt text before publishing" });
+    p.gallery.forEach((g, i) => {
+      if (!g.alt)
+        ctx.addIssue({
+          code: "custom",
+          path: ["gallery", i, "alt"],
+          message: `Gallery image ${i + 1}: add alt text before publishing`,
+        });
+    });
+    if (!p.summary)
+      ctx.addIssue({ code: "custom", path: ["summary"], message: "Summary: write one or two sentences before publishing" });
+  });
 export type ProjectInput = z.infer<typeof projectSchema>;
 
 export const profileSchema = z.object({
@@ -173,4 +201,10 @@ export function firstIssue(err: z.ZodError): string {
   const msg = plainMessage(i);
   // Custom messages that already name their field ("Slug: …") are shown as they are.
   return /^[A-Z][^:]{0,40}:/.test(msg) ? msg : `${fieldName(i.path)}: ${msg}`;
+}
+
+/** Top-level field of the first issue ("cover", "gallery", …), for jumping to it in the form. */
+export function issueField(err: z.ZodError): string | undefined {
+  const seg = err.issues[0]?.path[0];
+  return typeof seg === "string" ? seg : undefined;
 }
