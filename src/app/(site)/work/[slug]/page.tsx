@@ -10,6 +10,8 @@ import { ProjectView } from "@/components/project/ProjectView";
 import { getNextProject, getProfile, getProject, getProjects } from "@/content";
 import { PROJECT_WORLD } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
+import { SITE_NAME } from "@/lib/site-url";
+import { plain } from "@/lib/text";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -21,16 +23,14 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   const { slug } = await params;
   const project = await getProject(slug);
   if (!project) return { title: "Not found" };
-  const description = project.seoDescription || project.summary;
+  const title = plain(project.title);
+  const description = plain(project.seoDescription || project.summary);
+  // The share picture comes from ./opengraph-image.tsx.
   return {
-    title: project.title,
+    title,
     description,
-    openGraph: {
-      type: "article",
-      title: project.title,
-      description,
-      images: [{ url: project.cover.url, width: project.cover.width, height: project.cover.height, alt: project.cover.alt }],
-    },
+    alternates: { canonical: `/work/${project.slug}` },
+    openGraph: { type: "article", siteName: SITE_NAME, title, description },
   };
 }
 

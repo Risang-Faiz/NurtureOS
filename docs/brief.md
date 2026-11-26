@@ -293,3 +293,19 @@ layer and never hard-code content.
   Day/night follows the sky engine's `t`. Fades in and out; pauses while the tab is hidden.
 - If the owner later records real ambience, it can replace the generated layers in `ambience.ts`.
 - Dev only: the Next.js badge moved to top-left so it doesn't cover the pill.
+
+### 10.11 Phase 5c as built: SEO + share pictures
+- **Share pictures (Open Graph, 1200×630)** drawn with next/og (`src/lib/og.tsx`): the hill at a time
+  of day — sky gradient from the palette, sun, rolling green hill — with the words on top.
+  Home (`src/app/(site)/opengraph-image.tsx`): morning sky, name, headline. Each project
+  (`src/app/(site)/work/[slug]/opengraph-image.tsx`): afternoon sky, "Project · year · role", title,
+  summary, plus the cover when it is a remote JPG/PNG (Vercel Blob). Prerendered at build, rebuilt
+  when content changes. Uses next/og's built-in font for now; the site's Instrument fonts need .ttf
+  files in the repo (follow-up).
+- **Metadata:** home title "Name · headline", description from the bio; project title/description
+  without `*emphasis*` marks; canonical URLs; `og:site_name` (`SITE_NAME` in `src/lib/site-url.ts`),
+  Twitter large-image cards. Home carries schema.org `Person` data (name, headline, socials).
+  Share text lives in `copy.og`; `plain()` / `clip()` in `src/lib/text.ts`.
+- **sitemap.xml** (`src/app/sitemap.ts`): home + published projects with their last update.
+  **robots.txt** (`src/app/robots.ts`): blocks /admin, /login, /tokens. The secret page is
+  deliberately not listed (that would reveal it); it has its own `noindex`.

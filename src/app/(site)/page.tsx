@@ -13,6 +13,22 @@ import { SayHi } from "@/components/home/SayHi";
 import { Work } from "@/components/home/Work";
 import { getFeaturedProjects, getProfile, getProjects, getSettings } from "@/content";
 import { SecretEgg } from "@/effects/SecretEgg";
+import { SITE_NAME, siteUrl } from "@/lib/site-url";
+import { clip, plain } from "@/lib/text";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getProfile();
+  const title = `${profile.name} · ${plain(profile.headline)}`;
+  const description = clip(plain(profile.bio), 160);
+  // The share picture comes from ./opengraph-image.tsx.
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { type: "profile", siteName: SITE_NAME, title, description },
+  };
+}
 
 function yearRange(years: number[]) {
   if (years.length === 0) return "";
@@ -30,8 +46,24 @@ export default async function Home() {
   ]);
   const years = yearRange(projects.map((p) => p.year));
 
+  // Who this site is about, for search engines (schema.org Person).
+  const person = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name,
+    description: plain(profile.headline),
+    url: siteUrl().toString(),
+    homeLocation: profile.location,
+    sameAs: profile.socials.map((s) => s.url).filter((u) => /^https?:\/\//.test(u)),
+  };
+
   return (
     <main>
+      <script
+        type="application/ld+json"
+        // Escape "<" so content can never close the script tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
+      />
       <SayHi />
       {settings.secretEnabled && <SecretEgg path={settings.secretPath} />}
       <Opening profile={profile} />

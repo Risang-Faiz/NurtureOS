@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Instrument_Serif } from "next/font/google";
-import { siteUrl } from "@/lib/site-url";
+import { SITE_NAME, siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const sans = Instrument_Sans({
@@ -19,8 +19,10 @@ const serif = Instrument_Serif({
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
-  title: { default: "Polaris", template: "%s · Polaris" },
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: "A portfolio that lives on a hill — one day, from morning to sunset.",
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

@@ -84,6 +84,14 @@ export const copy = {
     notFoundTitle: "This path *wanders off* the hill",
     notFoundLead: "There's no project here (yet). Maybe it moved, or was never planted.",
   },
+  /** Share pictures (Open Graph) and search snippets. */
+  og: {
+    homeMeta: (location: string) => `Portfolio · ${location}`,
+    homeAlt: "The portfolio's name over a green hill under the morning sky",
+    projectMeta: (year: number, role: string) => `Project · ${year} · ${role}`,
+    projectAlt: "The project's title over a green hill in afternoon light",
+    footer: (name: string) => `${name} · Portfolio`,
+  },
   /** The ambient sound pill (bottom-left). */
   sound: {
     label: "Ambient sound",
