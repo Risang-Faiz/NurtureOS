@@ -12,18 +12,13 @@ const placeholder = (label: string, width = 1600, height = 1000) => ({
   height,
 });
 
-const story = (title: string) => `## The problem
-*Placeholder.* This is where the story of **${title}** goes: what was broken, who it hurt, why it mattered.
-
-## My role
-*Placeholder.* What I did, who I worked with, how long it took.
-
-## Process
-*Placeholder.* Sketches, wrong turns, the moment it clicked.
-
-## Result
-*Placeholder.* What changed after it shipped.
-`;
+const storyParts = (title: string) => ({
+  problem: `*Placeholder.* This is where the story of **${title}** goes: what was broken, who it hurt, why it mattered.`,
+  contribution: "*Placeholder.* What I did, who I worked with, how long it took.",
+  process: "*Placeholder.* Sketches, wrong turns, the moment it clicked.",
+  result: "*Placeholder.* What changed after it shipped.",
+  story: "",
+});
 
 export const seedProfile: Profile = {
   name: "Polaris",
@@ -45,6 +40,10 @@ export const seedProfile: Profile = {
 const base = {
   gallery: [] as Project["gallery"],
   links: [{ label: "Placeholder link", url: "https://example.com" }],
+  client: "Placeholder client",
+  timeline: "Placeholder · 6 weeks",
+  team: "",
+  previousSlugs: [] as string[],
   published: true,
   createdAt: "2026-11-25T00:00:00.000Z",
   updatedAt: "2026-11-25T00:00:00.000Z",
@@ -69,7 +68,7 @@ export const seedProjects: Project[] = titles.map(([slug, title, year, role, tag
   summary: `Placeholder summary for ${title}. One sentence on what it is and why it's worth a look.`,
   cover: placeholder(title),
   gallery: [placeholder(`${title} — process 1`), placeholder(`${title} — process 2`)],
-  story: story(title),
+  ...storyParts(title),
   featured: i < 4,
   sortOrder: i,
 }));

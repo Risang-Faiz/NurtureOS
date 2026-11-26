@@ -26,13 +26,22 @@ export type Project = {
   summary: string;
   cover: ImageAsset;
   gallery: ImageAsset[];
-  /** Markdown. */
+  /** The story in four markdown parts. Any may be empty. */
+  problem: string;
+  contribution: string;
+  process: string;
+  result: string;
+  /** Markdown: optional extra chapters after Result ("## Heading" splits them). */
   story: string;
+  client: string;
+  timeline: string;
+  team: string;
   links: LinkItem[];
   featured: boolean;
   sortOrder: number;
   published: boolean;
   seoDescription?: string;
+  previousSlugs: string[];
   createdAt: string; // ISO date
   updatedAt: string; // ISO date
   publishedAt?: string; // ISO date

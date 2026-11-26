@@ -79,6 +79,11 @@ export const copy = {
     year: "Year",
     role: "Role",
     tags: "Tags",
+    client: "Client",
+    timeline: "Timeline",
+    team: "Team",
+    /** Headings of the four story parts. */
+    chapters: { problem: "The problem", contribution: "My role", process: "Process", result: "Result" },
     story: "The story",
     process: "From the sketchbook",
     links: "Have a look",

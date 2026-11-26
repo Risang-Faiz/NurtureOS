@@ -19,12 +19,25 @@ export const projects = pgTable(
     summary: text("summary").notNull().default(""),
     cover: jsonb("cover").$type<ImageAsset>().notNull(),
     gallery: jsonb("gallery").$type<ImageAsset[]>().notNull().default([]),
+    // The story, in four markdown parts (shown in this order, gallery after Process).
+    problem: text("problem").notNull().default(""),
+    contribution: text("contribution").notNull().default(""),
+    process: text("process").notNull().default(""),
+    result: text("result").notNull().default(""),
+    /** Optional extra chapters after Result, split at "## Heading". Older projects keep their whole story here. */
     story: text("story").notNull().default(""),
+    client: text("client").notNull().default(""),
+    timeline: text("timeline").notNull().default(""),
+    team: text("team").notNull().default(""),
     links: jsonb("links").$type<LinkItem[]>().notNull().default([]),
     featured: boolean("featured").notNull().default(false),
     sortOrder: integer("sort_order").notNull().default(0),
     published: boolean("published").notNull().default(false),
     seoDescription: text("seo_description"),
+    /** Earlier slugs; visiting /work/<old> redirects to the current one. */
+    previousSlugs: jsonb("previous_slugs").$type<string[]>().notNull().default([]),
+    /** Set when moved to the Trash; null = not deleted. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     publishedAt: timestamp("published_at", { withTimezone: true }),

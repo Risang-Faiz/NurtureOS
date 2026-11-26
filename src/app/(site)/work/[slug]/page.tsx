@@ -1,13 +1,14 @@
 /**
  * /work/[slug] — a project page. Published projects are prerendered at build
  * (generateStaticParams); a project added later from /admin renders on its
- * first visit and is cached after that. Unknown or unpublished slugs → 404.
+ * first visit and is cached after that. A slug the project used before (renamed
+ * in /admin) redirects to the current one. Unknown or unpublished slugs → 404.
  */
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { ProjectView } from "@/components/project/ProjectView";
-import { getNextProject, getProfile, getProject, getProjects } from "@/content";
+import { findMovedProject, getNextProject, getProfile, getProject, getProjects } from "@/content";
 import { PROJECT_WORLD } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
 import { SITE_NAME } from "@/lib/site-url";
@@ -37,7 +38,11 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 async function Project({ params }: Pick<PageProps<"/work/[slug]">, "params">) {
   const { slug } = await params;
   const [project, all, next, profile] = await Promise.all([getProject(slug), getProjects(), getNextProject(slug), getProfile()]);
-  if (!project) notFound();
+  if (!project) {
+    const moved = await findMovedProject(slug);
+    if (moved) permanentRedirect(`/work/${moved}`);
+    notFound();
+  }
   return (
     <ProjectView
       project={project}

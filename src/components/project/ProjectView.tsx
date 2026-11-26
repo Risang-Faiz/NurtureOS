@@ -18,7 +18,7 @@ import { Sparkle } from "@/effects/Sparkle";
 import { PROJECT_WORLD } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
 import { skipOptimizer } from "@/lib/images";
-import { processChapterIndex, splitStory } from "./story";
+import { projectChapters } from "./story";
 
 const Arrow = ({ className = "" }: { className?: string }) => (
   <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -65,8 +65,12 @@ export function ProjectView({
   next: Pick<Project, "slug" | "title" | "year" | "role" | "cover"> | null;
   contactEmail: string;
 }) {
-  const { intro, chapters } = splitStory(project.story);
-  const processAt = processChapterIndex(chapters);
+  const { intro, chapters, processAt } = projectChapters(project);
+  const facts = [
+    { label: copy.project.client, value: project.client },
+    { label: copy.project.timeline, value: project.timeline },
+    { label: copy.project.team, value: project.team },
+  ].filter((f) => f.value.trim());
 
   return (
     <main>
@@ -111,6 +115,12 @@ export function ProjectView({
                 <dt className="meta-label text-ink-soft">{copy.project.role}</dt>
                 <dd className="mt-1 font-semibold">{project.role}</dd>
               </div>
+              {facts.map((f) => (
+                <div key={f.label} className={facts.length === 3 && f.label === copy.project.team ? "col-span-2" : ""}>
+                  <dt className="meta-label text-ink-soft">{f.label}</dt>
+                  <dd className="mt-1 font-semibold">{f.value}</dd>
+                </div>
+              ))}
               {project.tags.length > 0 && (
                 <div className="col-span-2">
                   <dt className="meta-label text-ink-soft">{copy.project.tags}</dt>

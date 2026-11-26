@@ -7,7 +7,7 @@
  * after each save, and the next visit sees the change.
  */
 import { cacheLife, cacheTag } from "next/cache";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { seedProfile, seedProjects, seedSettings } from "./seed";
 import type { Profile, Project, SiteSettings } from "./types";
@@ -28,12 +28,20 @@ export function rowToProject(r: ProjectRow): Project {
     summary: r.summary,
     cover: r.cover,
     gallery: r.gallery,
+    problem: r.problem,
+    contribution: r.contribution,
+    process: r.process,
+    result: r.result,
     story: r.story,
+    client: r.client,
+    timeline: r.timeline,
+    team: r.team,
     links: r.links,
     featured: r.featured,
     sortOrder: r.sortOrder,
     published: r.published,
     seoDescription: r.seoDescription ?? undefined,
+    previousSlugs: r.previousSlugs,
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
     publishedAt: r.publishedAt?.toISOString(),
@@ -84,7 +92,7 @@ export async function getProjects(): Promise<Project[]> {
   const rows = await db
     .select()
     .from(schema.projects)
-    .where(eq(schema.projects.published, true))
+    .where(and(eq(schema.projects.published, true), isNull(schema.projects.deletedAt)))
     .orderBy(asc(schema.projects.sortOrder), asc(schema.projects.id));
   return rows.map(rowToProject);
 }
@@ -96,6 +104,13 @@ export async function getFeaturedProjects(): Promise<Project[]> {
 
 export async function getProject(slug: string): Promise<Project | null> {
   return (await getProjects()).find((p) => p.slug === slug) ?? null;
+}
+
+/** Current slug of the published project that used to live at `slug`, if any. */
+export async function findMovedProject(slug: string): Promise<string | null> {
+  const list = await getProjects();
+  if (list.some((p) => p.slug === slug)) return null;
+  return list.find((p) => p.previousSlugs.includes(slug))?.slug ?? null;
 }
 
 /** The project that comes after `slug`, wrapping around to the first. */
