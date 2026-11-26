@@ -35,8 +35,9 @@ Each reference has exactly one job. If an element has no job here, it does not g
 | 14. two different | TONE: playful hand-drawn marks and scribbles, casual friendly copy, "Contents :)" record index, "Thanks for watching" ending | Copy + accents everywhere |
 | 12. advertisement words | SPECIAL MOMENTS ONLY: image assembling from dither/pixel particles; grotesk headline with one serif-italic word | Portrait, project covers, secret page (max 3 places) |
 | 3. TwelveLabs / 5. Главная | UI DETAIL: one iridescent "thread" winding down the page connecting projects; small iridescent ring indicators | Work section only |
+| 13. Hero Cursor | LIQUID CURSOR: the cursor stirs the picture like liquid (ripples spread, the cells are dragged along, then everything settles); motion only, site colours, not its thermal palette | About portrait + night picture only (inside existing dither moments, so still max 3 dither places) |
 
-Not used: 4, 6, 7, 8, 9, 11, 13, 15.
+Not used: 4, 6, 7, 8, 9, 11, 15. (Ref 13 added by the owner on 2026-11-27, see 10.14.)
 
 ## 5. Visual language
 - **Palette:** sky blues (cobalt → pale haze), grass greens (fresh spring → deep meadow), cloud white,
@@ -341,3 +342,21 @@ layer and never hard-code content.
 - Production starts with an empty database: until About is saved the site shows the placeholder
   profile, and Work stays empty until projects are published. Preview deployments have no
   database and show the read-only seed.
+
+### 10.14 Phase 6 decisions (approved by the owner 2026-11-27)
+- **Ref 13 is now used**, for one job only: the liquid cursor on the About portrait and the night
+  picture (cursor sends ripples through the pixel cells and drags them along; everything settles
+  back). Motion only, in the site's own colours; its thermal colour palette is not used. It lives
+  inside the existing dither moments, so dither still appears in max 3 places.
+- **Project story as four fields:** `problem`, `contribution` (my role), `process`, `result`, each
+  markdown, shown in that order with the gallery after Process. The old `story` field stays as
+  optional "more chapters" after Result (and is still split at `## Heading`).
+- **New project fields:** `client`, `timeline`, `team` (optional, shown with Year/Role/Tags);
+  `previousSlugs` (old addresses redirect to the current one); `deletedAt` (Trash: deleted projects
+  can be restored; emptying the Trash deletes for good, including the uploaded images).
+- **No schema change needed:** alt text required on every image before publishing; edits from two
+  tabs can't silently overwrite each other (checked against `updatedAt`); old failed-login records
+  are cleaned up. No category field (tags cover it; no filter UI on the site).
+- **Admin look:** the same sky + hill world behind /admin (lighter: fewer blades, slower, paused when
+  the tab is hidden), panels and buttons as liquid glass with readable text and visible focus.
+- **Draft preview:** `/preview/<id>`, owner-only, `noindex`.
