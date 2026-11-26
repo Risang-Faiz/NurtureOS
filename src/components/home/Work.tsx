@@ -158,14 +158,23 @@ export function Work({ projects }: { projects: WorkCard[] }) {
         <p className="mt-4 max-w-md text-lg leading-snug drop-shadow-[0_1px_10px_rgb(15_26_43/0.3)]">{copy.work.intro}</p>
       </header>
 
-      <div className="relative mx-auto mt-16 max-w-6xl md:mt-20">
-        <IridescentThread containerRef={listRef} labels={projects.map((_, i) => String(i + 1).padStart(2, "0"))} />
-        <ol ref={listRef} className="relative flex flex-col gap-16 md:gap-28">
-          {projects.map((p, i) => (
-            <ProjectCard key={p.slug} project={p} index={i} />
-          ))}
-        </ol>
-      </div>
+      {projects.length === 0 ? (
+        <div className="frost-card mx-auto mt-16 max-w-xl p-7 text-ink md:mt-20 md:p-9">
+          <p className="text-2xl font-semibold tracking-tight">
+            <Emphasis text={copy.work.emptyTitle} />
+          </p>
+          <p className="mt-2 text-ink-soft">{copy.work.emptyLead}</p>
+        </div>
+      ) : (
+        <div className="relative mx-auto mt-16 max-w-6xl md:mt-20">
+          <IridescentThread containerRef={listRef} labels={projects.map((_, i) => String(i + 1).padStart(2, "0"))} />
+          <ol ref={listRef} className="relative flex flex-col gap-16 md:gap-28">
+            {projects.map((p, i) => (
+              <ProjectCard key={p.slug} project={p} index={i} />
+            ))}
+          </ol>
+        </div>
+      )}
     </SkySection>
   );
 }

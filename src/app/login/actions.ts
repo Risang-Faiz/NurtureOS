@@ -5,7 +5,7 @@
  * per client per 15 minutes (counted in the database, keyed by a hash).
  */
 import { createHash } from "node:crypto";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, lt } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, schema } from "@/db";
@@ -38,6 +38,8 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const key = await clientKey();
   if (db) {
     const since = new Date(Date.now() - WINDOW_MS);
+    // Old failures no longer count; drop them so the table stays small.
+    await db.delete(schema.loginAttempts).where(lt(schema.loginAttempts.at, since));
     const recent = await db
       .select({ id: schema.loginAttempts.id })
       .from(schema.loginAttempts)

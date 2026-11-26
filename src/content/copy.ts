@@ -57,6 +57,7 @@ export const copy = {
     copy: "Copy",
     copied: "Copied ✦",
     elsewhere: "Elsewhere",
+    resume: "Résumé",
     again: "Watch the day again",
     starNote: "that star up there? that's Polaris.",
     footer: (years: string, name: string, place: string) => `© ${years} ${name} · made on a hill in ${place}`,
@@ -66,6 +67,9 @@ export const copy = {
     title: "Things I *made*",
     intro: "A few favourites, planted on the hill. Each one has a story inside.",
     view: "View project",
+    /** Shown when no project is featured yet. */
+    emptyTitle: "Fresh work is still *growing*",
+    emptyLead: "Nothing planted here just yet. Check back soon, or say hi in the meantime.",
   },
   project: {
     back: "Back to the hill",

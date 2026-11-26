@@ -127,7 +127,14 @@ export function ProjectForm({ id, initial }: { id: number | null; initial: Proje
       </Section>
 
       <Section title="Gallery (process images)">
-        <GalleryEditor value={p.gallery} onChange={(v) => set("gallery", v)} />
+        <GalleryEditor
+          value={p.gallery}
+          onChange={(v) => set("gallery", v)}
+          onAdd={(img) => {
+            setP((prev) => ({ ...prev, gallery: [...prev.gallery, img] }));
+            setMessage(null);
+          }}
+        />
       </Section>
 
       <Section title="Links & SEO">

@@ -9,6 +9,7 @@ const unoptimized = (url: string) => url.startsWith("/placeholder/") || url.star
 
 export default async function AdminProjectsPage() {
   const projects = await listProjects();
+  const featuredLive = projects.filter((p) => p.featured && p.published);
 
   return (
     <>
@@ -16,9 +17,18 @@ export default async function AdminProjectsPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
           <p className="text-sm text-ink-soft">
-            {projects.filter((p) => p.published).length} published · {projects.filter((p) => p.featured && p.published).length}{" "}
-            featured on the home page (max 6)
+            {projects.filter((p) => p.published).length} published · {featuredLive.length} featured on the home page (max 6)
           </p>
+          {featuredLive.length > 6 && (
+            <p role="status" className="mt-1 text-sm font-medium text-red-700">
+              Only the first 6 featured projects (in this order) show on the home page:{" "}
+              {featuredLive
+                .slice(6)
+                .map((p) => p.title)
+                .join(", ")}{" "}
+              {featuredLive.length - 6 === 1 ? "is" : "are"} hidden there.
+            </p>
+          )}
         </div>
         <Link href="/admin/projects/new" className="admin-btn-primary">
           <IconPlus /> New project

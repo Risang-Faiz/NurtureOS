@@ -21,7 +21,7 @@ export function Ending({
   profile,
   years,
 }: {
-  profile: Pick<Profile, "name" | "contactEmail" | "socials" | "location">;
+  profile: Pick<Profile, "name" | "contactEmail" | "socials" | "location" | "resumeUrl">;
   /** e.g. "2024–2026", from the projects. */
   years: string;
 }) {
@@ -83,7 +83,7 @@ export function Ending({
             </button>
           </div>
 
-          {profile.socials.length > 0 && (
+          {(profile.socials.length > 0 || profile.resumeUrl) && (
             <>
               <p className="meta-label mt-6 text-ink-soft">{copy.ending.elsewhere}</p>
               <ul className="mt-2 flex flex-wrap gap-2">
@@ -102,6 +102,21 @@ export function Ending({
                     </a>
                   </li>
                 ))}
+                {profile.resumeUrl && (
+                  <li>
+                    <a
+                      href={profile.resumeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-pill border border-ink/20 bg-white px-3.5 py-1.5 text-sm font-medium text-ink transition duration-300 ease-soft hover:-translate-y-0.5 hover:border-ink/50"
+                    >
+                      {copy.ending.resume}
+                      <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                        <path d="M8 3v8M4.5 7.5 8 11l3.5-3.5M3.5 13.5h9" />
+                      </svg>
+                    </a>
+                  </li>
+                )}
               </ul>
             </>
           )}

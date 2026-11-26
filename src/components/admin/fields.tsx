@@ -4,7 +4,7 @@
  * Server Actions validate everything again before saving.
  */
 import Image from "next/image";
-import { useId, useRef, useState, useTransition, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { uploadImage } from "@/app/admin/actions";
@@ -105,28 +105,59 @@ export function LinksEditor({ value, onChange }: { value: LinkItem[]; onChange: 
   );
 }
 
-function useUpload(folder: "projects" | "profile") {
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const upload = (file: File, alt: string, done: (img: ImageAsset) => void) => {
-    setError(null);
-    start(async () => {
-      // Big photos are shrunk first: Vercel refuses requests over 4.5 MB.
-      const ready = await shrinkForUpload(file);
-      if (ready.size > SEND_LIMIT_BYTES) {
-        setError("This image is too large to send (max 4 MB; GIFs aren't shrunk automatically).");
-        return;
+/**
+ * Uploads files one after another (big photos are shrunk first: Vercel refuses
+ * requests over 4.5 MB). Tracks "2 of 5" progress and keeps one readable error
+ * per failed file, so a bad file never hides the others.
+ */
+function useUpload(folder: "projects" | "profile", { shareable = false } = {}) {
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
+
+  const uploadMany = async (files: File[], alt: string, each: (img: ImageAsset) => void) => {
+    if (!files.length) return;
+    setErrors([]);
+    const failed: string[] = [];
+    setProgress({ done: 0, total: files.length });
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const label = files.length > 1 ? `${file.name}: ` : "";
+      try {
+        const ready = await shrinkForUpload(file, { shareable });
+        if (ready.size > SEND_LIMIT_BYTES) {
+          failed.push(`${label}too large to send (max 4 MB; GIFs aren't shrunk automatically).`);
+        } else {
+          const fd = new FormData();
+          fd.set("file", ready);
+          fd.set("folder", folder);
+          fd.set("alt", alt);
+          const res = await uploadImage(fd);
+          if (res.error || !res.image) failed.push(`${label}${res.error ?? "upload failed."}`);
+          else each(res.image);
+        }
+      } catch {
+        failed.push(`${label}upload failed (connection lost?). Try again.`);
       }
-      const fd = new FormData();
-      fd.set("file", ready);
-      fd.set("folder", folder);
-      fd.set("alt", alt);
-      const res = await uploadImage(fd);
-      if (res.error || !res.image) setError(res.error ?? "Upload failed.");
-      else done(res.image);
-    });
+      setProgress({ done: i + 1, total: files.length });
+    }
+    setErrors(failed);
+    setProgress(null);
   };
-  return { pending, error, upload };
+
+  const pending = progress !== null;
+  const status = progress && progress.total > 1 ? `Uploading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…` : "Uploading…";
+  return { pending, status, errors, uploadMany };
+}
+
+function UploadErrors({ errors }: { errors: string[] }) {
+  if (!errors.length) return null;
+  return (
+    <ul role="alert" className="space-y-1 text-sm text-red-700">
+      {errors.map((e, i) => (
+        <li key={i}>{e}</li>
+      ))}
+    </ul>
+  );
 }
 
 /** One image: preview, replace by upload, edit alt text. */
@@ -143,13 +174,13 @@ export function ImageField({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
-  const { pending, error, upload } = useUpload(folder);
+  const { pending, status, errors, uploadMany } = useUpload(folder, { shareable: true });
 
   return (
     <div className="space-y-3">
       <div className={`relative ${aspect} w-full max-w-md overflow-hidden rounded-2xl bg-black/5`}>
         <Image src={value.url} alt={value.alt} fill sizes="448px" unoptimized={unoptimized(value.url)} className="object-cover" />
-        {pending && <div className="absolute inset-0 grid place-items-center bg-white/70 text-sm font-medium">Uploading…</div>}
+        {pending && <div className="absolute inset-0 grid place-items-center bg-white/70 text-sm font-medium">{status}</div>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <input
@@ -160,8 +191,9 @@ export function ImageField({
           className="sr-only"
           onChange={(e) => {
             const f = e.target.files?.[0];
-            if (f) upload(f, value.alt, (img) => onChange(img));
             e.target.value = "";
+            // Keep the alt text the owner already wrote for this slot.
+            if (f) void uploadMany([f], value.alt, (img) => onChange({ ...img, caption: value.caption }));
           }}
         />
         <button type="button" className="admin-btn" disabled={pending} onClick={() => inputRef.current?.click()}>
@@ -171,7 +203,7 @@ export function ImageField({
           {value.width}×{value.height} · JPG/PNG/WebP/AVIF/GIF. Big photos are shrunk to 2560 px automatically; GIFs max 4 MB.
         </span>
       </div>
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      <UploadErrors errors={errors} />
       <Field label="Alt text" hint="Describe the image for people who can't see it.">
         <input className="admin-input" value={value.alt} onChange={(e) => onChange({ ...value, alt: e.target.value })} />
       </Field>
@@ -180,9 +212,18 @@ export function ImageField({
 }
 
 /** Many images: add, reorder, caption, alt, remove. */
-export function GalleryEditor({ value, onChange }: { value: ImageAsset[]; onChange: (v: ImageAsset[]) => void }) {
+export function GalleryEditor({
+  value,
+  onChange,
+  onAdd,
+}: {
+  value: ImageAsset[];
+  onChange: (v: ImageAsset[]) => void;
+  /** Appends one finished upload. Must use the latest list (a functional update), not `value`. */
+  onAdd: (img: ImageAsset) => void;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const { pending, error, upload } = useUpload("projects");
+  const { pending, status, errors, uploadMany } = useUpload("projects");
   const set = (i: number, patch: Partial<ImageAsset>) => onChange(value.map((g, k) => (k === i ? { ...g, ...patch } : g)));
   const move = (i: number, d: -1 | 1) => {
     const j = i + d;
@@ -229,20 +270,14 @@ export function GalleryEditor({ value, onChange }: { value: ImageAsset[]; onChan
         className="sr-only"
         onChange={(e) => {
           const files = Array.from(e.target.files ?? []);
-          const added: ImageAsset[] = [];
-          files.forEach((f) =>
-            upload(f, "", (img) => {
-              added.push(img);
-              onChange([...value, ...added]);
-            }),
-          );
           e.target.value = "";
+          void uploadMany(files, "", onAdd);
         }}
       />
       <button type="button" className="admin-btn" disabled={pending} onClick={() => inputRef.current?.click()}>
-        <IconUpload width={16} height={16} /> {pending ? "Uploading…" : "Add images"}
+        <IconUpload width={16} height={16} /> {pending ? status : "Add images"}
       </button>
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      <UploadErrors errors={errors} />
     </div>
   );
 }
