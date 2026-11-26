@@ -49,7 +49,7 @@ export function NightView({ profile }: { profile: Pick<Profile, "name"> }) {
 
           <figure className="relative mx-auto w-full max-w-md">
             <div className="overflow-hidden rounded-[2.25rem] border border-white/10 bg-night-900 shadow-lift">
-              <DitherPortrait src={STAR_PICTURE} alt={copy.night.starAlt} cell={8} className="aspect-square w-full" />
+              <DitherPortrait src={STAR_PICTURE} alt={copy.night.starAlt} cell={8} liquid className="aspect-square w-full" />
             </div>
             <figcaption className="serif-accent mt-3 px-2 text-base text-white/60">{copy.night.starCaption}</figcaption>
             <Sparkle size={16} delay={0.6} className="absolute -top-2 -left-2 text-white/80" />

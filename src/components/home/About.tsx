@@ -91,7 +91,7 @@ export function About({
         {/* Portrait: the dark "special moment" card. */}
         <Card className="col-span-2 md:col-span-4 md:row-span-3" delay={0} inner="rounded-card bg-night-900 shadow-card overflow-hidden">
           <div className="relative flex h-full min-h-[420px] flex-col">
-            <DitherPortrait src={profile.portrait.url} alt={profile.portrait.alt} className="flex-1" />
+            <DitherPortrait src={profile.portrait.url} alt={profile.portrait.alt} liquid className="flex-1" />
             <p className="serif-accent pointer-events-none absolute bottom-4 left-5 text-base text-white/60">
               {copy.about.portraitHint}
             </p>

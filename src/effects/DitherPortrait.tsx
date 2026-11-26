@@ -17,7 +17,12 @@
  *   then the loop stops; a still frame costs nothing.
  * - Hover: particles near the pointer are pushed away and spring back, so the
  *   picture can be played with. The loop only runs while something moves.
- * - Reduced motion: drawn straight into place, no hover push.
+ * - `liquid` (About portrait, night picture; ref 13): instead of the push, the
+ *   cursor stirs the cells like water (src/effects/liquid.ts): ripples
+ *   spread, cells drift with the stroke and light up on the crests, then
+ *   settle. On touch screens a tap drops one ripple.
+ * - The loop also stops while the picture is off screen.
+ * - Reduced motion: drawn straight into place, no hover push, no liquid.
  * - Plain 2D canvas: a few thousand rects per frame for a couple of seconds is
  *   cheaper than spinning up another WebGL context.
  *
@@ -26,6 +31,7 @@
  */
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
+import { LiquidField } from "./liquid";
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
@@ -37,6 +43,9 @@ type Particle = {
   delay: number;
   on: boolean;
   color: string;
+  r: number;
+  g: number;
+  b: number;
   dx: number; // hover displacement
   dy: number;
 };
@@ -52,6 +61,7 @@ export function DitherPortrait({
   alt,
   className = "",
   cell = 7,
+  liquid = false,
   onAssembled,
 }: {
   src: string;
@@ -59,6 +69,8 @@ export function DitherPortrait({
   className?: string;
   /** Size of one pixel cell in CSS px. */
   cell?: number;
+  /** Stir the picture like water under the cursor (ref 13) instead of pushing cells away. */
+  liquid?: boolean;
   /** Called once the picture has assembled (or right away if it can't: reduced motion, no CORS, load error). */
   onAssembled?: () => void;
 }) {
@@ -85,6 +97,12 @@ export function DitherPortrait({
     let start = -1; // assembly start time; -1 = not started
     let assembled = reduced;
     let pointer: { x: number; y: number } | null = null;
+    let field: LiquidField | null = null;
+    let gridOx = 0;
+    let gridOy = 0;
+    let visible = true;
+    let last = -1;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
     let cellPx = cell;
     let img: HTMLImageElement | null = null;
     let cancelled = false;
@@ -127,6 +145,9 @@ export function DitherPortrait({
 
       const ox = (w - cols * cellPx) / 2 + cellPx / 2;
       const oy = (h - rows * cellPx) / 2 + cellPx / 2;
+      gridOx = ox;
+      gridOy = oy;
+      field = liquid && !reduced ? new LiquidField(cols, rows) : null;
       particles = [];
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
@@ -149,6 +170,9 @@ export function DitherPortrait({
             delay: (1 - ty / h) * 0.9 + Math.random() * 0.5,
             on,
             color: `rgb(${lift(r)},${lift(g)},${lift(b)})`,
+            r: lift(r),
+            g: lift(g),
+            b: lift(b),
             dx: 0,
             dy: 0,
           });
@@ -161,12 +185,16 @@ export function DitherPortrait({
       ctx.clearRect(0, 0, w, h);
       if (!assembled && start < 0) return false; // not on screen yet: nothing to draw
       const t = (now - start) / 1000;
+      const dt = last < 0 ? 1 / 60 : Math.min(0.1, (now - last) / 1000);
+      last = now;
+      field?.update(dt);
       const arm = cellPx * 0.38;
       const thick = Math.max(1, cellPx * 0.18);
       let moving = false;
       let done = true;
 
-      for (const p of particles) {
+      for (let pi = 0; pi < particles.length; pi++) {
+        const p = particles[pi];
         let k = 1;
         if (!assembled) {
           k = Math.min(1, Math.max(0, (t - p.delay) / 1.0));
@@ -175,8 +203,11 @@ export function DitherPortrait({
         }
         const e = easeOutCubic(k);
 
-        // Hover push, with a spring back.
-        if (pointer && !reduced) {
+        // Hover push, with a spring back (skipped when the liquid field moves the cells).
+        if (field) {
+          p.dx = 0;
+          p.dy = 0;
+        } else if (pointer && !reduced) {
           const ddx = p.tx - pointer.x;
           const ddy = p.ty - pointer.y;
           const d = Math.hypot(ddx, ddy);
@@ -195,13 +226,27 @@ export function DitherPortrait({
         }
         if (Math.abs(p.dx) > 0.05 || Math.abs(p.dy) > 0.05) moving = true;
 
-        const x = p.sx + (p.tx - p.sx) * e + p.dx;
-        const y = p.sy + (p.ty - p.sy) * e + p.dy;
-        ctx.globalAlpha = e * (p.on ? 1 : 0.32);
-        ctx.fillStyle = p.color;
-        if (p.on) {
-          ctx.fillRect(x - arm, y - thick / 2, arm * 2, thick);
-          ctx.fillRect(x - thick / 2, y - arm, thick, arm * 2);
+        let x = p.sx + (p.tx - p.sx) * e + p.dx;
+        let y = p.sy + (p.ty - p.sy) * e + p.dy;
+        let lit = 0;
+        if (field) {
+          x += field.offsetX(pi) * cellPx;
+          y += field.offsetY(pi) * cellPx;
+          lit = field.glow(pi);
+        }
+        const on = p.on || lit > 0.45;
+        ctx.globalAlpha = e * (on ? 1 : 0.32 + lit);
+        if (lit > 0.03) {
+          // Crests catch the light: mix toward warm sunlight.
+          const m = lit * 0.65;
+          ctx.fillStyle = `rgb(${Math.round(p.r + (255 - p.r) * m)},${Math.round(p.g + (238 - p.g) * m)},${Math.round(p.b + (196 - p.b) * m)})`;
+        } else {
+          ctx.fillStyle = p.color;
+        }
+        if (on) {
+          const a = arm * (1 + lit * 0.45);
+          ctx.fillRect(x - a, y - thick / 2, a * 2, thick);
+          ctx.fillRect(x - thick / 2, y - a, thick, a * 2);
         } else {
           ctx.fillRect(x - thick / 2, y - thick / 2, thick, thick);
         }
@@ -211,14 +256,16 @@ export function DitherPortrait({
         assembled = true;
         report();
       }
+      if (field) return !assembled || field.energy() > 0.02;
       return !assembled || moving || pointer !== null;
     };
 
     const loop = (now: number) => {
-      raf = draw(now) ? requestAnimationFrame(loop) : 0;
+      raf = visible && draw(now) ? requestAnimationFrame(loop) : 0;
+      if (!raf) last = -1;
     };
     const kick = () => {
-      if (!raf) raf = requestAnimationFrame(loop);
+      if (!raf && visible) raf = requestAnimationFrame(loop);
     };
 
     const io = new IntersectionObserver(
@@ -230,19 +277,42 @@ export function DitherPortrait({
       },
       { threshold: 0.35 },
     );
+    // Pause entirely while off screen (resumes when it comes back).
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && (start >= 0 || assembled)) kick();
+    });
 
     const ro = new ResizeObserver(() => {
       build();
       if (start >= 0 || assembled) kick();
     });
 
+    const toGrid = (px: number, py: number) => ({ x: (px - gridOx) / cellPx, y: (py - gridOy) / cellPx });
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
-      pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+      const next = { x: e.clientX - r.left, y: e.clientY - r.top };
+      if (field && !coarse) {
+        const g = toGrid(next.x, next.y);
+        if (pointer) {
+          const p = toGrid(pointer.x, pointer.y);
+          field.drag(g.x, g.y, g.x - p.x, g.y - p.y);
+        }
+        field.setStir(g);
+      }
+      pointer = next;
       kick();
     };
     const onLeave = () => {
       pointer = null;
+      field?.setStir(null);
+      kick();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!field) return;
+      const r = canvas.getBoundingClientRect();
+      const g = toGrid(e.clientX - r.left, e.clientY - r.top);
+      field.poke(g.x, g.y, coarse ? 1.5 : 1.2, coarse ? 2.6 : 2.2);
       kick();
     };
 
@@ -257,6 +327,7 @@ export function DitherPortrait({
         report();
       }
       io.observe(wrap);
+      seen.observe(wrap);
       ro.observe(wrap);
     };
     img.onerror = report;
@@ -265,17 +336,20 @@ export function DitherPortrait({
     if (!reduced) {
       canvas.addEventListener("pointermove", onMove);
       canvas.addEventListener("pointerleave", onLeave);
+      canvas.addEventListener("pointerdown", onDown);
     }
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
       io.disconnect();
+      seen.disconnect();
       ro.disconnect();
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
+      canvas.removeEventListener("pointerdown", onDown);
     };
-  }, [src, cell]);
+  }, [src, cell, liquid]);
 
   return (
     <div ref={wrapRef} className={`relative ${className}`}>
