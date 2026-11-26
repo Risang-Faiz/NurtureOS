@@ -328,3 +328,16 @@ layer and never hard-code content.
   behind it on narrow screens.
 - Not measured here: real fps numbers (the in-app browser runs the page as a background tab, which
   throttles animation). To check on the real devices with the dev panel.
+
+### 10.13 Phase 5e: launch preparation
+- **Deploy guide for the owner:** `docs/deploy.md` (Bahasa Indonesia): secrets → GitHub (private repo)
+  → Vercel project with the three login env vars → Neon Postgres from Vercel Storage (Production
+  only) → `npm run db:migrate` once from the laptop → Vercel Blob → Redeploy → fill content in
+  /admin → optional domain + `SITE_URL`. Includes a troubleshooting table and how later updates
+  work. Account creation, passwords and secrets are done by the owner.
+- **Upload fix for Vercel:** Vercel refuses request bodies over 4.5 MB, so /admin now shrinks big
+  photos in the browser before sending (`src/lib/shrink-image.ts`: max 2560 px long side, WebP
+  0.86, JPEG fallback). GIFs are sent as they are, max 4 MB. The server still checks every file.
+- Production starts with an empty database: until About is saved the site shows the placeholder
+  profile, and Work stays empty until projects are published. Preview deployments have no
+  database and show the read-only seed.

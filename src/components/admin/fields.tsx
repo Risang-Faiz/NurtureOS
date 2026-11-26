@@ -9,6 +9,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { uploadImage } from "@/app/admin/actions";
 import type { ImageAsset, LinkItem } from "@/content/types";
+import { SEND_LIMIT_BYTES, shrinkForUpload } from "@/lib/shrink-image";
 import { IconDown, IconPlus, IconTrash, IconUp, IconUpload } from "./icons";
 
 const unoptimized = (url: string) =>
@@ -110,8 +111,14 @@ function useUpload(folder: "projects" | "profile") {
   const upload = (file: File, alt: string, done: (img: ImageAsset) => void) => {
     setError(null);
     start(async () => {
+      // Big photos are shrunk first: Vercel refuses requests over 4.5 MB.
+      const ready = await shrinkForUpload(file);
+      if (ready.size > SEND_LIMIT_BYTES) {
+        setError("This image is too large to send (max 4 MB; GIFs aren't shrunk automatically).");
+        return;
+      }
       const fd = new FormData();
-      fd.set("file", file);
+      fd.set("file", ready);
       fd.set("folder", folder);
       fd.set("alt", alt);
       const res = await uploadImage(fd);
@@ -161,7 +168,7 @@ export function ImageField({
           <IconUpload width={16} height={16} /> Replace image
         </button>
         <span className="text-xs text-ink-soft">
-          {value.width}×{value.height} · JPG/PNG/WebP/AVIF/GIF, max 10 MB
+          {value.width}×{value.height} · JPG/PNG/WebP/AVIF/GIF. Big photos are shrunk to 2560 px automatically; GIFs max 4 MB.
         </span>
       </div>
       {error && <p className="text-sm text-red-700">{error}</p>}
