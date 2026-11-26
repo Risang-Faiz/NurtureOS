@@ -318,10 +318,11 @@ export function ProjectForm({
             className="admin-btn border-red-200 text-red-700 hover:border-red-400"
             disabled={pending}
             onClick={() => {
-              if (window.confirm(`Delete "${p.title}" for good? This can't be undone.`)) start(() => deleteProject(id));
+              if (window.confirm(`Move "${p.title}" to the Trash? It disappears from the site; you can restore it from the Trash.`))
+                start(() => deleteProject(id));
             }}
           >
-            <IconTrash width={16} height={16} /> Delete project
+            <IconTrash width={16} height={16} /> Move to Trash
           </button>
         </Section>
       )}

@@ -1,6 +1,6 @@
 import "server-only";
 /** Uncached reads for /admin (always fresh, includes drafts). */
-import { asc, eq, isNull } from "drizzle-orm";
+import { asc, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { connection } from "next/server";
 import { getDb, schema } from "@/db";
 
@@ -42,4 +42,12 @@ export async function getSettingsRow() {
   if (!db) return null;
   const [row] = await db.select().from(schema.siteSettings).where(eq(schema.siteSettings.id, 1)).limit(1);
   return row ?? null;
+}
+
+/** Projects in the Trash, most recently deleted first. */
+export async function listTrash() {
+  await connection(); // always fresh, never prerendered
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(schema.projects).where(isNotNull(schema.projects.deletedAt)).orderBy(desc(schema.projects.deletedAt));
 }

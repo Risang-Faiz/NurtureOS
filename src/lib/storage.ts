@@ -7,7 +7,7 @@ import "server-only";
  * real dimensions read from the file (also used for layout without jumps).
  */
 import { randomBytes } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { imageSize } from "image-size";
 import type { ImageAsset } from "@/content/types";
@@ -56,4 +56,29 @@ export async function storeImage(file: File, folder: "projects" | "profile", alt
   }
 
   throw new Error("No image storage configured (set BLOB_READ_WRITE_TOKEN).");
+}
+
+/**
+ * Removes uploaded files that nothing uses any more (called when a project is
+ * deleted for good). Only our own uploads are touched: Vercel Blob URLs and
+ * local /uploads files. Placeholders and outside links are left alone. A
+ * failure here never blocks the delete; the file just stays behind.
+ */
+export async function deleteImages(urls: string[]): Promise<void> {
+  const blobs = urls.filter((u) => /^https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\//.test(u));
+  const locals = urls.filter((u) => u.startsWith("/uploads/"));
+  try {
+    if (blobs.length && process.env.BLOB_READ_WRITE_TOKEN) {
+      const { del } = await import("@vercel/blob");
+      await del(blobs);
+    }
+    if (process.env.NODE_ENV === "development") {
+      for (const u of locals) {
+        const file = path.resolve(LOCAL_UPLOAD_DIR, ...u.slice("/uploads/".length).split("/"));
+        if (file.startsWith(LOCAL_UPLOAD_DIR + path.sep)) await rm(file, { force: true });
+      }
+    }
+  } catch (e) {
+    console.error("Couldn't remove some uploaded images", e);
+  }
 }

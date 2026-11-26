@@ -1,14 +1,14 @@
 /** /admin — all projects (drafts included), in display order. */
 import Image from "next/image";
 import Link from "next/link";
-import { IconPencil, IconPlus } from "@/components/admin/icons";
-import { listProjects } from "./queries";
+import { IconPencil, IconPlus, IconTrash } from "@/components/admin/icons";
+import { listProjects, listTrash } from "./queries";
 import { ProjectRowActions } from "./ProjectRowActions";
 
 const unoptimized = (url: string) => url.startsWith("/placeholder/") || url.startsWith("/uploads/") || url.endsWith(".svg");
 
-export default async function AdminProjectsPage() {
-  const projects = await listProjects();
+export default async function AdminProjectsPage({ searchParams }: PageProps<"/admin">) {
+  const [projects, trash, sp] = await Promise.all([listProjects(), listTrash(), searchParams]);
   const featuredLive = projects.filter((p) => p.featured && p.published);
 
   return (
@@ -30,11 +30,25 @@ export default async function AdminProjectsPage() {
             </p>
           )}
         </div>
-        <Link href="/admin/projects/new" className="admin-btn-primary">
-          <IconPlus /> New project
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/trash" className="admin-btn">
+            <IconTrash width={16} height={16} /> Trash{trash.length ? ` (${trash.length})` : ""}
+          </Link>
+          <Link href="/admin/projects/new" className="admin-btn-primary">
+            <IconPlus /> New project
+          </Link>
+        </div>
       </div>
 
+      {sp.trashed && (
+        <p role="status" className="admin-card mb-4 px-4 py-3 text-sm">
+          Moved to the Trash. Changed your mind?{" "}
+          <Link href="/admin/trash" className="font-semibold underline underline-offset-4">
+            Restore it from the Trash
+          </Link>
+          .
+        </p>
+      )}
       {projects.length === 0 ? (
         <div className="admin-card p-8 text-center text-ink-soft">No projects yet. Add your first one.</div>
       ) : (

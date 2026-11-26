@@ -5,13 +5,13 @@
  *   2. validates input with zod (src/lib/validation.ts),
  *   3. writes, then updateTag("content") so public pages refresh.
  */
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { CONTENT_TAG } from "@/content";
 import { getDb, schema } from "@/db";
 import { assertOwner } from "@/lib/auth/dal";
-import { storeImage } from "@/lib/storage";
+import { deleteImages, storeImage } from "@/lib/storage";
 import {
   firstIssue,
   issueField,
@@ -159,12 +159,54 @@ export async function duplicateProject(id: number): Promise<ActionResult> {
   redirect(`/admin/projects/${row.id}?copied=1`);
 }
 
+/** Move to the Trash: hidden from the site and the list, can be restored. */
 export async function deleteProject(id: number): Promise<void> {
   await assertOwner();
   const db = await dbOrError();
-  await db.delete(schema.projects).where(eq(schema.projects.id, asId(id)));
+  await db
+    .update(schema.projects)
+    .set({ deletedAt: new Date(), updatedAt: new Date() })
+    .where(eq(schema.projects.id, asId(id)));
   updateTag(CONTENT_TAG);
-  redirect("/admin");
+  redirect("/admin?trashed=1");
+}
+
+/** Bring a project back from the Trash, as a draft (it won't reappear on the site by surprise). */
+export async function restoreProject(id: number): Promise<ActionResult> {
+  await assertOwner();
+  const db = await dbOrError();
+  await db
+    .update(schema.projects)
+    .set({ deletedAt: null, published: false, updatedAt: new Date() })
+    .where(eq(schema.projects.id, asId(id)));
+  updateTag(CONTENT_TAG);
+  return { ok: true };
+}
+
+/** Image URLs a project row uses (cover + gallery). */
+const imagesOf = (r: { cover: ImageAsset; gallery: ImageAsset[] }) => [r.cover.url, ...r.gallery.map((g) => g.url)];
+
+/**
+ * Delete trashed projects for good (one id, or the whole Trash), including
+ * their uploaded images, unless another project or the portrait still uses one.
+ */
+export async function purgeProjects(id: number | "all"): Promise<ActionResult> {
+  await assertOwner();
+  const db = await dbOrError();
+  const trashed = await db
+    .select({ id: schema.projects.id, cover: schema.projects.cover, gallery: schema.projects.gallery })
+    .from(schema.projects)
+    .where(id === "all" ? isNotNull(schema.projects.deletedAt) : and(eq(schema.projects.id, asId(id)), isNotNull(schema.projects.deletedAt)));
+  if (!trashed.length) return { ok: true };
+
+  const gone = new Set(trashed.map((r) => r.id));
+  const others = await db.select({ id: schema.projects.id, cover: schema.projects.cover, gallery: schema.projects.gallery }).from(schema.projects);
+  const [profileRow] = await db.select({ portrait: schema.profile.portrait }).from(schema.profile).limit(1);
+  const stillUsed = new Set([...others.filter((r) => !gone.has(r.id)).flatMap(imagesOf), ...(profileRow ? [profileRow.portrait.url] : [])]);
+
+  await db.delete(schema.projects).where(inArray(schema.projects.id, [...gone]));
+  await deleteImages(trashed.flatMap(imagesOf).filter((u) => !stillUsed.has(u)));
+  return { ok: true };
 }
 
 export async function setProjectFlag(id: number, flag: "published" | "featured", value: boolean): Promise<ActionResult> {

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
-  { href: "/admin", label: "Projects", match: (p: string) => p === "/admin" || p.startsWith("/admin/projects") },
+  { href: "/admin", label: "Projects", match: (p: string) => p === "/admin" || p.startsWith("/admin/projects") || p.startsWith("/admin/trash") },
   { href: "/admin/about", label: "About", match: (p: string) => p.startsWith("/admin/about") },
   { href: "/admin/settings", label: "Settings", match: (p: string) => p.startsWith("/admin/settings") },
 ];
