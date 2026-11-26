@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <!-- Source picture for the dithered Polaris on the secret page (decoration, not content). -->
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fffbea"/>
+      <stop offset="0.06" stop-color="#fff2c4"/>
+      <stop offset="0.18" stop-color="#cfe9e2" stop-opacity="0.9"/>
+      <stop offset="0.42" stop-color="#6fb0aa" stop-opacity="0.55"/>
+      <stop offset="0.7" stop-color="#1d4040" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#071a1f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="flare" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="#f4f1dc" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#cfe9e2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="640" fill="#071a1f"/>
+  <circle cx="320" cy="320" r="320" fill="url(#halo)"/>
+  <ellipse cx="320" cy="320" rx="300" ry="12" fill="url(#flare)"/>
+  <ellipse cx="320" cy="320" rx="12" ry="300" fill="url(#flare)"/>
+  <g transform="rotate(45 320 320)" opacity="0.6">
+    <ellipse cx="320" cy="320" rx="150" ry="6" fill="url(#flare)"/>
+    <ellipse cx="320" cy="320" rx="6" ry="150" fill="url(#flare)"/>
+  </g>
+  <circle cx="320" cy="320" r="26" fill="#fffdf2"/>
+  <g fill="#e8f3ee">
+    <circle cx="96" cy="118" r="5"/>
+    <circle cx="530" cy="92" r="4"/>
+    <circle cx="560" cy="470" r="6"/>
+    <circle cx="140" cy="520" r="4"/>
+    <circle cx="470" cy="210" r="3"/>
+    <circle cx="200" cy="420" r="3"/>
+  </g>
+</svg>

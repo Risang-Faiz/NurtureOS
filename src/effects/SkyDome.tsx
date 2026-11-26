@@ -15,6 +15,7 @@
  *   grows as the sun drops. Its screen position comes from sunBase()/sunScreen()
  *   in engine/projection.ts, the same maths the DOM sun-arc uses.
  * - Clouds are composited on top (see glsl/clouds.ts for the slicing).
+ * - Night (secret page): a star field fades in as t passes 0.84 (glsl/stars.ts).
  * - Final colour gets a 4×4 Bayer dither: no banding, and a faint pixel grain.
  */
 import { useFrame, useThree } from "@react-three/fiber";
@@ -26,6 +27,7 @@ import { worldStore } from "@/engine/world-store";
 import { GLSL_CLOUDS } from "./glsl/clouds";
 import { GLSL_COMMON } from "./glsl/common";
 import { GLSL_STAR } from "./glsl/star";
+import { GLSL_STARS } from "./glsl/stars";
 
 const vertex = /* glsl */ `
   varying vec2 vUv;
@@ -50,6 +52,7 @@ const fragment = /* glsl */ `
   ${GLSL_COMMON}
   ${GLSL_CLOUDS}
   ${GLSL_STAR}
+  ${GLSL_STARS}
 
   void main() {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
@@ -68,6 +71,9 @@ const fragment = /* glsl */ `
     float wash = exp(-pow(max(s, 0.0) / 0.28, 2.0)) * low * low * 0.22;
     col += uSun * (glow + wash) * visible;
     float disc = smoothstep(0.026, 0.021, dist) * visible;
+
+    // Night: a field of small twinkling stars (secret page only).
+    col += starField(vUv, s, uTime);
 
     // Clouds in front of the sky, sun disc hides behind them.
     float glowAbove;
@@ -110,6 +116,7 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
           uStripCount: { value: 10 },
           uSlice: { value: 0 },
           uStar: { value: 0 },
+          uNight: { value: 0 },
           uStarPos: { value: new THREE.Vector2(STAR_POS.x, STAR_POS.y) },
           uTime: { value: 0 },
         },
@@ -138,6 +145,7 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
     stripOffsets(w.slice, u.uStrips.value as Float32Array);
     u.uSlice.value = w.slice;
     u.uStar.value = w.star;
+    u.uNight.value = smoothstep01(0.84, 1.0, w.t);
     u.uStripCount.value = stripCount(size.width / Math.max(size.height, 1));
     u.uTime.value = reduced ? 0 : state.clock.elapsedTime;
   });
@@ -147,4 +155,9 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
       <planeGeometry args={[2, 2]} />
     </mesh>
   );
+}
+
+function smoothstep01(a: number, b: number, x: number) {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
 }

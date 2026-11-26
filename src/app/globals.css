@@ -448,3 +448,9 @@ html.lenis body {
 .lenis [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
+
+/* SecretEgg: the cursor turns into a pointer over the (WebGL) sun. */
+html[data-sun-hover],
+html[data-sun-hover] body * {
+  cursor: pointer;
+}

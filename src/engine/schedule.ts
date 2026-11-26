@@ -53,3 +53,20 @@ export const PROJECT_WORLD = {
   story: { t: 0.55, horizon: 0.62, eye: 1.5 },
   next: { t: 0.68, horizon: 0.2, eye: 1.2 },
 } as const satisfies Record<string, Partial<WorldState>>;
+
+/**
+ * The secret night page: the same hill after dark (t = 1). Clouds gone, the
+ * star field out (SkyDome fades it in past t 0.84) and Polaris at full shine.
+ */
+export const NIGHT_WORLD = {
+  t: 1,
+  horizon: 0.16,
+  eye: 1.15,
+  cloudBase: 0.75,
+  cloudHeight: 0.3,
+  cloudAlpha: 0,
+  slice: 1.6,
+  arc: 0,
+  labels: 0,
+  star: 1,
+} as const satisfies Partial<WorldState>;

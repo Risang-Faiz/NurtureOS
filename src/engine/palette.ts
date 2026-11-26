@@ -15,7 +15,7 @@ export type SkyKeyframe = {
   zenith: string; // top of the sky
   mid: string; // middle band
   horizon: string; // haze just above the hill
-  sun: string; // sun disc + glow colour
+  sun: string; // sun disc + glow colour (at night: cool moonlight on the grass tips)
   grass: string; // light falling on the grass
 };
 
@@ -38,7 +38,7 @@ export const SKY_KEYFRAMES: SkyKeyframe[] = [
   { t: 0.5, label: "Afternoon", hour: 15, zenith: "#1546c4", mid: "#5b90e6", horizon: "#e2d8ec", sun: "#fff0c2", grass: "#86bb4c" },
   { t: 0.65, label: "Golden hour", hour: 16.75, zenith: "#2b4fb5", mid: "#9aa6dc", horizon: "#ffd6a6", sun: "#ffd27a", grass: "#a3b04a" },
   { t: 0.8, label: "Sunset", hour: 18.25, zenith: "#33407f", mid: "#c87f9f", horizon: "#ffaa76", sun: "#ff8a4c", grass: "#7d7a3c" },
-  { t: 1.0, label: "Night", hour: 21, zenith: "#06141b", mid: "#0b2328", horizon: "#173a3c", sun: "#ff8a4c", grass: "#0f2a22" },
+  { t: 1.0, label: "Night", hour: 21, zenith: "#06141b", mid: "#0b2328", horizon: "#173a3c", sun: "#9fc8c4", grass: "#0f2a22" },
 ];
 
 /** Where the home page's scroll journey ends (sunset). Night is the secret page. */

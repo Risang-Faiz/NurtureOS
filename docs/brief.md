@@ -260,3 +260,23 @@ layer and never hard-code content.
   Used by the Work cards, "Back to the hill", "Next up" and "All work".
 - Coming back to the home page no longer replays the opening veil and greeting animation
   (`<html data-opened>` after the first route change).
+
+### 10.9 Phase 5a as built: the secret night page
+- **Address:** `/<secretPath>` (`/night` by default), route `src/app/(site)/[secret]/page.tsx`. Switched
+  off in /admin → Settings, or any other one-segment address, gives a real 404 (the hill 404,
+  `src/components/HillNotFound.tsx`). The page is `noindex`. Changing the address in /admin works
+  without a redeploy (the new one renders on its first visit). Addresses the site already uses
+  (work, admin, login, tokens, …) are refused by validation.
+- **Finding it** (`src/effects/SecretEgg.tsx`, home page only): click the sun 7 times (each click
+  within 1.6 s of the last), or type "polaris" anywhere outside a form field. The sun lives in
+  WebGL, so the click is matched against the sun's projected position (same maths as the shader);
+  the cursor turns into a pointer over it and every click sends out a soft ring that grows. Leaves
+  through the cloud-slice transition, labelled "After hours".
+- **The page** (`src/components/night/NightView.tsx`, world `NIGHT_WORLD` in `schedule.ts`): the
+  same hill at t = 1, clouds gone, a twinkling star field in the sky shader
+  (`src/effects/glsl/stars.ts`, fades in past t 0.84 so the home page never shows it), Polaris at
+  full shine, and "Polaris, up close" assembling from dithered pixel crosses (the third and last
+  dither moment), sampled from `public/night/polaris.svg`. Note + sign-off with the owner's name,
+  one way out: "Back to the morning". Words live in `copy.night`.
+- Night light on the grass is cool moonlight now (palette Night `sun` = `#9fc8c4`), so blade
+  tips no longer glow orange after dark.

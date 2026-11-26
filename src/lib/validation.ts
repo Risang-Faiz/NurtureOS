@@ -66,6 +66,21 @@ export const profileSchema = z.object({
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 
+/** First path segments the site already uses; the secret page can't take them. */
+const RESERVED_PATHS = new Set([
+  "work",
+  "tokens",
+  "admin",
+  "login",
+  "placeholder",
+  "uploads",
+  "api",
+  "sitemap.xml",
+  "robots.txt",
+  "opengraph-image",
+  "favicon.ico",
+]);
+
 export const settingsSchema = z.object({
   secretEnabled: z.boolean(),
   soundDefaultOn: z.boolean(),
@@ -74,7 +89,8 @@ export const settingsSchema = z.object({
     .trim()
     .min(3)
     .max(40)
-    .regex(/^[a-z0-9-]+$/, "Secret path: lowercase letters, numbers and dashes"),
+    .regex(/^[a-z0-9-]+$/, "Secret path: lowercase letters, numbers and dashes")
+    .refine((p) => !RESERVED_PATHS.has(p), "Secret path: that address is already used by the site"),
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;
 

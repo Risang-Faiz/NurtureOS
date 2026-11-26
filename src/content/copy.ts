@@ -84,4 +84,23 @@ export const copy = {
     notFoundTitle: "This path *wanders off* the hill",
     notFoundLead: "There's no project here (yet). Maybe it moved, or was never planted.",
   },
+  /** Any other address that doesn't exist. */
+  notFound: {
+    title: "This path *wanders off* the hill",
+    lead: "Nothing grows here. Maybe the link is old, or it was never planted.",
+    back: "Back to the hill",
+  },
+  /** The secret night page (sun clicked 7 times, or "polaris" typed on the home page). */
+  night: {
+    metaTitle: "After hours",
+    meta: "Night · after hours on the hill",
+    title: "You stayed for the *night*",
+    lead: "Most people head home at sunset. You clicked the sun, or typed the magic word. Either way, welcome to the quiet part of the hill.",
+    note: "Polaris hardly moves all night while everything else turns around it. A good star to find your way home by.",
+    signoff: (name: string) => `Thanks for looking this closely. — ${name}`,
+    starAlt: "The Polaris star, drawn in glowing pixel crosses",
+    starCaption: "Polaris, up close. Hover to stir it.",
+    back: "Back to the morning",
+    transition: "After hours",
+  },
 } as const;
