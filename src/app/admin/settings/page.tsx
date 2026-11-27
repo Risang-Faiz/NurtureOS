@@ -9,6 +9,13 @@ export default async function AdminSettingsPage() {
   const row = await getSettingsRow();
   const s = row ?? seedSettings;
   return (
-    <SettingsForm initial={{ secretEnabled: s.secretEnabled, soundDefaultOn: s.soundDefaultOn, secretPath: s.secretPath }} />
+    <SettingsForm
+      initial={{
+        secretEnabled: s.secretEnabled,
+        soundDefaultOn: s.soundDefaultOn,
+        secretPath: s.secretPath,
+        contents: s.contents ?? {},
+      }}
+    />
   );
 }

@@ -12,7 +12,7 @@ import { getDb, schema } from "@/db";
 import { seedProfile, seedProjects, seedSettings } from "./seed";
 import type { Profile, Project, SiteSettings } from "./types";
 
-export type { ImageAsset, LinkItem, Profile, Project, SiteSettings } from "./types";
+export type { ContentsText, ImageAsset, LinkItem, Profile, Project, SiteSettings } from "./types";
 
 export const CONTENT_TAG = "content";
 
@@ -79,7 +79,12 @@ export async function getSettings(): Promise<SiteSettings> {
   if (!db) return seedSettings;
   const [row] = await db.select().from(schema.siteSettings).where(eq(schema.siteSettings.id, 1)).limit(1);
   if (!row) return seedSettings;
-  return { secretEnabled: row.secretEnabled, soundDefaultOn: row.soundDefaultOn, secretPath: row.secretPath };
+  return {
+    secretEnabled: row.secretEnabled,
+    soundDefaultOn: row.soundDefaultOn,
+    secretPath: row.secretPath,
+    contents: row.contents ?? {},
+  };
 }
 
 /** Published projects, in the owner's chosen order. */

@@ -129,6 +129,13 @@ export const settingsSchema = z.object({
     .max(40)
     .regex(/^[a-z0-9-]+$/, "use lowercase letters, numbers and dashes only")
     .refine((p) => !RESERVED_PATHS.has(p), "that address is already used by the site"),
+  contents: z.object({
+    title: text(40).optional(),
+    intro: text(300).optional(),
+    chapters: z
+      .object({ hero: text(40).optional(), about: text(40).optional(), work: text(40).optional(), ending: text(40).optional() })
+      .optional(),
+  }),
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;
 
@@ -159,6 +166,13 @@ const FIELD_NAMES: Record<string, string> = {
   secretPath: "Secret address",
   secretEnabled: "Secret page",
   soundDefaultOn: "Sound",
+  contents: "Contents",
+  intro: "intro",
+  chapters: "chapter line",
+  hero: "Hello",
+  about: "About",
+  work: "Work",
+  ending: "Thanks",
   alt: "alt text",
   url: "address",
   label: "label",

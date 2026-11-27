@@ -7,6 +7,7 @@
  */
 import { useState } from "react";
 import { copy } from "@/content/copy";
+import type { ContentsText } from "@/content/types";
 import { RecordIndex, type RecordEntry } from "@/effects/RecordIndex";
 import { Scribble } from "@/effects/Scribble";
 import { HOME_CHAPTERS } from "@/engine/schedule";
@@ -16,12 +17,31 @@ import { useSmoothScroll } from "@/lib/motion/SmoothScroll";
 const chapter = HOME_CHAPTERS[2];
 const LISTED = ["hero", "about", "work", "ending"] as const;
 
-const ENTRIES: RecordEntry[] = LISTED.map((id) => {
-  const c = HOME_CHAPTERS.find((x) => x.id === id)!;
-  return { id, number: c.number, title: c.title, line: copy.contents.chapters[id] };
-});
+/** The owner's words from /admin -> Settings, each falling back to the default in copy.ts. */
+function words(text: ContentsText) {
+  const pick = (v: string | undefined, fallback: string) => (v && v.trim() ? v.trim() : fallback);
+  return {
+    title: pick(text.title, copy.contents.title),
+    intro: pick(text.intro, copy.contents.intro),
+    entries: LISTED.map((id): RecordEntry => {
+      const c = HOME_CHAPTERS.find((x) => x.id === id)!;
+      return { id, number: c.number, title: c.title, line: pick(text.chapters?.[id], copy.contents.chapters[id]) };
+    }),
+  };
+}
 
-export function Contents({ name, years, projectCount }: { name: string; years: string; projectCount: number }) {
+export function Contents({
+  name,
+  years,
+  projectCount,
+  text = {},
+}: {
+  name: string;
+  years: string;
+  projectCount: number;
+  text?: ContentsText;
+}) {
+  const { title, intro, entries: ENTRIES } = words(text);
   const [active, setActive] = useState<string | null>(null);
   const { scrollTo } = useSmoothScroll();
   const go = (id: string) => scrollTo(`#${id}`);
@@ -41,11 +61,11 @@ export function Contents({ name, years, projectCount }: { name: string; years: s
           </p>
           <h2 id="contents-title" className="text-headline mt-3 font-semibold">
             <span className="mr-1 align-top text-[0.55em]">*</span>
-            {copy.contents.title}
+            {title}
             <span className="ml-1">{copy.contents.smile}</span>
           </h2>
           <Scribble mark="underline" className="mt-1 h-4 w-48 opacity-80" />
-          <p className="mt-5 max-w-sm text-lg leading-snug opacity-90">{copy.contents.intro}</p>
+          <p className="mt-5 max-w-sm text-lg leading-snug opacity-90">{intro}</p>
         </div>
 
         <RecordIndex

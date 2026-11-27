@@ -62,9 +62,17 @@ export type Profile = {
   resumeUrl?: string;
 };
 
+/** Owner's own words for the Contents section (02). Empty = the default from copy.ts. */
+export type ContentsText = {
+  title?: string;
+  intro?: string;
+  chapters?: Partial<Record<"hero" | "about" | "work" | "ending", string>>;
+};
+
 export type SiteSettings = {
   secretEnabled: boolean;
   soundDefaultOn: boolean;
   /** Path of the night page, without the leading slash. */
   secretPath: string;
+  contents: ContentsText;
 };

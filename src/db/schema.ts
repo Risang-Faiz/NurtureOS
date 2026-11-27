@@ -5,7 +5,7 @@
  * Rich fields (images, links, tags) are jsonb so the shapes match src/content/types.ts.
  */
 import { boolean, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import type { ImageAsset, LinkItem } from "@/content/types";
+import type { ContentsText, ImageAsset, LinkItem } from "@/content/types";
 
 export const projects = pgTable(
   "projects",
@@ -68,6 +68,8 @@ export const siteSettings = pgTable("site_settings", {
   secretEnabled: boolean("secret_enabled").notNull().default(true),
   soundDefaultOn: boolean("sound_default_on").notNull().default(false),
   secretPath: text("secret_path").notNull().default("night"),
+  /** Owner's texts for the Contents section; {} = use the defaults. */
+  contents: jsonb("contents_text").$type<ContentsText>().notNull().default({}),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

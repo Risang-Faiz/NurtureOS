@@ -1,0 +1,1 @@
+ALTER TABLE "site_settings" ADD COLUMN "contents_text" jsonb DEFAULT '{}'::jsonb NOT NULL;

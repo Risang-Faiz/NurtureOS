@@ -68,7 +68,7 @@ export default async function Home() {
       {settings.secretEnabled && <SecretEgg path={settings.secretPath} />}
       <Opening profile={profile} />
       <Hero profile={profile} />
-      <Contents name={profile.name} years={years} projectCount={projects.length} />
+      <Contents name={profile.name} years={years} projectCount={projects.length} text={settings.contents} />
       <About profile={profile} />
       <Work projects={featured} />
       <Ending profile={profile} years={years} />
