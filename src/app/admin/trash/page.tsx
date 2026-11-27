@@ -5,6 +5,9 @@ import { skipOptimizer } from "@/lib/images";
 import { listTrash } from "../queries";
 import { TrashActions } from "./TrashActions";
 
+/** Fresh owner-only data on every request; navigations wait for it. */
+export const instant = false;
+
 const when = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
 
 export default async function TrashPage() {

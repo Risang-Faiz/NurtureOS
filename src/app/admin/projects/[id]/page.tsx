@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { getProjectById } from "../../queries";
 import { ProjectForm } from "../ProjectForm";
 
+/** Fresh owner-only data on every request; navigations wait for it. */
+export const instant = false;
+
 export default async function EditProjectPage({ params }: PageProps<"/admin/projects/[id]">) {
   const { id } = await params;
   const row = await getProjectById(Number(id));

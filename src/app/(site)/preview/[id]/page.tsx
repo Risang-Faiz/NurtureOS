@@ -7,6 +7,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { getProjectById, listProjects } from "@/app/admin/queries";
 import { ProjectView } from "@/components/project/ProjectView";
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 };
 
 async function Preview({ params }: Pick<PageProps<"/preview/[id]">, "params">) {
+  await connection(); // per request, never prerendered (the session check reads the clock)
   await requireOwner();
   const { id } = await params;
   const row = await getProjectById(Number(id));

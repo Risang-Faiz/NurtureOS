@@ -15,6 +15,9 @@ import { adminDb } from "./queries";
 
 export const metadata: Metadata = { title: "Backstage", robots: { index: false, follow: false } };
 
+/** Backstage is always fresh, per-request data (never prerendered), so navigations may wait for it. */
+export const instant = false;
+
 async function Gate({ children }: { children: ReactNode }) {
   const email = await requireOwner();
   const db = await adminDb();

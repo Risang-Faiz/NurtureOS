@@ -5,6 +5,9 @@ import { IconPencil, IconPlus, IconTrash } from "@/components/admin/icons";
 import { listProjects, listTrash } from "./queries";
 import { ProjectRowActions } from "./ProjectRowActions";
 
+/** Fresh owner-only data on every request; navigations wait for it. */
+export const instant = false;
+
 const unoptimized = (url: string) => url.startsWith("/placeholder/") || url.startsWith("/uploads/") || url.endsWith(".svg");
 
 export default async function AdminProjectsPage({ searchParams }: PageProps<"/admin">) {
