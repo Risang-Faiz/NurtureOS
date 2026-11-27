@@ -108,6 +108,11 @@ export class LiquidField {
     return g > 1 ? 1 : g;
   }
 
+  /** Water height of cell i (0 = flat; rings are roughly -1…1). */
+  height(i: number) {
+    return this.h[i];
+  }
+
   /** Rough total motion; below ~0.02 the water looks still. */
   energy() {
     let e = 0;
