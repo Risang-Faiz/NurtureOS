@@ -9,7 +9,7 @@ brief, prd.md, design-brief.md or start prompt). If this file and the brief disa
 - Plan → wait for OK → build → self-check (typecheck, lint, build) → report what changed and where to look.
 - Don't start a dev server or browser test without asking first.
 - Be honest: flag risks, heavy effects and conflicts instead of silently complying.
-- Current phase: **Phase 6 built (admin + database + liquid cursor, see brief 10.14–10.15). Before pushing: run `npm run db:migrate` on production. Next: owner checks in the browser, then real content.**
+- Current phase: **Phase 6 built (admin + database + liquid cursor, see brief 10.14–10.15). Production migrations now run automatically on Vercel deploys (scripts/migrate-on-deploy.mjs). Next: owner pushes, then real content.**
 - ZettBOT.md (workflow plugin switch) is present: its plan → approval → execute flow applies, but
   docs/brief.md replaces its prd.md, and its Google Apps Script / Sheets rules do not apply here.
 
@@ -62,7 +62,8 @@ src/
 - `npm run build`: production build (must pass before every commit)
 - `npm run lint`: ESLint. `npx tsc --noEmit` works after a build/dev run (route types are generated).
 - `npm run hash-password` / `npm run gen-secret`: values for OWNER_PASSWORD_HASH / SESSION_SECRET.
-- `npm run db:generate` after schema changes; `npm run db:migrate` against production Postgres.
+- `npm run db:generate` after schema changes (commit the new drizzle/ files). Production applies them
+  automatically on the next Vercel production build; `npm run db:migrate` is the manual fallback.
 - Local dev login: see the comment at the top of `.env.local` (gitignored, test-only values).
 
 ## Next.js 16 notes

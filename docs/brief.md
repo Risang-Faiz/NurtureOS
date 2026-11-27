@@ -363,7 +363,12 @@ layer and never hard-code content.
 
 ### 10.15 Phase 6 as built
 - **Migration** `drizzle/0002_project_story_trash.sql`: adds columns only (all with defaults or
-  nullable). Must run on production (`npm run db:migrate`) **before** pushing this code.
+  nullable).
+- **Migrations run automatically on deploy:** `npm run build` first runs
+  `scripts/migrate-on-deploy.mjs`, which applies pending migrations only on Vercel production builds
+  (`VERCEL_ENV=production`, unpooled URL preferred). Local and Preview builds skip it. A failed
+  migration fails the build, so the previous version stays live. `npm run db:migrate` stays
+  available for manual use.
 - **Project form** (`src/app/admin/projects/ProjectForm.tsx`): Basics (+ client, timeline, team),
   Cover, The story (four markdown parts + "more chapters"), Gallery (multi-upload, one by one, with
   progress and a message per failed file), Links & SEO. The zod schema runs in the browser and on the

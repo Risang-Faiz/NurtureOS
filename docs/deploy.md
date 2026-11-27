@@ -171,9 +171,13 @@ atas 4,5 MB). GIF tidak diperkecil, jadi maksimal 4 MB.
 
 ## Nanti, setiap ada perubahan kode
 
-- `git push` → Vercel otomatis build & deploy versi baru.
-- Kalau ada perubahan struktur database (file baru di folder `drizzle/`), jalankan
-  `npm run db:migrate` ke database production (langkah 4) **sebelum** push.
+- Cukup `git push`. Vercel otomatis: (1) memperbarui struktur database production kalau ada file
+  baru di folder `drizzle/`, lalu (2) build & deploy versi baru. Tidak perlu `db:migrate` manual lagi.
+- Kalau pembaruan database gagal, deploy berhenti dan situs lama tetap jalan. Lihat log di Vercel →
+  Deployments → deployment yang gagal (cari baris `[migrate]`).
+- Versi uji coba (Preview) tidak menyentuh database.
+- `npm run db:migrate` (langkah 4) tetap bisa dipakai manual kalau perlu. Di PowerShell yang
+  memblokir skrip, pakai `npm.cmd run db:migrate`.
 
 ## Keamanan singkat
 
