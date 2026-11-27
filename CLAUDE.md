@@ -19,7 +19,7 @@ brief, prd.md, design-brief.md or start prompt). If this file and the brief disa
   The package / project name is `polaris`.
 - Only references 1, 2, 3/5, 10, 12, 13, 14 are used, each for its one job (see brief). Refs 4, 6, 7, 8, 9, 11, 15 are not used.
 - Ref 13 (owner's decision, 2026-11-27) is used for ONE job only: the liquid cursor ripple, on the About portrait,
-  the night page picture and (owner's decision, same day) the crystal-glass sky of the Opening. Motion only, in
+  the night page picture and the Opening sky (clear sky, ripples only where the cursor moves). Motion only, in
   the site's own colours (not its thermal palette).
 - Dither/pixel-assembly (ref 12) appears in at most 3 places: portrait, project covers, secret page.
 - No hard-coded content in components. Everything reads from the content layer (`src/content/`), which

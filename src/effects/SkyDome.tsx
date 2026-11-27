@@ -16,22 +16,21 @@
  *   in engine/projection.ts, the same maths the DOM sun-arc uses.
  * - Clouds are composited on top (see glsl/clouds.ts for the slicing).
  * - Night (secret page): a star field fades in as t passes 0.84 (glsl/stars.ts).
- * - Opening: the whole sky is seen through crystal glass (glsl/glass.ts):
- *   the sky lookup is shifted per pixel, then rims, glints, ripple crests and
- *   the shockwave are added. Cursor ripples come from a LiquidField (same
- *   model as the portrait) uploaded as a small texture; the boom fires once
- *   when the Opening first shows, pulses follow while it stays on screen.
+ * - Opening: the cursor sends ripples through the clear sky (ref 13 motion,
+ *   glsl/ripple.ts). A LiquidField (same model as the portrait) is uploaded
+ *   each frame as a small height texture; its slope bends the sky lookup and
+ *   the crests get a soft light. Off from Hello on (world channel `ripple`).
  * - Final colour gets a 4×4 Bayer dither: no banding, and a faint pixel grain.
  */
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { sampleSky } from "@/engine/palette";
 import { MAX_STRIPS, STAR_POS, stripCount, stripOffsets, sunBase, sunScreen } from "@/engine/projection";
 import { worldStore } from "@/engine/world-store";
 import { GLSL_CLOUDS } from "./glsl/clouds";
 import { GLSL_COMMON } from "./glsl/common";
-import { GLSL_GLASS } from "./glsl/glass";
+import { GLSL_RIPPLE } from "./glsl/ripple";
 import { LiquidField } from "./liquid";
 import { GLSL_STAR } from "./glsl/star";
 import { GLSL_STARS } from "./glsl/stars";
@@ -60,18 +59,15 @@ const fragment = /* glsl */ `
   ${GLSL_CLOUDS}
   ${GLSL_STAR}
   ${GLSL_STARS}
-  ${GLSL_GLASS}
+  ${GLSL_RIPPLE}
 
   void main() {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
 
-    // Crystal glass (Opening): everything below is looked up through it.
+    // Cursor ripples (Opening): the sky is looked up through moving water.
     vec2 uv = vUv;
-    Glass G = Glass(vec2(0.0), 0.0, 0.0, 0.0, 0.0);
-    if (uGlass > 0.001) {
-      G = glassAt(vUv, aspect, uSunPos);
-      uv = vUv + G.offset;
-    }
+    float crest = 0.0;
+    if (uRippleOn > 0.5 && uRippleAmt > 0.001) uv += rippleAt(vUv, crest);
 
     // Sky gradient measured from the horizon line.
     float s = (uv.y - uHorizonY) / max(1.0 - uHorizonY, 0.05);
@@ -101,30 +97,16 @@ const fragment = /* glsl */ `
     // Polaris appears as the day ends.
     col += polarisStar(uv, aspect, uTime);
 
-    // Light on the glass: rainbow-edged rims, sun glints, ripple crests, the boom.
-    if (uGlass > 0.001) {
-      vec3 rainbow = 0.5 + 0.5 * cos(6.2831 * (vUv.x * 1.3 + vUv.y * 0.7 + uGlassTime * 0.04 + vec3(0.0, 0.33, 0.67)));
-      col += mix(vec3(1.0), rainbow, 0.5) * G.rim * 0.13;
-      col += (uSun + 0.25) * G.glint * 0.2;
-      col += vec3(0.9, 0.95, 1.0) * G.crest * 0.16;
-      // The front: white-gold light with a rainbow fringe.
-      vec3 front = mix(uSun * 0.8 + 0.45, rainbow + 0.3, 0.35);
-      col += front * G.ring * 0.75;
-      // The whole sky flashes as the boom leaves the sun.
-      col += (uSun + 0.2) * (uShock.x >= 0.0 ? exp(-uShock.x * 1.8) : 0.0) * 0.42 * uGlass;
-      // The glass body: a cool, slightly frosted tint.
-      col = mix(col, col * vec3(0.95, 0.99, 1.04) + 0.012, uGlass * 0.7);
-    }
+    // Ripple crests catch a soft light.
+    col += vec3(0.9, 0.95, 1.0) * crest * 0.16;
 
     gl_FragColor = vec4(ditherOut(toSrgb(col), gl_FragCoord.xy), 1.0);
   }
 `;
 
-/** Cursor ripples on the Opening glass: a small water grid + the texture the shader reads. */
+/** Cursor ripples on the Opening sky: a small water grid + the texture the shader reads. */
 const RIPPLE_COLS = 96;
 const RIPPLE_ROWS = 54;
-const BOOM_DELAY = 1.8; // seconds after the Opening glass first draws (after the 1 s canvas fade-in)
-const PULSE_EVERY = 6.5;
 
 function makeRipples() {
   const data = new Uint8Array(RIPPLE_COLS * RIPPLE_ROWS).fill(128);
@@ -139,7 +121,6 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
   const size = useThree((s) => s.size);
   const dpr = useThree((s) => s.viewport.dpr);
   const ripples = useMemo(() => makeRipples(), []);
-  const boomAt = useRef(-1); // clock time of the big shockwave; -1 = not yet
 
   const material = useMemo(
     () =>
@@ -167,12 +148,10 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
           uNight: { value: 0 },
           uStarPos: { value: new THREE.Vector2(STAR_POS.x, STAR_POS.y) },
           uTime: { value: 0 },
-          uGlass: { value: 0 },
-          uGlassTime: { value: 0 },
+          uRippleAmt: { value: 0 },
           uRipple: { value: ripples.texture },
           uRippleTexel: { value: new THREE.Vector2(1 / RIPPLE_COLS, 1 / RIPPLE_ROWS) },
           uRippleOn: { value: 0 },
-          uShock: { value: new THREE.Vector2(-1, -1) },
         },
       }),
     [ripples],
@@ -181,7 +160,7 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => () => ripples.texture.dispose(), [ripples]);
 
-  // The cursor stirs the glass (window events: the canvas itself ignores the pointer).
+  // The cursor stirs the sky (window events: the canvas itself ignores the pointer).
   useEffect(() => {
     if (reduced) return;
     const coarse = window.matchMedia("(pointer: coarse)").matches;
@@ -190,7 +169,7 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
       x: (e.clientX / window.innerWidth) * RIPPLE_COLS,
       y: (1 - e.clientY / window.innerHeight) * RIPPLE_ROWS,
     });
-    const active = () => worldStore.getWorld().glass > 0.05;
+    const active = () => worldStore.getWorld().ripple > 0.05;
     const onMove = (e: PointerEvent) => {
       if (coarse || !active()) {
         last = null;
@@ -241,19 +220,12 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
     u.uStripCount.value = stripCount(size.width / Math.max(size.height, 1));
     u.uTime.value = reduced ? 0 : state.clock.elapsedTime;
 
-    // Opening glass.
-    const now = state.clock.elapsedTime;
-    u.uGlass.value = w.glass;
-    u.uGlassTime.value = reduced ? 0 : now;
-    if (reduced || w.glass <= 0.001) {
-      u.uShock.value.set(-1, -1);
+    // Opening cursor ripples.
+    u.uRippleAmt.value = w.ripple;
+    if (reduced || w.ripple <= 0.001) {
       u.uRippleOn.value = 0;
       return;
     }
-    if (boomAt.current < 0 && w.glass > 0.5) boomAt.current = now + BOOM_DELAY;
-    const sinceBoom = boomAt.current < 0 ? -1 : now - boomAt.current;
-    const sincePulse = sinceBoom > 4 ? (sinceBoom - 4) % PULSE_EVERY : -1;
-    u.uShock.value.set(sinceBoom, sincePulse);
 
     if (ripples.live) {
       ripples.field.update(Math.min(0.1, delta));

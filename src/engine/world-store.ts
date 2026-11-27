@@ -13,7 +13,7 @@
  *   arc          opacity of the sun-arc overlay
  *   labels       opacity of the vertical labels in the cloud strips
  *   star         brightness of the Polaris star (Ending, secret page)
- *   glass        crystal glass over the sky (Opening only; 0 = none)
+ *   ripple       cursor ripples through the sky (Opening only; 0 = none)
  *
  * SkyEngine fills it from the page position; the dev slider can override `t`.
  * WebGL reads `getWorld()` every frame without React; UI uses the hooks.
@@ -32,8 +32,8 @@ export type WorldState = {
   labels: number;
   /** Brightness of the Polaris star (0 hidden … 1 shining). */
   star: number;
-  /** Crystal glass over the sky (0 none … 1 full, Opening). */
-  glass: number;
+  /** Cursor ripples through the sky (0 none … 1 Opening). */
+  ripple: number;
 };
 
 export type WorldChannel = keyof WorldState;
@@ -49,7 +49,7 @@ export const WORLD_CHANNELS: WorldChannel[] = [
   "arc",
   "labels",
   "star",
-  "glass",
+  "ripple",
 ];
 
 /** Used for pages that never mention a channel. */
@@ -64,7 +64,7 @@ export const WORLD_DEFAULTS: WorldState = {
   arc: 0,
   labels: 0,
   star: 0,
-  glass: 0,
+  ripple: 0,
 };
 
 type Listener = () => void;

@@ -21,13 +21,13 @@ export const HOME_CHAPTERS = [
     id: "opening",
     number: "00",
     title: "Opening",
-    world: { t: 0.0, horizon: -0.45, eye: 0.6, cloudBase: -0.04, cloudHeight: 0.5, cloudAlpha: 1, slice: 0, arc: 1, labels: 0, glass: 1 },
+    world: { t: 0.0, horizon: -0.45, eye: 0.6, cloudBase: -0.04, cloudHeight: 0.5, cloudAlpha: 1, slice: 0, arc: 1, labels: 0, ripple: 1 },
   },
   {
     id: "hero",
     number: "01",
     title: "Hello",
-    world: { t: 0.08, horizon: 0.17, eye: 0.55, cloudBase: 0.2, cloudHeight: 0.3, cloudAlpha: 1, slice: 1, arc: 0.3, labels: 1, glass: 0 },
+    world: { t: 0.08, horizon: 0.17, eye: 0.55, cloudBase: 0.2, cloudHeight: 0.3, cloudAlpha: 1, slice: 1, arc: 0.3, labels: 1, ripple: 0 },
   },
   {
     id: "contents",
@@ -69,7 +69,7 @@ export const NIGHT_WORLD = {
   arc: 0,
   labels: 0,
   star: 1,
-  glass: 0,
+  ripple: 0,
 } as const satisfies Partial<WorldState>;
 
 /**
@@ -87,5 +87,5 @@ export const BACKSTAGE_WORLD = {
   arc: 0,
   labels: 0,
   star: 0,
-  glass: 0,
+  ripple: 0,
 } satisfies WorldState;

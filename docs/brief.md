@@ -35,7 +35,7 @@ Each reference has exactly one job. If an element has no job here, it does not g
 | 14. two different | TONE: playful hand-drawn marks and scribbles, casual friendly copy, "Contents :)" record index, "Thanks for watching" ending | Copy + accents everywhere |
 | 12. advertisement words | SPECIAL MOMENTS ONLY: image assembling from dither/pixel particles; grotesk headline with one serif-italic word | Portrait, project covers, secret page (max 3 places) |
 | 3. TwelveLabs / 5. Главная | UI DETAIL: one iridescent "thread" winding down the page connecting projects; small iridescent ring indicators | Work section only |
-| 13. Hero Cursor | LIQUID CURSOR: the cursor stirs the picture like liquid (ripples spread, the cells are dragged along, then everything settles); motion only, site colours, not its thermal palette | About portrait + night picture (inside existing dither moments) + the Opening's crystal-glass sky (glass, not dither) |
+| 13. Hero Cursor | LIQUID CURSOR: the cursor stirs the picture like liquid (ripples spread, the cells are dragged along, then everything settles); motion only, site colours, not its thermal palette | About portrait + night picture (inside existing dither moments) + the Opening sky (water ripples, not dither) |
 
 Not used: 4, 6, 7, 8, 9, 11, 15. (Ref 13 added by the owner on 2026-11-27, see 10.14.)
 
@@ -387,14 +387,13 @@ layer and never hard-code content.
 - Other fixes: résumé link in the Thanks card; Work shows a friendly card when nothing is featured;
   admin warns when more than 6 projects are featured; old failed-login records are cleaned up.
 
-### 10.16 Opening + Contents changes (owner's decision 2026-11-27)
-- **Opening is now dramatic on purpose** (changes 6 / 10.6 "calm"): the whole sky of the first screen is
-  seen through liquid crystal glass: slowly morphing faceted glass that refracts the sky and clouds,
-  flowing waves that never stop, bright rims and sun glints with a faint rainbow edge. On load a big
-  light shockwave rolls out from the sun across the glass; smaller pulses follow every few seconds.
-  The cursor stirs the glass like water (ref 13 motion, same ripple model as the portrait). The glass
-  melts away as you scroll into Hello, so the rest of the day stays calm. Greeting set much larger.
-  Lives in the one world canvas (SkyDome shader, world channel `glass`), not a new canvas. Reduced
-  motion: still glass, no waves/pulses/ripples.
+### 10.16 Opening + Contents changes (owner's decisions 2026-11-27)
+- **Opening greeting set much larger** ("from <location>" in the serif italic).
+- **Opening sky: cursor ripples only.** The sky stays clear; where the cursor moves (or a tap lands),
+  the sky bends like water and settles (`src/effects/glsl/ripple.ts` in SkyDome, LiquidField texture,
+  world channel `ripple`, 1 on the Opening and 0 from Hello). Reduced motion: off.
+- A full crystal-glass sky (facets, waves, a shockwave from the sun) was built, seen live and
+  **removed at the owner's request** ("jelek kacanya, bikin klear lagi"); only its cursor ripples were
+  kept. Do not bring the glass back without asking.
 - **Contents texts editable** from /admin → Settings (title, intro, one line per chapter); empty fields
   fall back to the defaults in `copy.ts`.

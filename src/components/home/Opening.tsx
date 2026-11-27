@@ -3,8 +3,7 @@
  * 00 · Opening — we arrive high in the sky above a sea of clouds (ref 1).
  * The sky "opens" (a white veil lifts), the sun arc draws itself, and a
  * greeting uses the owner's real local time: "Good evening / from Jakarta",
- * set large. The sky behind is seen through crystal glass (SkyDome, world
- * channel `glass`) that rolls a shockwave out of the sun when the page opens.
+ * set large.
  * The hill keeps its own clock on the arc (it always starts at morning).
  */
 import { copy } from "@/content/copy";
@@ -43,8 +42,7 @@ export function Opening({ profile }: { profile: Pick<Profile, "name" | "location
         </span>
       </header>
 
-      {/* Sits inside the dome of the sun arc, above the cloud sea, big enough to
-          hold its own against the crystal-glass sky behind it. */}
+      {/* Sits inside the dome of the sun arc, above the cloud sea. */}
       <div className="mt-[18svh] text-center drop-shadow-[0_2px_28px_rgb(10_42_143/0.45)]">
         <p
           className="rise-in text-[clamp(3rem,8.2vw,8rem)] leading-[0.92] font-semibold tracking-[-0.045em] text-balance"
