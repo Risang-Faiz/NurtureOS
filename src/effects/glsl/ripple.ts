@@ -5,8 +5,9 @@
  *
  * How it works:
  * - A LiquidField (src/effects/liquid.ts, the same ripple model as the About
- *   portrait) runs on the CPU over a 96×54 grid that covers the screen. The
- *   pointer drags and pokes it; each frame its heights are uploaded into a
+ *   portrait) runs on the CPU over a 160×90 grid that covers the screen. Moving
+ *   the pointer leaves small ripples; a click drops a bigger splash ring. Each
+ *   frame its heights are uploaded into a
  *   small one-channel texture (0.5 = flat water).
  * - Here the slope of that height map shifts where the sky, sun and clouds are
  *   looked up (refraction), and the ring crests get a soft light.
@@ -26,6 +27,6 @@ export const GLSL_RIPPLE = /* glsl */ `
     float hx = texture2D(uRipple, uv + vec2(uRippleTexel.x, 0.0)).r - texture2D(uRipple, uv - vec2(uRippleTexel.x, 0.0)).r;
     float hy = texture2D(uRipple, uv + vec2(0.0, uRippleTexel.y)).r - texture2D(uRipple, uv - vec2(0.0, uRippleTexel.y)).r;
     crest = clamp(abs(hc) * 2.4, 0.0, 1.0) * uRippleAmt;
-    return vec2(hx, hy) * 0.34 * uRippleAmt;
+    return vec2(hx, hy) * 0.22 * uRippleAmt;
   }
 `;

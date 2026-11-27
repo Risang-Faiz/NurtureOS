@@ -105,8 +105,9 @@ const fragment = /* glsl */ `
 `;
 
 /** Cursor ripples on the Opening sky: a small water grid + the texture the shader reads. */
-const RIPPLE_COLS = 96;
-const RIPPLE_ROWS = 54;
+// A fine grid (one cell ≈ 8 px on a laptop) so the cursor's ripples stay small.
+const RIPPLE_COLS = 160;
+const RIPPLE_ROWS = 90;
 
 function makeRipples() {
   const data = new Uint8Array(RIPPLE_COLS * RIPPLE_ROWS).fill(128);
@@ -176,14 +177,15 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
         return;
       }
       const g = toGrid(e);
-      if (last) ripples.field.drag(g.x, g.y, g.x - last.x, g.y - last.y);
+      if (last) ripples.field.drag(g.x, g.y, g.x - last.x, g.y - last.y, 0.55);
       last = g;
       ripples.live = true;
     };
     const onDown = (e: PointerEvent) => {
       if (!active()) return;
       const g = toGrid(e);
-      ripples.field.poke(g.x, g.y, 1.6, 3);
+      // A click drops a clear splash: a ring that spreads out from the pointer.
+      ripples.field.poke(g.x, g.y, 2.4, 2.2);
       ripples.live = true;
     };
     const onLeave = () => (last = null);

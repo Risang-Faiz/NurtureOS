@@ -60,18 +60,18 @@ export class LiquidField {
     });
   }
 
-  /** The cursor moved by (dx, dy) grid cells while at (x, y). */
-  drag(x: number, y: number, dx: number, dy: number) {
+  /** The cursor moved by (dx, dy) grid cells while at (x, y). `size` scales the stirred area (1 = default). */
+  drag(x: number, y: number, dx: number, dy: number, size = 1) {
     const raw = Math.hypot(dx, dy);
     if (raw < 0.01) return;
     const speed = Math.min(6, raw);
     const k = 0.55 * (speed / raw); // very fast flicks count as 6 cells
-    this.forDisc(x, y, 3.2, (i, f) => {
+    this.forDisc(x, y, 3.2 * size, (i, f) => {
       this.vx[i] += dx * k * f;
       this.vy[i] += dy * k * f;
     });
     // Faster strokes throw bigger rings.
-    this.poke(x, y, Math.min(1.6, speed * 0.32), 1.8);
+    this.poke(x, y, Math.min(1.6, speed * 0.32), 1.8 * size);
   }
 
   /** Where the cursor rests (grid units), or null when it has left. */
