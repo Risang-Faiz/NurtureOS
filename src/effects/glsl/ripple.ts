@@ -1,39 +1,86 @@
 /**
- * Cursor ripples on the Opening sky (ref 13 motion), as a GLSL function used
- * by SkyDome. The sky itself stays clear; only where the cursor has moved does
- * it bend like the surface of water, then settle.
+ * Water on the Opening sky (ref 13 motion), as GLSL used by SkyDome. The sky
+ * stays clear; the cursor and clicks disturb it like the surface of a pond.
  *
- * How it works:
- * - A LiquidField (src/effects/liquid.ts, the same ripple model as the About
- *   portrait) runs on the CPU over a 160×90 grid that covers the screen. Moving
- *   the pointer leaves small ripples; press and hold to charge, let go for a
- *   splash ring that is bigger the longer you held. Each
- *   frame its heights are uploaded into a
- *   small one-channel texture (0.5 = flat water).
- * - Here the slope of that height map shifts where the sky, sun and clouds are
- *   looked up (refraction), and the ring crests get a soft light.
+ * How it works — every ripple is drawn straight from a formula, per pixel, so
+ * it is sharp at any screen size and always moves at the right speed (it
+ * doesn't depend on the frame rate or on a coarse grid):
+ * - A splash is a ring-shaped packet of a few wavelets that travels outward;
+ *   a big one keeps sending out softer follow-up rings from its centre for a
+ *   couple of seconds, like a real drop.
+ *   As it goes it gets wider and its wavelength longer (like real ripples
+ *   spreading), it gets lower with distance, and it fades with age. A bright
+ *   "impact" bump sits at the centre for the first moments.
+ * - The sky is looked up through the water: the slope of all the ripples
+ *   shifts where sky, sun and clouds are read (refraction); crests catch light
+ *   and slopes are shaded light/dark by which way they face (top-left light).
+ * - Up to 4 big splashes (click / press-and-hold release; bigger = faster,
+ *   wider, longer-lived) and 10 small ones (left along the cursor's path) are
+ *   live at once; their centre, start time and strength come in uSplash.
  * - While a press is held (uPress.z = charge 0…1) a lens sits under the
  *   pointer and sucks the sky in, harder and wider the longer you hold, with
- *   rings flowing inward and a brightening core, so you can see the energy
- *   gathering before the burst.
+ *   rings flowing inward and a brightening core.
  * - Strength follows the world channel `ripple` (1 on the Opening, 0 from
- *   Hello on), so the effect fades out as you scroll; at 0, or when the water
- *   is still, SkyDome skips it entirely.
+ *   Hello on); at 0 SkyDome skips all of this.
  */
+export const SPLASH_SLOTS = 14; // 4 big + 10 small; must match the GLSL array size below
+
 export const GLSL_RIPPLE = /* glsl */ `
   uniform float uRippleAmt;   // world channel: 0 off … 1 Opening
-  uniform sampler2D uRipple;  // water height in .r, 0.5 = flat
-  uniform vec2 uRippleTexel;
-  uniform float uRippleOn;    // 1 while the water is moving
+  uniform float uRippleNow;   // seconds, same clock as the splash start times
+  uniform vec4 uSplash[14];   // xy = screen uv, z = start time, w = strength (0 = empty slot)
   uniform vec3 uPress;        // held press: xy = screen uv, z = charge 0…1 (< 0 = none)
 
-  // Returns the lookup shift; crest = how bright the ripple crest is here.
-  vec2 rippleAt(vec2 uv, out float crest) {
-    float hc = texture2D(uRipple, uv).r - 0.5;
-    float hx = texture2D(uRipple, uv + vec2(uRippleTexel.x, 0.0)).r - texture2D(uRipple, uv - vec2(uRippleTexel.x, 0.0)).r;
-    float hy = texture2D(uRipple, uv + vec2(0.0, uRippleTexel.y)).r - texture2D(uRipple, uv - vec2(0.0, uRippleTexel.y)).r;
-    crest = clamp(abs(hc) * 3.6, 0.0, 1.0) * uRippleAmt;
-    return vec2(hx, hy) * 0.33 * uRippleAmt; // heights are stored at 60/255 per unit
+  // One splash at distance r (screen-height units) and age t: height and radial slope.
+  void splashWave(float r, float t, float s, out float h, out float dh) {
+    float speed = 0.3 + 0.1 * s;                       // screen heights per second
+    float front = speed * t;
+    float width = 0.02 + 0.018 * s + 0.06 * t;         // the packet spreads as it travels
+    float wavelength = 0.012 + 0.007 * s + 0.014 * t;  // and its waves stretch out
+    float life = 0.9 + 3.2 * s;                        // seconds
+    float amp = s * exp(-t * 2.0 / life) / (1.0 + 2.2 * front);
+    float x = r - front;
+    float env = exp(-(x * x) / (width * width));
+    float k = 6.2831 / wavelength;
+    float c = cos(x * k);
+    h = amp * env * c;
+    dh = amp * env * (-sin(x * k) * k - c * 2.0 * x / (width * width));
+    // The impact: a quick bump at the centre that drops away.
+    float bump = amp * 0.8 * exp(-(r * r) / pow(0.015 + 0.02 * s, 2.0)) * exp(-t * 7.0);
+    h += bump;
+  }
+
+  // Sum of all live splashes: returns the lookup shift; crest = light on the wave
+  // tops; shade = light and dark on the slopes (one side catches the sky's light,
+  // the other side is in shadow), which is what makes rings read as water.
+  vec2 rippleAt(vec2 uv, float aspect, out float crest, out float shade) {
+    vec2 shift = vec2(0.0);
+    crest = 0.0;
+    for (int i = 0; i < 14; i++) {
+      vec4 sp = uSplash[i];
+      if (sp.w <= 0.0) continue;
+      float t = uRippleNow - sp.z;
+      if (t < 0.0 || t > 0.9 + 3.2 * sp.w + 1.5) continue;
+      vec2 d = (uv - sp.xy) * vec2(aspect, 1.0);
+      float r = length(d);
+      vec2 dir = (d / max(r, 1e-4)) / vec2(aspect, 1.0);
+      // Big splashes (slots 0-3) keep sending out rings for a while, like a real
+      // drop: a train of 4 rings, each later and softer than the one before.
+      int rings = i < 4 ? 4 : 1;
+      for (int j = 0; j < 4; j++) {
+        if (j >= rings) break;
+        float tj = t - float(j) * (0.42 + 0.1 * sp.w);
+        if (tj < 0.0) break;
+        float h;
+        float dh;
+        splashWave(r, tj, sp.w * pow(0.62, float(j)), h, dh);
+        shift += dir * dh;
+        crest += max(h, 0.0);
+      }
+    }
+    crest = clamp(crest * 0.5, 0.0, 1.0) * uRippleAmt;
+    shade = clamp(dot(shift, vec2(-0.45, 0.89)) * 0.0045, -0.22, 0.22) * uRippleAmt;
+    return shift * 0.00042 * uRippleAmt;
   }
 
   // The charging lens under a held press: it sucks the sky in harder and wider
@@ -48,7 +95,7 @@ export const GLSL_RIPPLE = /* glsl */ `
     vec2 dir = (d / max(r, 1e-4)) / vec2(aspect, 1.0);
     float reach = mix(0.06, 0.26, k);                       // the pull widens as it charges
     float inside = exp(-(r * r) / (reach * reach));
-    float rings = sin(r * 75.0 + uTime * (5.0 + 12.0 * k)); // + time: the rings travel inward
+    float rings = sin(r * 75.0 + uRippleNow * (5.0 + 12.0 * k)); // + time: the rings travel inward
     float core = exp(-(r * r) / pow(0.012 + 0.03 * k, 2.0));
     light = (core * (0.12 + 0.55 * k) + max(rings, 0.0) * inside * 0.07 * k) * uRippleAmt;
     vec2 pull = -(uv - uPress.xy) * inside * (0.05 + 0.45 * k);

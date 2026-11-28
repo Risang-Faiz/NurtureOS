@@ -16,10 +16,11 @@
  *   in engine/projection.ts, the same maths the DOM sun-arc uses.
  * - Clouds are composited on top (see glsl/clouds.ts for the slicing).
  * - Night (secret page): a star field fades in as t passes 0.84 (glsl/stars.ts).
- * - Opening: the cursor sends ripples through the clear sky (ref 13 motion,
- *   glsl/ripple.ts). A LiquidField (same model as the portrait) is uploaded
- *   each frame as a small height texture; its slope bends the sky lookup and
- *   the crests get a soft light. Off from Hello on (world channel `ripple`).
+ * - Opening: the clear sky behaves like a pond (ref 13 motion, glsl/ripple.ts).
+ *   The cursor leaves small rings, a click a bigger one, and press-and-hold
+ *   charges a lens that bursts into a big splash on release. Every ring is a
+ *   formula in the shader (sharp, time-based, frame-rate independent); this
+ *   file only keeps the list of live splashes. Off from Hello on (`ripple`).
  * - Final colour gets a 4×4 Bayer dither: no banding, and a faint pixel grain.
  */
 import { useFrame, useThree } from "@react-three/fiber";
@@ -30,8 +31,8 @@ import { MAX_STRIPS, STAR_POS, stripCount, stripOffsets, sunBase, sunScreen } fr
 import { worldStore } from "@/engine/world-store";
 import { GLSL_CLOUDS } from "./glsl/clouds";
 import { GLSL_COMMON } from "./glsl/common";
-import { GLSL_RIPPLE } from "./glsl/ripple";
-import { chargeLevel, LiquidField } from "./liquid";
+import { GLSL_RIPPLE, SPLASH_SLOTS } from "./glsl/ripple";
+import { chargeLevel } from "./liquid";
 import { GLSL_STAR } from "./glsl/star";
 import { GLSL_STARS } from "./glsl/stars";
 
@@ -68,8 +69,11 @@ const fragment = /* glsl */ `
     vec2 uv = vUv;
     float crest = 0.0;
     float lensLight = 0.0;
-    if (uRippleOn > 0.5 && uRippleAmt > 0.001) uv += rippleAt(vUv, crest);
-    if (uRippleAmt > 0.001) uv += pressLens(vUv, aspect, lensLight);
+    float shade = 0.0;
+    if (uRippleAmt > 0.001) {
+      uv += rippleAt(vUv, aspect, crest, shade);
+      uv += pressLens(vUv, aspect, lensLight);
+    }
 
     // Sky gradient measured from the horizon line.
     float s = (uv.y - uHorizonY) / max(1.0 - uHorizonY, 0.05);
@@ -100,31 +104,28 @@ const fragment = /* glsl */ `
     col += polarisStar(uv, aspect, uTime);
 
     // Ripple crests catch a soft light.
-    col += vec3(0.9, 0.95, 1.0) * crest * 0.16;
+    col += vec3(0.9, 0.95, 1.0) * crest * 0.18;
+    col *= 1.0 + shade;
     col += (uSun * 0.6 + 0.5) * lensLight;
 
     gl_FragColor = vec4(ditherOut(toSrgb(col), gl_FragCoord.xy), 1.0);
   }
 `;
 
-/** Cursor ripples on the Opening sky: a small water grid + the texture the shader reads. */
-// A fine grid (one cell ≈ 8 px on a laptop) so the cursor's ripples stay small.
-const RIPPLE_COLS = 160;
-const RIPPLE_ROWS = 90;
+/** Splashes on the Opening sky: slots 0-3 big (clicks), 4-13 small (cursor trail). */
+const BIG_SLOTS = 4;
+const TRAIL_EVERY_PX = 70; // the cursor drops a small ring every this many pixels it travels
+const TRAIL_MIN_GAP = 0.08; // …but at most one every 80 ms
 
 function makeRipples() {
-  const data = new Uint8Array(RIPPLE_COLS * RIPPLE_ROWS).fill(128);
-  const texture = new THREE.DataTexture(data, RIPPLE_COLS, RIPPLE_ROWS, THREE.RedFormat, THREE.UnsignedByteType);
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
   return {
-    // Slow fade: big rings keep rolling across the sky for several seconds.
-    field: new LiquidField(RIPPLE_COLS, RIPPLE_ROWS, { damping: 0.988 }),
-    data,
-    texture,
-    live: false,
-    /** A press being held: where, and since when (performance.now()). */
+    /** vec4 per slot: x, y (screen uv), start time (s), strength (0 = empty). */
+    slots: new Float32Array(SPLASH_SLOTS * 4),
+    nextBig: 0,
+    nextSmall: 0,
+    /** Splashes waiting for the frame loop to stamp them with the clock. */
+    queue: [] as { x: number; y: number; s: number; big: boolean }[],
+    /** A press being held: where (uv), and since when (performance.now()). */
     press: null as { x: number; y: number; since: number } | null,
   };
 }
@@ -161,58 +162,61 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
           uStarPos: { value: new THREE.Vector2(STAR_POS.x, STAR_POS.y) },
           uTime: { value: 0 },
           uRippleAmt: { value: 0 },
-          uRipple: { value: ripples.texture },
-          uRippleTexel: { value: new THREE.Vector2(1 / RIPPLE_COLS, 1 / RIPPLE_ROWS) },
-          uRippleOn: { value: 0 },
+          uRippleNow: { value: 0 },
+          uSplash: { value: Array.from({ length: SPLASH_SLOTS }, () => new THREE.Vector4(0, 0, 0, 0)) },
           uPress: { value: new THREE.Vector3(0, 0, -1) },
         },
       }),
-    [ripples],
+    [],
   );
 
   useEffect(() => () => material.dispose(), [material]);
-  useEffect(() => () => ripples.texture.dispose(), [ripples]);
 
   // The cursor stirs the sky (window events: the canvas itself ignores the pointer).
   useEffect(() => {
     if (reduced) return;
     const coarse = window.matchMedia("(pointer: coarse)").matches;
-    let last: { x: number; y: number } | null = null;
-    const toGrid = (e: PointerEvent) => ({
-      x: (e.clientX / window.innerWidth) * RIPPLE_COLS,
-      y: (1 - e.clientY / window.innerHeight) * RIPPLE_ROWS,
-    });
+    const toUv = (e: PointerEvent) => ({ x: e.clientX / window.innerWidth, y: 1 - e.clientY / window.innerHeight });
     const active = () => worldStore.getWorld().ripple > 0.05;
+    let travelled = 0;
+    let lastX = -1;
+    let lastY = -1;
+    let lastDrop = 0;
     const onMove = (e: PointerEvent) => {
-      const g = toGrid(e);
+      const p = toUv(e);
       if (ripples.press) {
-        // Holding: the charging swell follows the pointer.
-        ripples.press.x = g.x;
-        ripples.press.y = g.y;
+        ripples.press.x = p.x; // the charging lens follows the pointer
+        ripples.press.y = p.y;
       }
-      if (coarse || !active()) {
-        last = null;
-        return;
+      if (lastX >= 0) travelled += Math.hypot(e.clientX - lastX, e.clientY - lastY);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (coarse || !active() || ripples.press) return;
+      const now = performance.now() / 1000;
+      if (travelled >= TRAIL_EVERY_PX && now - lastDrop >= TRAIL_MIN_GAP) {
+        // Faster strokes leave slightly stronger rings.
+        const s = Math.min(0.34, 0.14 + travelled / 900);
+        ripples.queue.push({ x: p.x, y: p.y, s, big: false });
+        travelled = 0;
+        lastDrop = now;
       }
-      if (last) ripples.field.drag(g.x, g.y, g.x - last.x, g.y - last.y, 0.55);
-      last = g;
-      ripples.live = true;
     };
     // Press and hold to charge; let go for the splash (bigger the longer you held).
     const onDown = (e: PointerEvent) => {
       if (!active() || (e.pointerType === "mouse" && e.button !== 0)) return;
-      const g = toGrid(e);
-      ripples.press = { x: g.x, y: g.y, since: performance.now() };
-      ripples.live = true;
+      const p = toUv(e);
+      ripples.press = { x: p.x, y: p.y, since: performance.now() };
     };
     const onUp = () => {
       const p = ripples.press;
       if (!p) return;
       ripples.press = null;
-      ripples.field.release(p.x, p.y, chargeLevel(p.since), 1.8);
-      ripples.live = true;
+      ripples.queue.push({ x: p.x, y: p.y, s: 0.55 + chargeLevel(p.since) * 1.65, big: true });
     };
-    const onLeave = () => (last = null);
+    const onLeave = () => {
+      lastX = -1;
+      travelled = 0;
+    };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
@@ -227,7 +231,7 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
     };
   }, [reduced, ripples]);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     const w = worldStore.getWorld();
     const s = sampleSky(w.t);
     const u = material.uniforms;
@@ -250,36 +254,27 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
     u.uStripCount.value = stripCount(size.width / Math.max(size.height, 1));
     u.uTime.value = reduced ? 0 : state.clock.elapsedTime;
 
-    // Opening cursor ripples.
+    // Opening water.
+    const now = state.clock.elapsedTime;
     u.uRippleAmt.value = w.ripple;
+    u.uRippleNow.value = now;
     if (reduced || w.ripple <= 0.001) {
-      u.uRippleOn.value = 0;
       u.uPress.value.z = -1;
+      ripples.queue.length = 0;
       return;
     }
+    // New splashes take the next slot of their kind (the oldest gets replaced).
+    for (const q of ripples.queue) {
+      const slot = q.big ? ripples.nextBig : BIG_SLOTS + ripples.nextSmall;
+      if (q.big) ripples.nextBig = (ripples.nextBig + 1) % BIG_SLOTS;
+      else ripples.nextSmall = (ripples.nextSmall + 1) % (SPLASH_SLOTS - BIG_SLOTS);
+      (u.uSplash.value as THREE.Vector4[])[slot].set(q.x, q.y, now, q.s);
+    }
+    ripples.queue.length = 0;
 
     const press = ripples.press;
-    if (press) {
-      const level = chargeLevel(press.since);
-      ripples.field.charge(press.x, press.y, level, 1.8);
-      u.uPress.value.set(press.x / RIPPLE_COLS, press.y / RIPPLE_ROWS, level);
-    } else {
-      u.uPress.value.z = -1;
-    }
-    if (ripples.live) {
-      ripples.field.update(Math.min(0.1, delta));
-      const f = ripples.field;
-      for (let i = 0; i < ripples.data.length; i++) {
-        const v = 128 + f.height(i) * 60; // room for the big charged splash before it clips
-        ripples.data[i] = v < 0 ? 0 : v > 255 ? 255 : v;
-      }
-      ripples.texture.needsUpdate = true;
-      if (!ripples.press && f.energy() < 0.01) {
-        ripples.live = false;
-        ripples.data.fill(128);
-      }
-    }
-    u.uRippleOn.value = ripples.live ? 1 : 0;
+    if (press) u.uPress.value.set(press.x, press.y, chargeLevel(press.since));
+    else u.uPress.value.z = -1;
   });
 
   return (
