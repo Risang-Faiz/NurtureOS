@@ -35,14 +35,17 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   };
 }
 
-async function Project({ params }: Pick<PageProps<"/work/[slug]">, "params">) {
-  const { slug } = await params;
+/**
+ * Blocking on purpose (like the secret page): the slug is checked before
+ * anything streams, so an unknown address gets a real 404 status (and an old
+ * one a real 308 redirect) instead of a "not found" page sent with 200.
+ * Published projects are still prerendered, so visiting them stays instant.
+ */
+export const instant = false;
+
+async function Project({ slug }: { slug: string }) {
   const [project, all, next, profile] = await Promise.all([getProject(slug), getProjects(), getNextProject(slug), getProfile()]);
-  if (!project) {
-    const moved = await findMovedProject(slug);
-    if (moved) permanentRedirect(`/work/${moved}`);
-    notFound();
-  }
+  if (!project) notFound();
   return (
     <ProjectView
       project={project}
@@ -54,12 +57,17 @@ async function Project({ params }: Pick<PageProps<"/work/[slug]">, "params">) {
   );
 }
 
-export default function ProjectPage({ params }: PageProps<"/work/[slug]">) {
+export default async function ProjectPage({ params }: PageProps<"/work/[slug]">) {
+  // Awaited outside <Suspense> on purpose: the 404 / redirect is decided before streaming.
+  const { slug } = await params;
+  if (!(await getProject(slug))) {
+    const moved = await findMovedProject(slug);
+    if (moved) permanentRedirect(`/work/${moved}`);
+    notFound();
+  }
   return (
-    <Suspense
-      fallback={<SkySection world={PROJECT_WORLD.top} aria-hidden className="h-[100svh]" />}
-    >
-      <Project params={params} />
+    <Suspense fallback={<SkySection world={PROJECT_WORLD.top} aria-hidden className="h-[100svh]" />}>
+      <Project slug={slug} />
     </Suspense>
   );
 }
