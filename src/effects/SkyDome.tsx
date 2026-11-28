@@ -31,7 +31,7 @@ import { worldStore } from "@/engine/world-store";
 import { GLSL_CLOUDS } from "./glsl/clouds";
 import { GLSL_COMMON } from "./glsl/common";
 import { GLSL_RIPPLE } from "./glsl/ripple";
-import { LiquidField } from "./liquid";
+import { chargeLevel, LiquidField } from "./liquid";
 import { GLSL_STAR } from "./glsl/star";
 import { GLSL_STARS } from "./glsl/stars";
 
@@ -67,7 +67,9 @@ const fragment = /* glsl */ `
     // Cursor ripples (Opening): the sky is looked up through moving water.
     vec2 uv = vUv;
     float crest = 0.0;
+    float lensLight = 0.0;
     if (uRippleOn > 0.5 && uRippleAmt > 0.001) uv += rippleAt(vUv, crest);
+    if (uRippleAmt > 0.001) uv += pressLens(vUv, aspect, lensLight);
 
     // Sky gradient measured from the horizon line.
     float s = (uv.y - uHorizonY) / max(1.0 - uHorizonY, 0.05);
@@ -99,6 +101,7 @@ const fragment = /* glsl */ `
 
     // Ripple crests catch a soft light.
     col += vec3(0.9, 0.95, 1.0) * crest * 0.16;
+    col += (uSun * 0.6 + 0.5) * lensLight;
 
     gl_FragColor = vec4(ditherOut(toSrgb(col), gl_FragCoord.xy), 1.0);
   }
@@ -115,7 +118,14 @@ function makeRipples() {
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
-  return { field: new LiquidField(RIPPLE_COLS, RIPPLE_ROWS), data, texture, live: false };
+  return {
+    field: new LiquidField(RIPPLE_COLS, RIPPLE_ROWS),
+    data,
+    texture,
+    live: false,
+    /** A press being held: where, and since when (performance.now()). */
+    press: null as { x: number; y: number; since: number } | null,
+  };
 }
 
 export function SkyDome({ reduced = false }: { reduced?: boolean }) {
@@ -153,6 +163,7 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
           uRipple: { value: ripples.texture },
           uRippleTexel: { value: new THREE.Vector2(1 / RIPPLE_COLS, 1 / RIPPLE_ROWS) },
           uRippleOn: { value: 0 },
+          uPress: { value: new THREE.Vector3(0, 0, -1) },
         },
       }),
     [ripples],
@@ -172,29 +183,45 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
     });
     const active = () => worldStore.getWorld().ripple > 0.05;
     const onMove = (e: PointerEvent) => {
+      const g = toGrid(e);
+      if (ripples.press) {
+        // Holding: the charging swell follows the pointer.
+        ripples.press.x = g.x;
+        ripples.press.y = g.y;
+      }
       if (coarse || !active()) {
         last = null;
         return;
       }
-      const g = toGrid(e);
       if (last) ripples.field.drag(g.x, g.y, g.x - last.x, g.y - last.y, 0.55);
       last = g;
       ripples.live = true;
     };
+    // Press and hold to charge; let go for the splash (bigger the longer you held).
     const onDown = (e: PointerEvent) => {
-      if (!active()) return;
+      if (!active() || (e.pointerType === "mouse" && e.button !== 0)) return;
       const g = toGrid(e);
-      // A click drops a clear splash: a ring that spreads out from the pointer.
-      ripples.field.poke(g.x, g.y, 2.4, 2.2);
+      ripples.press = { x: g.x, y: g.y, since: performance.now() };
+      ripples.live = true;
+    };
+    const onUp = () => {
+      const p = ripples.press;
+      if (!p) return;
+      ripples.press = null;
+      ripples.field.release(p.x, p.y, chargeLevel(p.since), 1.8);
       ripples.live = true;
     };
     const onLeave = () => (last = null);
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onUp, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     return () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       document.removeEventListener("pointerleave", onLeave);
     };
   }, [reduced, ripples]);
@@ -226,18 +253,27 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
     u.uRippleAmt.value = w.ripple;
     if (reduced || w.ripple <= 0.001) {
       u.uRippleOn.value = 0;
+      u.uPress.value.z = -1;
       return;
     }
 
+    const press = ripples.press;
+    if (press) {
+      const level = chargeLevel(press.since);
+      ripples.field.charge(press.x, press.y, level, 1.8);
+      u.uPress.value.set(press.x / RIPPLE_COLS, press.y / RIPPLE_ROWS, level);
+    } else {
+      u.uPress.value.z = -1;
+    }
     if (ripples.live) {
       ripples.field.update(Math.min(0.1, delta));
       const f = ripples.field;
       for (let i = 0; i < ripples.data.length; i++) {
-        const v = 128 + f.height(i) * 90;
+        const v = 128 + f.height(i) * 60; // room for the big charged splash before it clips
         ripples.data[i] = v < 0 ? 0 : v > 255 ? 255 : v;
       }
       ripples.texture.needsUpdate = true;
-      if (f.energy() < 0.02) {
+      if (!ripples.press && f.energy() < 0.02) {
         ripples.live = false;
         ripples.data.fill(128);
       }

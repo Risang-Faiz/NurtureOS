@@ -20,7 +20,8 @@
  * - `liquid` (About portrait, night picture; ref 13): instead of the push, the
  *   cursor stirs the cells like water (src/effects/liquid.ts): ripples
  *   spread, cells drift with the stroke and light up on the crests, then
- *   settle. On touch screens a tap drops one ripple.
+ *   settle. Press and hold to charge a swell; let go and it bursts into a
+ *   wave, bigger the longer you held. On touch screens a tap drops one ripple.
  * - The loop also stops while the picture is off screen.
  * - Reduced motion: drawn straight into place, no hover push, no liquid.
  * - Plain 2D canvas: a few thousand rects per frame for a couple of seconds is
@@ -31,7 +32,7 @@
  */
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
-import { LiquidField } from "./liquid";
+import { chargeLevel, LiquidField } from "./liquid";
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
@@ -98,6 +99,7 @@ export function DitherPortrait({
     let assembled = reduced;
     let pointer: { x: number; y: number } | null = null;
     let field: LiquidField | null = null;
+    let press: { x: number; y: number; since: number } | null = null;
     let gridOx = 0;
     let gridOy = 0;
     let visible = true;
@@ -187,6 +189,7 @@ export function DitherPortrait({
       const t = (now - start) / 1000;
       const dt = last < 0 ? 1 / 60 : Math.min(0.1, (now - last) / 1000);
       last = now;
+      if (field && press) field.charge(press.x, press.y, chargeLevel(press.since));
       field?.update(dt);
       const arm = cellPx * 0.38;
       const thick = Math.max(1, cellPx * 0.18);
@@ -256,7 +259,7 @@ export function DitherPortrait({
         assembled = true;
         report();
       }
-      if (field) return !assembled || field.energy() > 0.02;
+      if (field) return !assembled || press !== null || field.energy() > 0.02;
       return !assembled || moving || pointer !== null;
     };
 
@@ -292,13 +295,17 @@ export function DitherPortrait({
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
       const next = { x: e.clientX - r.left, y: e.clientY - r.top };
+      const g = toGrid(next.x, next.y);
+      if (press) {
+        press.x = g.x;
+        press.y = g.y;
+      }
       if (field && !coarse) {
-        const g = toGrid(next.x, next.y);
         if (pointer) {
           const p = toGrid(pointer.x, pointer.y);
           field.drag(g.x, g.y, g.x - p.x, g.y - p.y);
         }
-        field.setStir(g);
+        if (!press) field.setStir(g);
       }
       pointer = next;
       kick();
@@ -308,11 +315,23 @@ export function DitherPortrait({
       field?.setStir(null);
       kick();
     };
+    // Press and hold to charge the swell; let go for a splash (bigger the longer you held).
     const onDown = (e: PointerEvent) => {
-      if (!field) return;
+      if (!field || (e.pointerType === "mouse" && e.button !== 0)) return;
       const r = canvas.getBoundingClientRect();
       const g = toGrid(e.clientX - r.left, e.clientY - r.top);
-      field.poke(g.x, g.y, coarse ? 1.5 : 1.2, coarse ? 2.6 : 2.2);
+      press = { x: g.x, y: g.y, since: performance.now() };
+      try {
+        canvas.setPointerCapture(e.pointerId); // keep getting the release even if the pointer drifts off
+      } catch {
+        /* not a real pointer (e.g. synthetic event): fine without capture */
+      }
+      kick();
+    };
+    const onUp = () => {
+      if (!field || !press) return;
+      field.release(press.x, press.y, chargeLevel(press.since));
+      press = null;
       kick();
     };
 
@@ -337,6 +356,8 @@ export function DitherPortrait({
       canvas.addEventListener("pointermove", onMove);
       canvas.addEventListener("pointerleave", onLeave);
       canvas.addEventListener("pointerdown", onDown);
+      canvas.addEventListener("pointerup", onUp);
+      canvas.addEventListener("pointercancel", onUp);
     }
 
     return () => {
@@ -348,6 +369,8 @@ export function DitherPortrait({
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
     };
   }, [src, cell, liquid]);
 

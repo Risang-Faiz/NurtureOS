@@ -17,16 +17,24 @@
  *   `glow(i)` (0…1, how lit it is) to move and brighten each pixel cross.
  * - Fixed 60 Hz steps (frame-rate independent). `energy()` tells the caller
  *   when the water is still, so its animation loop can stop.
+ * - Press and hold: the swell under the pointer grows (charging, up to
+ *   CHARGE_FULL_MS); letting go drops a splash whose height and width grow
+ *   with the charge, so a long press sends out a big wave (`charge`/`release`).
  * - Light mode (touch screens): only a tap makes a ripple; no trails.
  *
  * Cost: ~4k cells × a few additions per step — far below 1 ms a frame.
  */
 
 const STEP = 1 / 60;
+/** How long a press takes to charge fully (ms). */
+export const CHARGE_FULL_MS = 1400;
+/** 0…1 charge for a press that started at `since` (performance.now()). */
+export const chargeLevel = (since: number) => Math.min(1, Math.max(0, (performance.now() - since) / CHARGE_FULL_MS));
 const DAMPING = 0.955; // how quickly ripples fade (lower = calmer)
 const FLOW_DECAY = 0.9; // how quickly drag trails fade
 const FLOW_SPREAD = 0.22; // how much drag spreads to neighbours per step
 const MAX_SHIFT = 3; // a cell never moves more than this many cells
+const MAX_HEIGHT = 2.5; // water height limit, so charged splashes stay big but tame
 const clamp = (v: number) => (v > MAX_SHIFT ? MAX_SHIFT : v < -MAX_SHIFT ? -MAX_SHIFT : v);
 
 export class LiquidField {
@@ -39,7 +47,7 @@ export class LiquidField {
   private tmpX: Float32Array;
   private tmpY: Float32Array;
   private acc = 0;
-  private stir: { x: number; y: number } | null = null;
+  private stir: { x: number; y: number; amp: number; radius: number; pull: number } | null = null;
 
   constructor(cols: number, rows: number) {
     this.cols = Math.max(1, cols);
@@ -75,8 +83,20 @@ export class LiquidField {
   }
 
   /** Where the cursor rests (grid units), or null when it has left. */
-  setStir(p: { x: number; y: number } | null) {
-    this.stir = p;
+  setStir(p: { x: number; y: number } | null, amp = 0.55, radius = 3.5, pull = 0.08) {
+    this.stir = p ? { x: p.x, y: p.y, amp, radius, pull } : null;
+  }
+
+  /** Holding the press at (x, y): the swell grows with the charge (0…1). `scale` widens it. */
+  charge(x: number, y: number, level: number, scale = 1) {
+    // Pulled in harder than a resting swell, so the charge is clearly visible.
+    this.setStir({ x, y }, 0.4 + level * 1.0, (2.0 + level * 3.0) * scale, 0.25);
+  }
+
+  /** Letting go: a splash that grows with the charge (0…1); a quick click is a small one. */
+  release(x: number, y: number, level: number, scale = 1) {
+    this.stir = null;
+    this.poke(x, y, 1.4 + level * 2.0, (2.2 + level * 6.5) * scale);
   }
 
   /** Advance the water by `dt` seconds. */
@@ -125,8 +145,9 @@ export class LiquidField {
 
     if (this.stir) {
       // A gentle swell under a resting cursor, kept just below a ring's height.
-      this.forDisc(this.stir.x, this.stir.y, 3.5, (i, f) => {
-        h[i] += (0.55 * f - h[i]) * 0.08;
+      const { amp, pull } = this.stir;
+      this.forDisc(this.stir.x, this.stir.y, this.stir.radius, (i, f) => {
+        h[i] += (amp * f - h[i]) * pull;
       });
     }
 
@@ -138,7 +159,8 @@ export class LiquidField {
         const r = x < cols - 1 ? h[i + 1] : 0;
         const u = y > 0 ? h[i - cols] : 0;
         const d = y < rows - 1 ? h[i + cols] : 0;
-        prev[i] = ((l + r + u + d) * 0.5 - prev[i]) * DAMPING;
+        const v = ((l + r + u + d) * 0.5 - prev[i]) * DAMPING;
+        prev[i] = v > MAX_HEIGHT ? MAX_HEIGHT : v < -MAX_HEIGHT ? -MAX_HEIGHT : v; // a big splash never runs away
       }
     }
     this.h = prev;
