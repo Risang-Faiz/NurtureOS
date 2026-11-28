@@ -121,6 +121,12 @@ export const copy = {
     back: "Back to the hill",
   },
   /** The secret night page (sun clicked 7 times, or "polaris" typed on the home page). */
+  /** The hint for the secret, in the sky between Work and Thanks. */
+  secretHint: {
+    text: "psst… press the sun 7×",
+    count: (n: number, total: number) => `${n} / ${total}, keep going ✦`,
+    sr: "Psst, there's a secret on this page: type the word polaris anywhere.",
+  },
   night: {
     metaTitle: "After hours",
     meta: "Night · after hours on the hill",
