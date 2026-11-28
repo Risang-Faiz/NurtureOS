@@ -149,7 +149,7 @@ export function DitherPortrait({
       const oy = (h - rows * cellPx) / 2 + cellPx / 2;
       gridOx = ox;
       gridOy = oy;
-      field = liquid && !reduced ? new LiquidField(cols, rows) : null;
+      field = liquid && !reduced ? new LiquidField(cols, rows, { damping: 0.975 }) : null;
       particles = [];
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {

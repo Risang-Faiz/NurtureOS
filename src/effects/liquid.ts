@@ -17,9 +17,13 @@
  *   `glow(i)` (0…1, how lit it is) to move and brighten each pixel cross.
  * - Fixed 60 Hz steps (frame-rate independent). `energy()` tells the caller
  *   when the water is still, so its animation loop can stop.
- * - Press and hold: the swell under the pointer grows (charging, up to
- *   CHARGE_FULL_MS); letting go drops a splash whose height and width grow
- *   with the charge, so a long press sends out a big wave (`charge`/`release`).
+ * - Press and hold: the water under the pointer is sucked down into a dip
+ *   that deepens and widens the longer you hold (up to CHARGE_FULL_MS); letting
+ *   go springs it back up as a splash whose height and width grow with the
+ *   charge, so a long press sends out a big wave (`charge`/`release`).
+ * - `damping` per field: the Opening sky keeps its waves much longer than the
+ *   portrait. The edges soak waves up (a "sponge" border), so long-lived rings
+ *   leave the screen instead of bouncing around it.
  * - Light mode (touch screens): only a tap makes a ripple; no trails.
  *
  * Cost: ~4k cells × a few additions per step — far below 1 ms a frame.
@@ -27,10 +31,11 @@
 
 const STEP = 1 / 60;
 /** How long a press takes to charge fully (ms). */
-export const CHARGE_FULL_MS = 1400;
+export const CHARGE_FULL_MS = 2000;
 /** 0…1 charge for a press that started at `since` (performance.now()). */
 export const chargeLevel = (since: number) => Math.min(1, Math.max(0, (performance.now() - since) / CHARGE_FULL_MS));
-const DAMPING = 0.955; // how quickly ripples fade (lower = calmer)
+const DAMPING = 0.955; // default: how quickly ripples fade (lower = calmer)
+const SPONGE = 6; // cells along each edge that soak waves up instead of bouncing them back
 const FLOW_DECAY = 0.9; // how quickly drag trails fade
 const FLOW_SPREAD = 0.22; // how much drag spreads to neighbours per step
 const MAX_SHIFT = 3; // a cell never moves more than this many cells
@@ -49,9 +54,13 @@ export class LiquidField {
   private acc = 0;
   private stir: { x: number; y: number; amp: number; radius: number; pull: number } | null = null;
 
-  constructor(cols: number, rows: number) {
+  private damping: number;
+  private edge: Float32Array;
+
+  constructor(cols: number, rows: number, { damping = DAMPING } = {}) {
     this.cols = Math.max(1, cols);
     this.rows = Math.max(1, rows);
+    this.damping = damping;
     const n = this.cols * this.rows;
     this.h = new Float32Array(n);
     this.prev = new Float32Array(n);
@@ -59,6 +68,15 @@ export class LiquidField {
     this.vy = new Float32Array(n);
     this.tmpX = new Float32Array(n);
     this.tmpY = new Float32Array(n);
+    // Per-cell damping: the field's own value inside, fading to strong damping at the edges.
+    this.edge = new Float32Array(n);
+    for (let y = 0; y < this.rows; y++) {
+      for (let x = 0; x < this.cols; x++) {
+        const fromEdge = Math.min(x, y, this.cols - 1 - x, this.rows - 1 - y);
+        const k = Math.min(1, fromEdge / SPONGE);
+        this.edge[y * this.cols + x] = 0.82 + (damping - 0.82) * k;
+      }
+    }
   }
 
   /** A drop at grid position (x, y): a ring spreads from here. */
@@ -89,14 +107,14 @@ export class LiquidField {
 
   /** Holding the press at (x, y): the swell grows with the charge (0…1). `scale` widens it. */
   charge(x: number, y: number, level: number, scale = 1) {
-    // Pulled in harder than a resting swell, so the charge is clearly visible.
-    this.setStir({ x, y }, 0.4 + level * 1.0, (2.0 + level * 3.0) * scale, 0.25);
+    // Suction: a dip that deepens and widens as the charge builds.
+    this.setStir({ x, y }, -(0.4 + level * 1.4), (2.0 + level * 5.0) * scale, 0.22);
   }
 
   /** Letting go: a splash that grows with the charge (0…1); a quick click is a small one. */
   release(x: number, y: number, level: number, scale = 1) {
     this.stir = null;
-    this.poke(x, y, 1.4 + level * 2.0, (2.2 + level * 6.5) * scale);
+    this.poke(x, y, 1.6 + level * 2.6, (2.2 + level * 7.5) * scale);
   }
 
   /** Advance the water by `dt` seconds. */
@@ -159,7 +177,7 @@ export class LiquidField {
         const r = x < cols - 1 ? h[i + 1] : 0;
         const u = y > 0 ? h[i - cols] : 0;
         const d = y < rows - 1 ? h[i + cols] : 0;
-        const v = ((l + r + u + d) * 0.5 - prev[i]) * DAMPING;
+        const v = ((l + r + u + d) * 0.5 - prev[i]) * this.edge[i];
         prev[i] = v > MAX_HEIGHT ? MAX_HEIGHT : v < -MAX_HEIGHT ? -MAX_HEIGHT : v; // a big splash never runs away
       }
     }

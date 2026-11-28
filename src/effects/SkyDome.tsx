@@ -119,7 +119,8 @@ function makeRipples() {
   texture.minFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
   return {
-    field: new LiquidField(RIPPLE_COLS, RIPPLE_ROWS),
+    // Slow fade: big rings keep rolling across the sky for several seconds.
+    field: new LiquidField(RIPPLE_COLS, RIPPLE_ROWS, { damping: 0.988 }),
     data,
     texture,
     live: false,
@@ -273,7 +274,7 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
         ripples.data[i] = v < 0 ? 0 : v > 255 ? 255 : v;
       }
       ripples.texture.needsUpdate = true;
-      if (!ripples.press && f.energy() < 0.02) {
+      if (!ripples.press && f.energy() < 0.01) {
         ripples.live = false;
         ripples.data.fill(128);
       }
