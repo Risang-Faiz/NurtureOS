@@ -28,6 +28,8 @@ export const copy = {
     smile: ":)",
     intro: "Welcome to my little hill. Pick a chapter, or just keep scrolling and let the day happen.",
     navLabel: "Chapters",
+    /** Under the record, for mouse users: it can be spun to turn the day. */
+    dragHint: "give it a spin, the day turns with it",
     /** One short line per chapter, shown on the record and in the list. */
     chapters: {
       hero: "say hello",

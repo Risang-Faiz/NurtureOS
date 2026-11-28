@@ -73,6 +73,7 @@ export function Contents({
           activeId={active}
           onHover={setActive}
           onSelect={go}
+          dragHint={copy.contents.dragHint}
           className="mx-auto aspect-square w-full max-w-[min(640px,78svh)] md:col-start-2 md:row-span-2 md:row-start-1 md:self-center"
         />
 

@@ -14,12 +14,21 @@
  *   that ring. Hovering a ring (or the matching list item, via `activeId`)
  *   swings the arm there; leaving returns it to the outer groove.
  * - Clicking a ring calls onSelect(id) (the section scrolls there).
- * - Reduced motion: no spin, the arm moves instantly.
+ * - Spin the record = spin the time: dragging the disc round with a mouse or
+ *   pen turns it under the pointer (the angle around the centre), and the day
+ *   turns with it: clockwise = later (one full turn = 0.4 of the day), through
+ *   worldStore.setScrub, so sky, sun and light all follow. A drag only starts
+ *   after 6 px, so a click on a ring is still a click. On release the disc keeps
+ *   the flick's speed and slows back to its idle spin, and the day eases back
+ *   to where the scroll is. Touch screens keep plain scrolling over the record.
+ * - Reduced motion: no idle spin, the arm moves instantly; dragging still
+ *   works and the day jumps back on release.
  *
  * Decorative + pointer only: the accessible way in is the chapter list next
  * to it, so the SVG is aria-hidden and its links are not tab stops.
  */
 import { useEffect, useMemo, useRef } from "react";
+import { worldStore } from "@/engine/world-store";
 import { gsap } from "@/lib/motion/gsap";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { Sparkle } from "./Sparkle";
@@ -47,12 +56,15 @@ export function RecordIndex({
   activeId,
   onHover,
   onSelect,
+  dragHint,
   className = "",
 }: {
   entries: RecordEntry[];
   activeId: string | null;
   onHover: (id: string | null) => void;
   onSelect: (id: string) => void;
+  /** Small note telling mouse users the record can be spun. */
+  dragHint?: string;
   className?: string;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -60,6 +72,8 @@ export function RecordIndex({
   const armRef = useRef<SVGGElement>(null);
   const hovering = useRef(false);
   const firstArm = useRef(true);
+  /** Set by a drag, so the click that ends it doesn't select a ring. */
+  const dragged = useRef(false);
 
   // Inner ring first; outermost chapter sits near the edge.
   const rings = useMemo(() => {
@@ -71,19 +85,93 @@ export function RecordIndex({
 
   const restRadius = R * 0.97;
 
-  // Spin.
+  // Spin, and spinning by hand.
   useEffect(() => {
     const disc = discRef.current;
     const svg = svgRef.current;
-    if (!disc || !svg || prefersReducedMotion()) return;
+    if (!disc || !svg) return;
+    const reduced = prefersReducedMotion();
 
     let angle = 0;
     let speed = 9; // deg/s
     let lastY = window.scrollY;
     let visible = false;
+    const draw = () => disc.setAttribute("transform", `rotate(${angle.toFixed(2)} ${C} ${C})`);
+
+    // Dragging by hand.
+    const DAY_PER_TURN = 0.4;
+    const scrub = { v: 0 };
+    let drag: {
+      id: number;
+      startX: number;
+      startY: number;
+      last: number; // pointer angle (deg) around the centre
+      live: boolean; // past the 6 px threshold
+      vel: number; // deg/s, for the flick
+      at: number;
+    } | null = null;
+    const pointerAngle = (e: PointerEvent) => {
+      const m = svg.getScreenCTM();
+      if (!m) return 0;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      return (Math.atan2(p.y - C, p.x - C) * 180) / Math.PI;
+    };
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || e.button !== 0) return;
+      gsap.killTweensOf(scrub);
+      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, last: pointerAngle(e), live: false, vel: 0, at: performance.now() };
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.live) {
+        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 6) return;
+        drag.live = true;
+        dragged.current = true;
+        svg.setAttribute("data-dragging", "");
+        try {
+          svg.setPointerCapture(e.pointerId);
+        } catch {
+          /* synthetic events can't be captured */
+        }
+      }
+      const a = pointerAngle(e);
+      let d = a - drag.last;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      drag.last = a;
+      const now = performance.now();
+      const dt = Math.max(1, now - drag.at) / 1000;
+      drag.at = now;
+      drag.vel += (d / dt - drag.vel) * 0.35;
+      angle = (angle + d) % 360;
+      draw();
+      scrub.v += (d / 360) * DAY_PER_TURN;
+      worldStore.setScrub(scrub.v);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const wasLive = drag.live;
+      const vel = drag.vel;
+      drag = null;
+      svg.removeAttribute("data-dragging");
+      if (!wasLive) return;
+      // Let the click that follows this release pass without selecting a ring.
+      window.setTimeout(() => (dragged.current = false), 0);
+      if (reduced) {
+        scrub.v = 0;
+        worldStore.setScrub(0);
+        return;
+      }
+      speed = Math.max(-720, Math.min(720, vel)); // the flick carries on, then slows
+      gsap.to(scrub, { v: 0, duration: 1.6, ease: "power2.inOut", onUpdate: () => worldStore.setScrub(scrub.v) });
+    };
+    svg.addEventListener("pointerdown", onDown);
+    svg.addEventListener("pointermove", onMove);
+    svg.addEventListener("pointerup", onUp);
+    svg.addEventListener("pointercancel", onUp);
 
     const tick = (_t: number, deltaMs: number) => {
-      if (!visible) return;
+      if (!visible || drag?.live) return;
       const dt = Math.min(deltaMs, 64) / 1000;
       const y = window.scrollY;
       const scrollSpeed = Math.abs(y - lastY) / Math.max(dt, 0.001);
@@ -91,7 +179,7 @@ export function RecordIndex({
       const target = hovering.current ? 1.2 : 9 + Math.min(scrollSpeed * 0.03, 60);
       speed += (target - speed) * Math.min(1, dt * 3);
       angle = (angle + speed * dt) % 360;
-      disc.setAttribute("transform", `rotate(${angle.toFixed(2)} ${C} ${C})`);
+      draw();
     };
 
     const io = new IntersectionObserver(([e]) => {
@@ -99,10 +187,16 @@ export function RecordIndex({
       lastY = window.scrollY;
     });
     io.observe(svg);
-    gsap.ticker.add(tick);
+    if (!reduced) gsap.ticker.add(tick);
     return () => {
       io.disconnect();
       gsap.ticker.remove(tick);
+      gsap.killTweensOf(scrub);
+      worldStore.setScrub(0);
+      svg.removeEventListener("pointerdown", onDown);
+      svg.removeEventListener("pointermove", onMove);
+      svg.removeEventListener("pointerup", onUp);
+      svg.removeEventListener("pointercancel", onUp);
     };
   }, []);
 
@@ -126,7 +220,7 @@ export function RecordIndex({
       <svg
         ref={svgRef}
         viewBox="-20 -20 660 640"
-        className="block h-full w-full overflow-visible text-white"
+        className="block h-full w-full cursor-grab overflow-visible text-white select-none data-[dragging]:cursor-grabbing [@media(pointer:coarse)]:cursor-auto"
         aria-hidden
         onMouseLeave={() => onHover(null)}
       >
@@ -157,7 +251,7 @@ export function RecordIndex({
                 onMouseEnter={() => onHover(ring.id)}
                 onClick={(e) => {
                   e.preventDefault();
-                  onSelect(ring.id);
+                  if (!dragged.current) onSelect(ring.id);
                 }}
                 className="cursor-pointer"
               >
@@ -211,6 +305,14 @@ export function RecordIndex({
         <circle cx={PIVOT.x} cy={PIVOT.y} r="5" fill="white" />
       </svg>
 
+      {dragHint && (
+        <p
+          aria-hidden
+          className="serif-accent pointer-events-none absolute -bottom-1 left-[6%] -rotate-3 text-base opacity-80 md:text-lg [@media(pointer:coarse)]:hidden"
+        >
+          ↻ {dragHint}
+        </p>
+      )}
       <Sparkle size={16} delay={0.2} className="absolute top-[6%] left-[8%] text-white" />
       <Sparkle size={11} delay={1.1} className="absolute top-[38%] -left-[2%] text-white" />
       <Sparkle size={13} delay={1.8} className="absolute right-[4%] bottom-[10%] text-white" />

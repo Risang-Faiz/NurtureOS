@@ -16,6 +16,9 @@
  *   ripple       cursor ripples through the sky (Opening only; 0 = none)
  *
  * SkyEngine fills it from the page position; the dev slider can override `t`.
+ * `setScrub(dt)` adds a temporary offset to `t` (the Contents record, dragged
+ * round, turns the day); it is clamped to daylight (0…SCRUB_MAX_T) so the
+ * secret night never shows, and goes back to 0 when the record is let go.
  * WebGL reads `getWorld()` every frame without React; UI uses the hooks.
  */
 import { useSyncExternalStore } from "react";
@@ -72,6 +75,9 @@ type Listener = () => void;
 const scroll: WorldState = { ...WORLD_DEFAULTS };
 const view: WorldState = { ...WORLD_DEFAULTS }; // scroll + override, what everyone reads
 let overrideT: number | null = null;
+let scrubT = 0;
+/** Scrubbing never goes past dusk: the night stays the secret page's. */
+const SCRUB_MAX_T = 0.84;
 const listeners = new Set<Listener>();
 
 const emit = () => listeners.forEach((l) => l());
@@ -79,6 +85,7 @@ const emit = () => listeners.forEach((l) => l());
 function refreshView() {
   Object.assign(view, scroll);
   if (overrideT !== null) view.t = overrideT;
+  if (scrubT !== 0) view.t = Math.min(SCRUB_MAX_T, Math.max(0, view.t + scrubT));
 }
 
 export const worldStore = {
@@ -100,6 +107,13 @@ export const worldStore = {
   },
   setOverride(t: number | null) {
     overrideT = t;
+    refreshView();
+    emit();
+  },
+  /** Temporary time offset (the dragged record); 0 = none. */
+  setScrub(dt: number) {
+    if (dt === scrubT) return;
+    scrubT = dt;
     refreshView();
     emit();
   },
