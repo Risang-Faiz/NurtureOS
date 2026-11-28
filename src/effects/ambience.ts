@@ -14,6 +14,8 @@
  *   past sunset (the secret night page).
  * - Day vs night comes from the sky engine's time `t` (worldStore), so the
  *   sound follows the scroll like the light does.
+ * - Scrolling stirs the air: a "rush" layer of the same wind gets louder and a
+ *   little higher the faster the page scrolls, and settles when it stops.
  * - Everything runs through one master volume that fades in and out, and the
  *   audio pauses while the tab is hidden. Browsers only allow sound after the
  *   visitor has clicked or pressed a key, so start() must follow a gesture.
@@ -32,6 +34,9 @@ export class Ambience {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private windHigh: BiquadFilterNode | null = null;
+  private rush: GainNode | null = null;
+  private lastScroll = 0;
+  private rushLevel = 0;
   private timer = 0;
   private stopTimer = 0;
   private playing = false;
@@ -78,6 +83,10 @@ export class Ambience {
     const highGain = ctx.createGain();
     highGain.gain.value = 0.12;
     noise.connect(high).connect(highGain).connect(master);
+    // Rush: the same airy band, louder while the page scrolls fast (see tick).
+    const rush = ctx.createGain();
+    rush.gain.value = 0;
+    high.connect(rush).connect(master);
 
     // Gusts: slow drift of loudness and pitch.
     const gust = ctx.createOscillator();
@@ -98,6 +107,8 @@ export class Ambience {
     this.ctx = ctx;
     this.master = master;
     this.windHigh = high;
+    this.rush = rush;
+    this.lastScroll = window.scrollY;
     return true;
   }
 
@@ -148,8 +159,16 @@ export class Ambience {
     const day = 1 - smooth(0.68, 0.86, t);
     const night = smooth(0.86, 0.98, t);
 
-    // The wind gets darker after sunset.
-    this.windHigh?.frequency.setTargetAtTime(900 - 380 * night, ctx.currentTime, 1.5);
+    // Scroll speed (px/s over this 250 ms tick) stirs the air.
+    const y = window.scrollY;
+    const speed = Math.abs(y - this.lastScroll) * 4;
+    this.lastScroll = y;
+    const goal = Math.min(1, speed / 3500);
+    this.rushLevel += (goal - this.rushLevel) * (goal > this.rushLevel ? 0.6 : 0.25);
+    this.rush?.gain.setTargetAtTime(this.rushLevel * 0.3, ctx.currentTime, 0.25);
+
+    // The wind gets darker after sunset, and a little higher while rushing.
+    this.windHigh?.frequency.setTargetAtTime(900 - 380 * night + 320 * this.rushLevel, ctx.currentTime, 0.6);
 
     if (day > 0 && Math.random() < 0.05 * day) this.bird(day);
     if (night > 0 && Math.random() < 0.22 * night) this.cricket(night);

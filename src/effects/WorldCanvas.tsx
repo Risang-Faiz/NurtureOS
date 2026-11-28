@@ -23,6 +23,7 @@ import { usePrefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { AdaptiveQuality } from "./AdaptiveQuality";
 import { CameraRig } from "./CameraRig";
 import { Meadow } from "./Meadow";
+import { Motes } from "./Motes";
 import { SkyDome } from "./SkyDome";
 
 function InvalidateOnWorld() {
@@ -69,6 +70,7 @@ export default function WorldCanvas({ lite = false }: { lite?: boolean }) {
         <CameraRig />
         <SkyDome reduced={reduced} />
         <Meadow reduced={reduced} lite={lite} />
+        {!reduced && !lite && <Motes />}
       </Canvas>
     </div>
   );

@@ -22,6 +22,9 @@
  *   meadow behind /admin uses 30% of that, with a slower wind.
  * - Hovered project cards (engine/grass-push.ts) bend nearby blades away
  *   from the card on screen; the strength eases in and out.
+ * - Wind from the cursor (engine/wind.ts): a fast mouse stroke is a gust;
+ *   blades near its centre lean the way it blows (on screen), and it rolls on
+ *   and fades. Not in the lite meadow.
  * - Reduced motion: time is frozen, so the grass is still but still leaning.
  */
 import { useFrame, useThree } from "@react-three/fiber";
@@ -31,6 +34,7 @@ import { sampleSky } from "@/engine/palette";
 import { grassPush } from "@/engine/grass-push";
 import { CAMERA_Z } from "@/engine/projection";
 import { quality } from "@/engine/quality";
+import { wind } from "@/engine/wind";
 import { worldStore } from "@/engine/world-store";
 import { GLSL_COMMON } from "./glsl/common";
 
@@ -46,6 +50,7 @@ function makeUniforms() {
     uBacklight: { value: 0 },
     uPush: { value: new THREE.Vector3() },
     uPushSize: { value: new THREE.Vector2(0.3, 0.25) },
+    uGust: { value: new THREE.Vector4(0, -2, 0, 0) },
   };
 }
 type Uniforms = ReturnType<typeof makeUniforms>;
@@ -106,6 +111,7 @@ const grassVertex = /* glsl */ `
   uniform float uTime;
   uniform vec3 uPush;      // card bottom-centre in NDC (x, y) + strength (z)
   uniform vec2 uPushSize;  // reach of the push in NDC (half-width, height)
+  uniform vec4 uGust;      // cursor gust: centre (NDC xy), direction x (-1…1), strength
   varying float vT;
   varying float vShade;
   varying float vDist;
@@ -136,6 +142,15 @@ const grassVertex = /* glsl */ `
       float f = uPush.z * fall * t * t;
       p.x += sign(d.x) * f * aHeight * 1.1;
       p.y -= f * aHeight * 0.35;
+    }
+
+    // Cursor gust: blades near its centre lean the way it blows.
+    if (uGust.w > 0.001) {
+      vec4 gc = projectionMatrix * viewMatrix * vec4(root, 1.0);
+      vec2 g = (gc.xy / gc.w - uGust.xy) * vec2(1.0, 1.7);
+      float f = uGust.w * exp(-dot(g, g) / 0.07) * t * t;
+      p.x += uGust.z * f * aHeight * 1.4;
+      p.y -= f * aHeight * 0.3;
     }
 
     vec3 world = root + p;
@@ -240,6 +255,7 @@ export function Meadow({ reduced = false, lite = false }: { reduced?: boolean; l
   );
 
   useEffect(() => () => grassGeo.dispose(), [grassGeo]);
+  useEffect(() => (lite || reduced ? undefined : wind.start()), [lite, reduced]);
   useEffect(
     () => () => {
       materials.ground.dispose();
@@ -272,6 +288,14 @@ export function Meadow({ reduced = false, lite = false }: { reduced?: boolean; l
     }
     const goal = el && !reduced ? 1 : 0;
     push.z += (goal - push.z) * Math.min(1, delta * 6);
+
+    // Cursor gust.
+    if (!lite && !reduced) {
+      wind.step(Math.min(delta, 0.05));
+      const g = wind.get();
+      const dir = Math.max(-1, Math.min(1, g.vx * 0.6));
+      uniforms.uGust.value.set(g.x, g.y, Math.abs(dir) < 0.25 ? Math.sign(dir || 1) * 0.25 : dir, g.amt);
+    }
   });
 
   return (
