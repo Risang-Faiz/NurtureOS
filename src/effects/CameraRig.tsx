@@ -6,12 +6,16 @@
  * CameraRig — stands the camera on the hill and points it.
  * Height = ground height + world.eye. Pitch is solved so the horizon lands
  * exactly at world.horizon on screen (looking up in the Opening, level on the
- * hill). Renders nothing.
+ * hill). On phones, tilting the phone (engine/tilt.ts) slides the camera a
+ * little sideways and turns it back towards the middle, so the near grass
+ * moves more than the far hills against the sky (parallax); eased, never
+ * shaky. Renders nothing.
  */
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { PerspectiveCamera } from "three";
 import { CAMERA_Z, FOV, hillHeight, pitchForHorizon } from "@/engine/projection";
+import { phoneTilt } from "@/engine/tilt";
 import { worldStore } from "@/engine/world-store";
 
 const GROUND_AT_CAMERA = hillHeight(0, CAMERA_Z);
@@ -27,10 +31,18 @@ export function CameraRig() {
     camera.updateProjectionMatrix();
   }, [camera]);
 
-  useFrame(() => {
+  useEffect(() => phoneTilt.start(), []);
+
+  const lean = useRef({ x: 0, y: 0 });
+  useFrame((_, delta) => {
     const w = worldStore.getWorld();
-    camera.position.set(0, GROUND_AT_CAMERA + w.eye, CAMERA_Z);
-    camera.rotation.set(pitchForHorizon(w.horizon), 0, 0);
+    const tilt = phoneTilt.get();
+    const k = Math.min(1, delta * 4);
+    lean.current.x += (tilt.x - lean.current.x) * k;
+    lean.current.y += (tilt.y - lean.current.y) * k;
+    const { x, y } = lean.current;
+    camera.position.set(x * 0.35, GROUND_AT_CAMERA + w.eye, CAMERA_Z);
+    camera.rotation.set(pitchForHorizon(w.horizon) + y * 0.012, -x * 0.02, 0);
   });
 
   return null;

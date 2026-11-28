@@ -140,6 +140,24 @@ export const copy = {
     count: (n: number, total: number) => `${n} / ${total}, keep going ✦`,
     sr: "Psst, there's a secret on this page: type the word polaris anywhere.",
   },
+  /** Tab title while the visitor is on another tab (TabMood). */
+  tab: {
+    title: (line: string, site: string) => `${line} · ${site}`,
+    away: {
+      morning: "good morning on the hill",
+      noon: "it's noon on the hill",
+      afternoon: "a slow afternoon on the hill",
+      golden: "golden hour on the hill",
+      sunset: "the sun's going down",
+      night: "the stars are out",
+    },
+  },
+  /** For people who open DevTools (TabMood). */
+  consoleHello: {
+    title: "✦ hello, curious one",
+    body: (email: string) =>
+      `This little hill was made by hand, frame by frame.\nIf you like poking around in here, we'd get along: ${email}\n(and there's more to find after dark)`,
+  },
   night: {
     metaTitle: "After hours",
     meta: "Night · after hours on the hill",

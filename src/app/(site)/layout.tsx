@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SoundToggle } from "@/components/SoundToggle";
-import { getSettings } from "@/content";
+import { TabMood } from "@/components/TabMood";
+import { getProfile, getSettings } from "@/content";
 import { CloudSliceTransition } from "@/effects/CloudSliceTransition";
 import { DevTimeSlider } from "@/engine/DevTimeSlider";
 import { SkyEngine } from "@/engine/SkyEngine";
@@ -15,6 +16,12 @@ async function Sound() {
   return <SoundToggle defaultOn={settings.soundDefaultOn} />;
 }
 
+/** Tab icon / away title by time of day + the console hello (needs the contact email). */
+async function Mood() {
+  const profile = await getProfile();
+  return <TabMood email={profile.contactEmail} />;
+}
+
 /**
  * The public site: smooth scroll, the sky engine and the WebGL hill behind
  * every page; page changes travel through the sliced clouds; the ambient
@@ -27,6 +34,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <WorldCanvasLazy />
       <CloudSliceTransition>{children}</CloudSliceTransition>
       <Sound />
+      <Mood />
       {isDev && <DevTimeSlider />}
     </SmoothScroll>
   );
