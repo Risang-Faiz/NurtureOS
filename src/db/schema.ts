@@ -4,7 +4,7 @@
  * - any hosted Postgres (Supabase / Neon) in production via DATABASE_URL
  * Rich fields (images, links, tags) are jsonb so the shapes match src/content/types.ts.
  */
-import { boolean, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, real, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import type { ContentsText, ImageAsset, LinkItem } from "@/content/types";
 
 export const projects = pgTable(
@@ -70,7 +70,23 @@ export const siteSettings = pgTable("site_settings", {
   secretPath: text("secret_path").notNull().default("night"),
   /** Owner's texts for the Contents section; {} = use the defaults. */
   contents: jsonb("contents_text").$type<ContentsText>().notNull().default({}),
+  /** Visitors may leave a star at the Ending (shown on the night page). */
+  starsEnabled: boolean("stars_enabled").notNull().default(true),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Stars left by visitors at the Ending; they shine on the secret night page.
+ * x: 0…1 across the screen; y: 0…1 down the sky (0 = top, 1 = the horizon).
+ * `key` is a one-way hash of (IP, day, secret), unique, so each visitor can
+ * leave one star a day and no IP is ever stored. No text, so nothing to moderate.
+ */
+export const wishStars = pgTable("wish_stars", {
+  id: serial("id").primaryKey(),
+  x: real("x").notNull(),
+  y: real("y").notNull(),
+  key: text("key").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 /** Failed sign-in attempts, for rate limiting. `key` is a hash, never a raw IP. */

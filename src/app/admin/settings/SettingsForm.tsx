@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { copy } from "@/content/copy";
 import { Field, SaveBar, Section, Toggle } from "@/components/admin/fields";
 import type { SettingsInput } from "@/lib/validation";
-import { saveSettings } from "../actions";
+import { clearStars, saveSettings } from "../actions";
 
 const CHAPTERS = [
   ["hero", "Hello"],
@@ -13,7 +13,7 @@ const CHAPTERS = [
   ["ending", "Thanks"],
 ] as const;
 
-export function SettingsForm({ initial }: { initial: SettingsInput }) {
+export function SettingsForm({ initial, starCount }: { initial: SettingsInput; starCount: number }) {
   const router = useRouter();
   const [s, setS] = useState<SettingsInput>(initial);
   const [pending, start] = useTransition();
@@ -51,6 +51,40 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
         <Field label="Secret address" hint={`The page lives at /${s.secretPath || "…"}`}>
           <input className="admin-input max-w-xs" value={s.secretPath} onChange={(e) => set("secretPath", e.target.value.toLowerCase())} />
         </Field>
+      </Section>
+      <Section title="Visitor stars">
+        <Toggle
+          checked={s.starsEnabled}
+          onChange={(v) => set("starsEnabled", v)}
+          label="Visitors can leave a star"
+          hint="At the Thanks section a visitor can hang one small star in the sky a day; they all shine on the secret night page. No names, no text, and no IP address is stored. Only shown while the secret page is on."
+        />
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-ink-soft">
+            {starCount} {starCount === 1 ? "star" : "stars"} so far
+          </span>
+          {starCount > 0 && (
+            <button
+              type="button"
+              className="admin-btn"
+              disabled={pending}
+              onClick={() => {
+                if (!window.confirm(`Remove all ${starCount} visitor stars? This can't be undone.`)) return;
+                setError(null);
+                start(async () => {
+                  const res = await clearStars();
+                  if (res.error) setError(res.error);
+                  else {
+                    setMessage("Stars cleared.");
+                    router.refresh();
+                  }
+                });
+              }}
+            >
+              Clear all stars
+            </button>
+          )}
+        </div>
       </Section>
       <Section title="Contents section (02)">
         <p className="-mt-2 text-sm text-ink-soft">

@@ -29,6 +29,13 @@
       "when": 1795789522885,
       "tag": "0003_contents_text",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795850794523,
+      "tag": "0004_wish_stars",
+      "breakpoints": true
     }
   ]
 }

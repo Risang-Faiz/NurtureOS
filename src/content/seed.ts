@@ -78,4 +78,5 @@ export const seedSettings: SiteSettings = {
   soundDefaultOn: false,
   secretPath: "night",
   contents: {},
+  starsEnabled: true,
 };

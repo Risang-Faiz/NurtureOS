@@ -71,7 +71,7 @@ export default async function Home() {
       <Contents name={profile.name} years={years} projectCount={projects.length} text={settings.contents} />
       <About profile={profile} />
       <Work projects={featured} />
-      <Ending profile={profile} years={years} />
+      <Ending profile={profile} years={years} starsOn={settings.starsEnabled && settings.secretEnabled} />
     </main>
   );
 }

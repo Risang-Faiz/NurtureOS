@@ -7,14 +7,18 @@
  * after each save, and the next visit sees the change.
  */
 import { cacheLife, cacheTag } from "next/cache";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { seedProfile, seedProjects, seedSettings } from "./seed";
-import type { Profile, Project, SiteSettings } from "./types";
+import type { Profile, Project, SiteSettings, SkyStar } from "./types";
 
-export type { ContentsText, ImageAsset, LinkItem, Profile, Project, SiteSettings } from "./types";
+export type { ContentsText, ImageAsset, LinkItem, Profile, Project, SiteSettings, SkyStar } from "./types";
 
 export const CONTENT_TAG = "content";
+/** Visitors' stars change on their own (not from /admin), so they have their own tag. */
+export const STARS_TAG = "stars";
+/** At most this many visitor stars are kept; the oldest go first. */
+export const MAX_STARS = 2000;
 
 type ProjectRow = typeof schema.projects.$inferSelect;
 
@@ -84,7 +88,22 @@ export async function getSettings(): Promise<SiteSettings> {
     soundDefaultOn: row.soundDefaultOn,
     secretPath: row.secretPath,
     contents: row.contents ?? {},
+    starsEnabled: row.starsEnabled,
   };
+}
+
+/** Stars left by visitors (newest first), for the night page. */
+export async function getStars(): Promise<SkyStar[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(STARS_TAG);
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select({ x: schema.wishStars.x, y: schema.wishStars.y })
+    .from(schema.wishStars)
+    .orderBy(desc(schema.wishStars.id))
+    .limit(MAX_STARS);
 }
 
 /** Published projects, in the owner's chosen order. */

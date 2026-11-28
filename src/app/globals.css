@@ -577,6 +577,12 @@ html[data-sun-hover] body * {
   cursor: pointer;
 }
 
+/* LeaveStar: while placing a star, the whole sky is a crosshair (beats the sun pointer). */
+html[data-placing-star],
+html[data-placing-star] body * {
+  cursor: crosshair;
+}
+
 /* SoundToggle: four little bars, still when off, gently bouncing when on. */
 .sound-bars {
   display: inline-flex;

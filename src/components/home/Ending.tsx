@@ -11,6 +11,7 @@ import type { Profile } from "@/content/types";
 import { Scribble } from "@/effects/Scribble";
 import { Sparkle } from "@/effects/Sparkle";
 import { SplitRise } from "@/effects/SplitRise";
+import { LeaveStar } from "@/effects/LeaveStar";
 import { HOME_CHAPTERS } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
 import { useSmoothScroll } from "@/lib/motion/SmoothScroll";
@@ -20,10 +21,13 @@ const chapter = HOME_CHAPTERS[5];
 export function Ending({
   profile,
   years,
+  starsOn = false,
 }: {
   profile: Pick<Profile, "name" | "contactEmail" | "socials" | "location" | "resumeUrl">;
   /** e.g. "2024–2026", from the projects. */
   years: string;
+  /** Visitors may hang a star in the sky (Settings: visitor stars + secret page on). */
+  starsOn?: boolean;
 }) {
   const { scrollTo } = useSmoothScroll();
   const [copied, setCopied] = useState(false);
@@ -120,6 +124,7 @@ export function Ending({
               </ul>
             </>
           )}
+          {starsOn && <LeaveStar />}
         </div>
       </div>
 

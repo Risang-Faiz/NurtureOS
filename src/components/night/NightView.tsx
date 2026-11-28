@@ -2,24 +2,27 @@
  * The secret night page: the same hill after dark (NIGHT_WORLD, t = 1).
  * The sky shader draws the star field and Polaris at full shine; next to the
  * note, Polaris "up close" assembles from dithered pixel crosses (ref 12, the
- * third and last dither moment). One way out: back to the morning.
+ * third and last dither moment). The stars visitors left at the Ending
+ * (VisitorStars) twinkle around it. One way out: back to the morning.
  * Every word comes from the content layer.
  */
 import { Emphasis } from "@/components/Emphasis";
 import { TransitionLink } from "@/components/TransitionLink";
 import { copy } from "@/content/copy";
-import type { Profile } from "@/content/types";
+import type { Profile, SkyStar } from "@/content/types";
 import { DitherPortrait } from "@/effects/DitherPortrait";
 import { Sparkle } from "@/effects/Sparkle";
+import { VisitorStars } from "@/effects/VisitorStars";
 import { NIGHT_WORLD } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
 
 /** Decoration, not content: the source picture the dithered star is sampled from. */
 const STAR_PICTURE = "/night/polaris.svg";
 
-export function NightView({ profile }: { profile: Pick<Profile, "name"> }) {
+export function NightView({ profile, stars = [] }: { profile: Pick<Profile, "name">; stars?: SkyStar[] }) {
   return (
     <main>
+      <VisitorStars stars={stars} />
       <SkySection
         world={NIGHT_WORLD}
         aria-labelledby="night-title"
@@ -37,6 +40,7 @@ export function NightView({ profile }: { profile: Pick<Profile, "name"> }) {
             <p className="mt-8 max-w-xl text-xl leading-snug text-white/90 md:text-2xl">{copy.night.lead}</p>
             <p className="serif-accent mt-6 max-w-lg text-lg leading-snug text-white/70 md:text-xl">{copy.night.note}</p>
             <p className="mt-6 text-sm text-white/60">{copy.night.signoff(profile.name)}</p>
+            {stars.length > 0 && <p className="serif-accent mt-2 text-base text-white/60">{copy.night.visitorStars(stars.length)}</p>}
             <TransitionLink
               href="/"
               transitionLabel={copy.night.back}

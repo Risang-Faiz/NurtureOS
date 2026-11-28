@@ -1,6 +1,6 @@
 import "server-only";
 /** Uncached reads for /admin (always fresh, includes drafts). */
-import { asc, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { asc, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { connection } from "next/server";
 import { getDb, schema } from "@/db";
 
@@ -42,6 +42,15 @@ export async function getSettingsRow() {
   if (!db) return null;
   const [row] = await db.select().from(schema.siteSettings).where(eq(schema.siteSettings.id, 1)).limit(1);
   return row ?? null;
+}
+
+/** How many visitor stars are stored. */
+export async function countStars() {
+  await connection();
+  const db = await getDb();
+  if (!db) return 0;
+  const [row] = await db.select({ n: count() }).from(schema.wishStars);
+  return row?.n ?? 0;
 }
 
 /** Projects in the Trash, most recently deleted first. */

@@ -75,4 +75,9 @@ export type SiteSettings = {
   /** Path of the night page, without the leading slash. */
   secretPath: string;
   contents: ContentsText;
+  /** Visitors may leave a star at the Ending (shown on the night page). */
+  starsEnabled: boolean;
 };
+
+/** A visitor's star: x 0…1 across the screen, y 0…1 down the sky (1 = horizon). */
+export type SkyStar = { x: number; y: number };

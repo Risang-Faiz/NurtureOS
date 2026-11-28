@@ -62,6 +62,17 @@ export const copy = {
     resume: "Résumé",
     again: "Watch the day again",
     starNote: "that star up there? that's Polaris.",
+    /** Leave a star (src/effects/LeaveStar.tsx). */
+    star: {
+      leave: "Leave a star ✦",
+      cancel: "Never mind",
+      placing: "now click anywhere in the sky",
+      higher: "a little higher, up in the sky",
+      done: "Your star is up there ✦",
+      doneNote: "it'll still be shining after dark",
+      already: "You left one today ✦",
+      error: "it slipped, try again?",
+    },
     footer: (years: string, name: string, place: string) => `© ${years} ${name} · made on a hill in ${place}`,
   },
   sayHi: "Say hi",
@@ -138,6 +149,11 @@ export const copy = {
     signoff: (name: string) => `Thanks for looking this closely. — ${name}`,
     starAlt: "The Polaris star, drawn in glowing pixel crosses",
     starCaption: "Polaris, up close. Hover to stir it.",
+    /** Under the sign-off when visitors have left stars (VisitorStars). */
+    visitorStars: (n: number) =>
+      n === 1
+        ? "The little warm star near Polaris was left by someone passing by."
+        : `The ${n} little warm stars around Polaris were left by people passing by.`,
     back: "Back to the morning",
     transition: "After hours",
   },

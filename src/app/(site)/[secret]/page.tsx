@@ -8,7 +8,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NightView } from "@/components/night/NightView";
-import { getProfile, getSettings } from "@/content";
+import { getProfile, getSettings, getStars } from "@/content";
 import { copy } from "@/content/copy";
 
 export async function generateStaticParams() {
@@ -32,7 +32,7 @@ export default async function SecretPage({ params }: PageProps<"/[secret]">) {
   // Awaited outside <Suspense> on purpose: the 404 decision is made before
   // anything streams, so a wrong address gets a real 404 status.
   const { secret } = await params;
-  const [settings, profile] = await Promise.all([getSettings(), getProfile()]);
+  const [settings, profile, stars] = await Promise.all([getSettings(), getProfile(), getStars()]);
   if (!settings.secretEnabled || secret !== settings.secretPath) notFound();
-  return <NightView profile={profile} />;
+  return <NightView profile={profile} stars={settings.starsEnabled ? stars : []} />;
 }

@@ -8,7 +8,7 @@
 import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { CONTENT_TAG } from "@/content";
+import { CONTENT_TAG, STARS_TAG } from "@/content";
 import { getDb, schema } from "@/db";
 import { assertOwner } from "@/lib/auth/dal";
 import { deleteImages, storeImage } from "@/lib/storage";
@@ -281,6 +281,15 @@ export async function saveProfile(payload: string): Promise<ActionResult> {
     .values({ id: 1, ...values })
     .onConflictDoUpdate({ target: schema.profile.id, set: values });
   updateTag(CONTENT_TAG);
+  return { ok: true };
+}
+
+/** Removes every visitor star (Settings → Visitor stars). */
+export async function clearStars(): Promise<ActionResult> {
+  await assertOwner();
+  const db = await dbOrError();
+  await db.delete(schema.wishStars);
+  updateTag(STARS_TAG);
   return { ok: true };
 }
 

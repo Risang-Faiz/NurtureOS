@@ -122,6 +122,7 @@ const RESERVED_PATHS = new Set([
 export const settingsSchema = z.object({
   secretEnabled: z.boolean(),
   soundDefaultOn: z.boolean(),
+  starsEnabled: z.boolean(),
   secretPath: z
     .string()
     .trim()
@@ -166,6 +167,7 @@ const FIELD_NAMES: Record<string, string> = {
   secretPath: "Secret address",
   secretEnabled: "Secret page",
   soundDefaultOn: "Sound",
+  starsEnabled: "Visitor stars",
   contents: "Contents",
   intro: "intro",
   chapters: "chapter line",
