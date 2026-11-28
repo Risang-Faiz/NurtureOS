@@ -17,8 +17,10 @@
  * - Clouds are composited on top (see glsl/clouds.ts for the slicing).
  * - Night (secret page): a star field fades in as t passes 0.84 (glsl/stars.ts).
  * - Opening: the clear sky behaves like a pond (ref 13 motion, glsl/ripple.ts).
- *   The cursor leaves small rings, a click a bigger one, and press-and-hold
- *   charges a lens that bursts into a big splash on release. Every ring is a
+ *   Only a held press touches the water (a plain cursor passing over leaves
+ *   it calm): holding charges a lens, dragging while holding leaves soft rings
+ *   along the path, and letting go bursts into a splash, bigger the longer
+ *   it was held. Every ring is a
  *   formula in the shader (sharp, time-based, frame-rate independent); this
  *   file only keeps the list of live splashes. Off from Hello on (`ripple`).
  * - Final colour gets a 4×4 Bayer dither: no banding, and a faint pixel grain.
@@ -112,9 +114,9 @@ const fragment = /* glsl */ `
   }
 `;
 
-/** Splashes on the Opening sky: slots 0-3 big (clicks), 4-13 small (cursor trail). */
+/** Splashes on the Opening sky: slots 0-3 big (releases), 4-13 small (the trail of a held drag). */
 const BIG_SLOTS = 4;
-const TRAIL_EVERY_PX = 70; // the cursor drops a small ring every this many pixels it travels
+const TRAIL_EVERY_PX = 70; // a held drag drops a small ring every this many pixels it travels
 const TRAIL_MIN_GAP = 0.08; // …but at most one every 80 ms
 
 function makeRipples() {
@@ -175,7 +177,6 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
   // The cursor stirs the sky (window events: the canvas itself ignores the pointer).
   useEffect(() => {
     if (reduced) return;
-    const coarse = window.matchMedia("(pointer: coarse)").matches;
     const toUv = (e: PointerEvent) => ({ x: e.clientX / window.innerWidth, y: 1 - e.clientY / window.innerHeight });
     const active = () => worldStore.getWorld().ripple > 0.05;
     let travelled = 0;
@@ -191,11 +192,12 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
       if (lastX >= 0) travelled += Math.hypot(e.clientX - lastX, e.clientY - lastY);
       lastX = e.clientX;
       lastY = e.clientY;
-      if (coarse || !active() || ripples.press) return;
+      // Only a held press leaves a trail; a passing cursor leaves the water calm.
+      if (!ripples.press || !active()) return;
       const now = performance.now() / 1000;
       if (travelled >= TRAIL_EVERY_PX && now - lastDrop >= TRAIL_MIN_GAP) {
         // Faster strokes leave slightly stronger rings.
-        const s = Math.min(0.34, 0.14 + travelled / 900);
+        const s = Math.min(0.3, 0.12 + travelled / 1000);
         ripples.queue.push({ x: p.x, y: p.y, s, big: false });
         travelled = 0;
         lastDrop = now;
@@ -206,12 +208,19 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
       if (!active() || (e.pointerType === "mouse" && e.button !== 0)) return;
       const p = toUv(e);
       ripples.press = { x: p.x, y: p.y, since: performance.now() };
+      travelled = 0;
+      lastX = e.clientX;
+      lastY = e.clientY;
     };
     const onUp = () => {
       const p = ripples.press;
       if (!p) return;
       ripples.press = null;
-      ripples.queue.push({ x: p.x, y: p.y, s: 0.55 + chargeLevel(p.since) * 1.65, big: true });
+      ripples.queue.push({ x: p.x, y: p.y, s: 0.5 + chargeLevel(p.since) * 1.6, big: true });
+    };
+    // A touch that turns into a scroll is cancelled: drop the press, no splash.
+    const onCancel = () => {
+      ripples.press = null;
     };
     const onLeave = () => {
       lastX = -1;
@@ -220,13 +229,13 @@ export function SkyDome({ reduced = false }: { reduced?: boolean }) {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
-    window.addEventListener("pointercancel", onUp, { passive: true });
+    window.addEventListener("pointercancel", onCancel, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     return () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("pointercancel", onCancel);
       document.removeEventListener("pointerleave", onLeave);
     };
   }, [reduced, ripples]);

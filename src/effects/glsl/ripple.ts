@@ -5,6 +5,8 @@
  * How it works — every ripple is drawn straight from a formula, per pixel, so
  * it is sharp at any screen size and always moves at the right speed (it
  * doesn't depend on the frame rate or on a coarse grid):
+ * - Calm on purpose: every ring eases in over ~80 ms (no pop), the packets
+ *   hold few, wide wavelets, and the follow-up rings come slowly.
  * - A splash is a ring-shaped packet of a few wavelets that travels outward;
  *   a big one keeps sending out softer follow-up rings from its centre for a
  *   couple of seconds, like a real drop.
@@ -14,9 +16,9 @@
  * - The sky is looked up through the water: the slope of all the ripples
  *   shifts where sky, sun and clouds are read (refraction); crests catch light
  *   and slopes are shaded light/dark by which way they face (top-left light).
- * - Up to 4 big splashes (click / press-and-hold release; bigger = faster,
- *   wider, longer-lived) and 10 small ones (left along the cursor's path) are
- *   live at once; their centre, start time and strength come in uSplash.
+ * - Only a held press touches the water; a cursor just passing leaves it calm.
+ *   Up to 4 big splashes (the release; bigger = faster, wider, longer-lived)
+ *   and 10 small ones (left along the path of a held drag) are live at once; their centre, start time and strength come in uSplash.
  * - While a press is held (uPress.z = charge 0…1) a lens sits under the
  *   pointer and sucks the sky in, harder and wider the longer you hold, with
  *   rings flowing inward and a brightening core.
@@ -35,10 +37,11 @@ export const GLSL_RIPPLE = /* glsl */ `
   void splashWave(float r, float t, float s, out float h, out float dh) {
     float speed = 0.3 + 0.1 * s;                       // screen heights per second
     float front = speed * t;
-    float width = 0.02 + 0.018 * s + 0.06 * t;         // the packet spreads as it travels
-    float wavelength = 0.012 + 0.007 * s + 0.014 * t;  // and its waves stretch out
+    float width = 0.024 + 0.018 * s + 0.06 * t;        // the packet spreads as it travels
+    float wavelength = 0.018 + 0.009 * s + 0.016 * t;  // and its waves stretch out (few, wide rings)
     float life = 0.9 + 3.2 * s;                        // seconds
     float amp = s * exp(-t * 2.0 / life) / (1.0 + 2.2 * front);
+    amp *= smoothstep(0.0, 0.08, t);                   // eases in: no pop on the first frame
     float x = r - front;
     float env = exp(-(x * x) / (width * width));
     float k = 6.2831 / wavelength;
@@ -46,7 +49,7 @@ export const GLSL_RIPPLE = /* glsl */ `
     h = amp * env * c;
     dh = amp * env * (-sin(x * k) * k - c * 2.0 * x / (width * width));
     // The impact: a quick bump at the centre that drops away.
-    float bump = amp * 0.8 * exp(-(r * r) / pow(0.015 + 0.02 * s, 2.0)) * exp(-t * 7.0);
+    float bump = amp * 0.45 * exp(-(r * r) / pow(0.015 + 0.02 * s, 2.0)) * exp(-t * 7.0);
     h += bump;
   }
 
@@ -69,7 +72,7 @@ export const GLSL_RIPPLE = /* glsl */ `
       int rings = i < 4 ? 4 : 1;
       for (int j = 0; j < 4; j++) {
         if (j >= rings) break;
-        float tj = t - float(j) * (0.42 + 0.1 * sp.w);
+        float tj = t - float(j) * (0.58 + 0.12 * sp.w);
         if (tj < 0.0) break;
         float h;
         float dh;
@@ -79,7 +82,7 @@ export const GLSL_RIPPLE = /* glsl */ `
       }
     }
     crest = clamp(crest * 0.5, 0.0, 1.0) * uRippleAmt;
-    shade = clamp(dot(shift, vec2(-0.45, 0.89)) * 0.0045, -0.22, 0.22) * uRippleAmt;
+    shade = clamp(dot(shift, vec2(-0.45, 0.89)) * 0.0036, -0.16, 0.16) * uRippleAmt;
     return shift * 0.00042 * uRippleAmt;
   }
 
