@@ -140,7 +140,7 @@ export function ProjectView({
 
         <figure className="relative mx-auto mt-12 max-w-6xl md:mt-16">
           <div className="rounded-[2.25rem] border border-white/80 bg-[#fbf9f4]/92 p-2.5 shadow-lift backdrop-blur-md md:p-3">
-            <DitherCover image={project.cover} preload className="aspect-[4/3] rounded-[1.75rem] md:aspect-[16/9]" />
+            <DitherCover image={project.cover} preload flightTarget className="aspect-[4/3] rounded-[1.75rem] md:aspect-[16/9]" />
           </div>
           {project.cover.caption && (
             <figcaption className="serif-accent mt-3 px-2 text-lg drop-shadow-[0_1px_10px_rgb(10_42_143/0.35)]">

@@ -12,9 +12,11 @@ type Props = Omit<ComponentProps<typeof Link>, "href"> & {
   href: string;
   /** Shown on the cloud while travelling, e.g. the project's name. */
   transitionLabel?: string;
+  /** Selector (inside the link) of a picture that flies to the next page's [data-flight-target]. */
+  flyFrom?: string;
 };
 
-export function TransitionLink({ href, transitionLabel, onClick, ...rest }: Props) {
+export function TransitionLink({ href, transitionLabel, flyFrom, onClick, ...rest }: Props) {
   const { go } = usePageTransition();
   return (
     <Link
@@ -25,7 +27,7 @@ export function TransitionLink({ href, transitionLabel, onClick, ...rest }: Prop
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         if (rest.target && rest.target !== "_self") return;
         e.preventDefault();
-        go(href, transitionLabel);
+        go(href, transitionLabel, flyFrom ? e.currentTarget.querySelector<HTMLElement>(flyFrom) : null);
       }}
     />
   );

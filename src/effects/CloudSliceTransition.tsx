@@ -12,6 +12,13 @@
  *   the sky engine re-measure, and the strips slide away in the other
  *   direction. The destination's name is shown on the cloud while covered.
  * - A safety timer opens the clouds anyway if the new page is slow.
+ * - Flight (a Work card -> its project page): go(href, label, fromEl) also
+ *   lifts the card's picture into a "flyer" above the clouds. While the strips
+ *   close it glides to the middle of the screen; once the new page is there
+ *   it glides onto the element marked [data-flight-target] (the project
+ *   cover) as the strips open, then fades, and the cover's dither assembly
+ *   picks up from that exact spot. Only the picture stays visible through the
+ *   clouds, so the brief's cloud-slice transition is kept.
  * - Same-page links (/#work while on /) just scroll, no clouds.
  * - Reduced motion: plain navigation, no overlay.
  * - Modifier-clicks / new tabs are left to the browser (see TransitionLink).
@@ -37,7 +44,7 @@ import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { useSmoothScroll } from "@/lib/motion/SmoothScroll";
 import { Sparkle } from "./Sparkle";
 
-type TransitionApi = { go: (href: string, label?: string) => void };
+type TransitionApi = { go: (href: string, label?: string, flyFrom?: HTMLElement | null) => void };
 
 const TransitionContext = createContext<TransitionApi>({ go: () => {} });
 
@@ -69,8 +76,72 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
   const firstPath = useRef<string | null>(null);
   const safety = useRef(0);
   const [label, setLabel] = useState("");
+  const flyerRef = useRef<HTMLDivElement>(null);
+  const flyImgRef = useRef<HTMLImageElement>(null);
+  const flying = useRef(false);
 
   const strips = () => gsap.utils.toArray<HTMLElement>("[data-cloud-strip]", overlayRef.current);
+
+  /** The card's picture lifts off and glides to the middle while the clouds close. */
+  const takeOff = useCallback((from: HTMLElement) => {
+    const fly = flyerRef.current;
+    const pic = flyImgRef.current;
+    const img = from instanceof HTMLImageElement ? from : from.querySelector("img");
+    if (!fly || !pic || !img) return;
+    const frame = img.closest<HTMLElement>("[data-fly-source]") ?? img;
+    const r = frame.getBoundingClientRect();
+    pic.src = img.currentSrc || img.src;
+    flying.current = true;
+    overlayRef.current?.setAttribute("data-flight", "");
+    gsap.killTweensOf(fly);
+    gsap.set(fly, {
+      display: "block",
+      x: r.left,
+      y: r.top,
+      width: r.width,
+      height: r.height,
+      borderRadius: getComputedStyle(frame).borderTopLeftRadius,
+      opacity: 1,
+    });
+    const w = Math.min(window.innerWidth * 0.62, 980);
+    const h = (w * 9) / 16;
+    gsap.to(fly, {
+      x: (window.innerWidth - w) / 2,
+      y: (window.innerHeight - h) / 2 - window.innerHeight * 0.05,
+      width: w,
+      height: h,
+      duration: 0.9,
+      ease: "power3.inOut",
+    });
+  }, []);
+
+  /** On the new page: the picture settles onto the cover, then hands over to it. */
+  const land = useCallback(() => {
+    const fly = flyerRef.current;
+    if (!flying.current || !fly) return;
+    flying.current = false;
+    const done = () => {
+      gsap.set(fly, { display: "none" });
+      overlayRef.current?.removeAttribute("data-flight");
+    };
+    const fade = () => gsap.to(fly, { opacity: 0, duration: 0.55, delay: 0.1, ease: "power1.out", onComplete: done });
+    const target = document.querySelector<HTMLElement>("[data-flight-target]");
+    const t = target?.getBoundingClientRect();
+    if (!target || !t) {
+      fade();
+      return;
+    }
+    gsap.to(fly, {
+      x: t.left,
+      y: t.top,
+      width: t.width,
+      height: t.height,
+      borderRadius: getComputedStyle(target).borderTopLeftRadius,
+      duration: 0.95,
+      ease: "power3.inOut",
+      onComplete: fade,
+    });
+  }, []);
 
   const open = useCallback(async () => {
     const target = pending.current;
@@ -88,6 +159,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
 
     const overlay = overlayRef.current;
     if (overlay) overlay.dataset.state = "leaving";
+    land();
     gsap.to(strips(), {
       yPercent: (i: number) => (i % 2 ? 104 : -104),
       duration: 0.95,
@@ -98,7 +170,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
         setLabel("");
       },
     });
-  }, [scrollTo]);
+  }, [land, scrollTo]);
 
   const onRoute = useCallback(
     (pathname: string) => {
@@ -110,7 +182,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
   );
 
   const go = useCallback(
-    (href: string, name?: string) => {
+    (href: string, name?: string, flyFrom?: HTMLElement | null) => {
       const url = new URL(href, window.location.href);
       if (url.origin !== window.location.origin) {
         window.location.assign(url.href);
@@ -132,6 +204,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
       pending.current = { path: url.pathname, hash: url.hash };
       setLabel(name ?? "");
       overlay.dataset.state = "busy";
+      if (flyFrom) takeOff(flyFrom);
       gsap.killTweensOf(strips());
       gsap.fromTo(
         strips(),
@@ -148,7 +221,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
         },
       );
     },
-    [open, router, scrollTo],
+    [open, router, scrollTo, takeOff],
   );
 
   useEffect(() => () => window.clearTimeout(safety.current), []);
@@ -175,12 +248,18 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
           </div>
         ))}
         {label && (
-          <p className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-center gap-3 text-sky-900 opacity-0 transition-opacity duration-300 group-data-[state=busy]:opacity-100 group-data-[state=busy]:delay-500">
+          <p className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 group-data-[flight]:top-[86%] items-center justify-center gap-3 text-sky-900 opacity-0 transition-opacity duration-300 group-data-[state=busy]:opacity-100 group-data-[state=busy]:delay-500">
             <Sparkle size={14} className="text-sun-600" />
             <span className="meta-label">{label}</span>
             <Sparkle size={14} delay={0.8} className="text-sun-600" />
           </p>
         )}
+      </div>
+      {/* The flying picture (Work card -> project cover), above the clouds. */}
+      <div ref={flyerRef} aria-hidden className="pointer-events-none fixed top-0 left-0 z-[71] overflow-hidden shadow-lift" style={{ display: "none" }}>
+        {/* A plain img on purpose: it reuses the card's already-loaded file (currentSrc). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img ref={flyImgRef} alt="" className="h-full w-full object-cover" />
       </div>
     </TransitionContext.Provider>
   );

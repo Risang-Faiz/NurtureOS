@@ -18,11 +18,22 @@ import type { ImageAsset } from "@/content/types";
 import { skipOptimizer } from "@/lib/images";
 import { DitherPortrait } from "./DitherPortrait";
 
-export function DitherCover({ image, className = "", preload = false }: { image: ImageAsset; className?: string; preload?: boolean }) {
+export function DitherCover({
+  image,
+  className = "",
+  preload = false,
+  flightTarget = false,
+}: {
+  image: ImageAsset;
+  className?: string;
+  preload?: boolean;
+  /** Where a Work card's flying picture lands (CloudSliceTransition). */
+  flightTarget?: boolean;
+}) {
   const [revealed, setRevealed] = useState(false);
 
   return (
-    <div className={`relative overflow-hidden bg-ink ${className}`}>
+    <div data-flight-target={flightTarget ? "" : undefined} className={`relative overflow-hidden bg-ink ${className}`}>
       <Image
         src={image.url}
         alt={image.alt}

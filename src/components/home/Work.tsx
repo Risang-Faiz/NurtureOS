@@ -7,7 +7,8 @@
  *   and the thread runs down the left edge.
  * - Hover / focus: the card lifts, its cover eases in, and the WebGL grass
  *   around its bottom edge bends away (engine/grass-push.ts).
- * - Click: the project page (/work/[slug]), through the cloud-slice transition.
+ * - Click: the project page (/work/[slug]), through the cloud-slice transition;
+ *   the card's picture flies through the clouds onto the project's cover.
  * - Cards rise out of the grass once as they come into view.
  */
 import Image from "next/image";
@@ -54,6 +55,7 @@ function ProjectCard({ project, index }: { project: WorkCard; index: number }) {
         <TransitionLink
           href={`/work/${project.slug}`}
           transitionLabel={project.title}
+          flyFrom="[data-fly-source] img"
           onPointerEnter={(e) => grassPush.set(e.currentTarget)}
           onPointerLeave={(e) => grassPush.clear(e.currentTarget)}
           onFocus={(e) => grassPush.set(e.currentTarget)}
@@ -62,7 +64,7 @@ function ProjectCard({ project, index }: { project: WorkCard; index: number }) {
           className="group relative block rotate-[var(--tilt)] rounded-[2rem] border border-white/80 bg-[#fbf9f4]/92 p-2.5 text-ink shadow-card backdrop-blur-md transition duration-700 ease-soft hover:-translate-y-2 hover:rotate-0 hover:shadow-lift focus-visible:-translate-y-2 focus-visible:rotate-0 focus-visible:shadow-lift md:p-3"
         >
           {/* Framed cover */}
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-sky-100">
+          <div data-fly-source className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-sky-100">
             <Image
               src={project.cover.url}
               alt={project.cover.alt}
