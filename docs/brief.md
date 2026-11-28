@@ -389,11 +389,55 @@ layer and never hard-code content.
 
 ### 10.16 Opening + Contents changes (owner's decisions 2026-11-27)
 - **Opening greeting set much larger** ("from <location>" in the serif italic).
-- **Opening sky: cursor ripples only.** The sky stays clear; where the cursor moves (or a tap lands),
-  the sky bends like water and settles (`src/effects/glsl/ripple.ts` in SkyDome, LiquidField texture,
-  world channel `ripple`, 1 on the Opening and 0 from Hello). Reduced motion: off.
+- **Opening sky: cursor ripples only.** The sky stays clear and bends like water where it is touched
+  (`src/effects/glsl/ripple.ts` in SkyDome, world channel `ripple`, 1 on the Opening and 0 from Hello).
+  Reduced motion: off. *Updated 2026-11-28, see 10.17: only a held press touches the water.*
 - A full crystal-glass sky (facets, waves, a shockwave from the sun) was built, seen live and
   **removed at the owner's request** ("jelek kacanya, bikin klear lagi"); only its cursor ripples were
   kept. Do not bring the glass back without asking.
 - **Contents texts editable** from /admin → Settings (title, intro, one line per chapter); empty fields
   fall back to the defaults in `copy.ts`.
+
+### 10.17 The "woah" pass (owner's decisions 2026-11-28)
+The owner approved the whole recommendation list ("OKE TERAPKAN"). Built, one commit each:
+- **Opening water is calm.** A cursor just passing leaves the sky still. Rings appear only while the
+  button is held: holding charges the lens, dragging while holding leaves soft rings, and letting go
+  splashes. Rings ease in and there are fewer, wider ones. A touch that turns into a scroll makes no
+  splash.
+- **Secret hint.** In the sky between 04 Work and 05 Thanks (t about 0.72–0.79), a hand-drawn note
+  with an arrow follows the sun: "psst… press the sun 7×". It counts the clicks ("3 / 7"), and screen
+  readers get the typing route instead. Only shown when the secret page is on (`SecretEgg.tsx`).
+- **Spin the record = spin the time.** Dragging the Contents record with a mouse or pen turns the
+  day forward or back (`worldStore.setScrub`, clamped to daylight so the night stays secret). The day
+  eases back on release, and clicks on the rings still jump. Touch keeps normal scrolling.
+- **Visitor stars.** The Thanks card has a "Leave a star ✦" button: the next click in the sky hangs
+  a star there, and every star shines (warm pixel crosses) on the secret night page with a count.
+  - Data: table `wish_stars` (migration 0004, RLS on), plus the `stars_enabled` setting.
+  - Limits: one star per visitor per day, keyed by a hash of IP, day and a secret; no IP and no text
+    is stored, and at most 2000 stars are kept.
+  - Admin → Settings has an on/off toggle, the count, and "Clear all stars".
+  - The public action is in `src/app/(site)/actions.ts`.
+- **Card flies onto the cover.** Clicking a Work card lifts its picture above the closing cloud
+  strips, and the picture lands on the project's cover as they open. It then fades into the dither
+  assembly. The cloud-slice transition is kept, and only Work cards fly.
+- **Wind from the cursor** (`engine/wind.ts`):
+  - A fast mouse stroke over the hill becomes a gust that bends the grass and blows a few pixel
+    motes off it (`Motes.tsx`).
+  - The motes are the brief's "digital particles in the grass"; they are not a dither place.
+  - Off on touch, with reduced motion, behind /admin, and on the Opening.
+  - Clouds are not pushed, to keep the Opening calm.
+- **Sound:** the ambient wind gets a louder, brighter rush while the page scrolls fast.
+- **Small details** (`components/TabMood.tsx`):
+  - The tab icon follows the time of day.
+  - While the visitor is on another tab, its title says what the hill is doing; the real title
+    comes back when they return.
+  - A short hello appears in the browser console.
+  - Card shadows already followed the sun (`--light-x/y`), so nothing was added there.
+- **Phone tilt** (`engine/tilt.ts`): tilting the phone slides the camera a little, so the hill moves
+  against the sky.
+  - iPhone asks permission on the first tap.
+  - Off with reduced motion.
+- **Already present, so not rebuilt:** falling through the clouds (Opening → Hello), birds by day and
+  crickets at night, and the lost-on-the-hill 404.
+- **Not built:** real Jakarta weather (rain on the Opening). It is optional and waits for the
+  owner's yes, because it is a new element and rain fights the sunny mood.

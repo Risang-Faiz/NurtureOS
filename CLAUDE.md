@@ -9,7 +9,7 @@ brief, prd.md, design-brief.md or start prompt). If this file and the brief disa
 - Plan → wait for OK → build → self-check (typecheck, lint, build) → report what changed and where to look.
 - Don't start a dev server or browser test without asking first.
 - Be honest: flag risks, heavy effects and conflicts instead of silently complying.
-- Current phase: **Phase 6 built (admin + database + liquid cursor, see brief 10.14–10.15). Production migrations now run automatically on Vercel deploys (scripts/migrate-on-deploy.mjs). Next: owner pushes, then real content.**
+- Current phase: **Phase 6 + the "woah" pass built (brief 10.14–10.17). Production migrations now run automatically on Vercel deploys (scripts/migrate-on-deploy.mjs). Next: owner pushes, then real content.**
 - ZettBOT.md (workflow plugin switch) is present: its plan → approval → execute flow applies, but
   docs/brief.md replaces its prd.md, and its Google Apps Script / Sheets rules do not apply here.
 
@@ -19,7 +19,7 @@ brief, prd.md, design-brief.md or start prompt). If this file and the brief disa
   The package / project name is `polaris`.
 - Only references 1, 2, 3/5, 10, 12, 13, 14 are used, each for its one job (see brief). Refs 4, 6, 7, 8, 9, 11, 15 are not used.
 - Ref 13 (owner's decision, 2026-11-27) is used for ONE job only: the liquid cursor ripple, on the About portrait,
-  the night page picture and the Opening sky (clear sky, ripples only where the cursor moves). Motion only, in
+  the night page picture and the Opening sky (clear sky; ripples only while the button is held). Motion only, in
   the site's own colours (not its thermal palette).
 - Dither/pixel-assembly (ref 12) appears in at most 3 places: portrait, project covers, secret page.
 - No hard-coded content in components. Everything reads from the content layer (`src/content/`), which
