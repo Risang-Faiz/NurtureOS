@@ -26,6 +26,10 @@
  *   blades near its centre lean the way it blows (on screen), and it rolls on
  *   and fades. Not in the lite meadow.
  * - Reduced motion: time is frozen, so the grass is still but still leaning.
+ * - Experiment nightGrid (docs/experiments.md): past t 0.9 (only the night
+ *   page; the home page never goes past 0.84) a faint moonlit wireframe grid
+ *   lies on the ground, and blades rooted on its lines catch the same light.
+ *   Off with reduced motion.
  */
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
@@ -35,6 +39,7 @@ import { grassPush } from "@/engine/grass-push";
 import { CAMERA_Z } from "@/engine/projection";
 import { quality } from "@/engine/quality";
 import { wind } from "@/engine/wind";
+import { experiments } from "@/lib/experiments";
 import { worldStore } from "@/engine/world-store";
 import { GLSL_COMMON } from "./glsl/common";
 
@@ -51,6 +56,8 @@ function makeUniforms() {
     uPush: { value: new THREE.Vector3() },
     uPushSize: { value: new THREE.Vector2(0.3, 0.25) },
     uGust: { value: new THREE.Vector4(0, -2, 0, 0) },
+    /** Experiment nightGrid: 0 = no grid … 1 = the faint night wireframe. */
+    uGrid: { value: 0 },
   };
 }
 type Uniforms = ReturnType<typeof makeUniforms>;
@@ -87,6 +94,7 @@ const groundFragment = /* glsl */ `
   uniform vec3 uGrass;
   uniform vec3 uFog;
   uniform vec3 uSunDir;
+  uniform float uGrid;
   varying vec3 vWorld;
   varying vec3 vNormal2;
   void main() {
@@ -96,6 +104,13 @@ const groundFragment = /* glsl */ `
     col *= diff;
     float dist = length(vWorld - cameraPosition);
     col = applyFog(col, dist, uFog);
+    // Experiment nightGrid: a faint moonlit wireframe on the ground (1.6 m cells).
+    if (uGrid > 0.001) {
+      vec2 g = vWorld.xz / 1.6;
+      vec2 w = abs(fract(g - 0.5) - 0.5) / max(fwidth(g), vec2(1e-4));
+      float line = 1.0 - min(min(w.x, w.y), 1.0);
+      col += vec3(0.55, 0.68, 1.0) * line * exp(-dist * 0.03) * 0.3 * uGrid;
+    }
     gl_FragColor = vec4(ditherOut(toSrgb(col), gl_FragCoord.xy), 1.0);
   }
 `;
@@ -112,6 +127,7 @@ const grassVertex = /* glsl */ `
   uniform vec3 uPush;      // card bottom-centre in NDC (x, y) + strength (z)
   uniform vec2 uPushSize;  // reach of the push in NDC (half-width, height)
   uniform vec4 uGust;      // cursor gust: centre (NDC xy), direction x (-1…1), strength
+  varying vec2 vRoot;      // blade root on the ground (x, z), for the night grid
   varying float vT;
   varying float vShade;
   varying float vDist;
@@ -155,6 +171,7 @@ const grassVertex = /* glsl */ `
 
     vec3 world = root + p;
     vec4 mv = viewMatrix * vec4(world, 1.0);
+    vRoot = root.xz;
     vT = t;
     vShade = aShade;
     vDist = -mv.z;
@@ -170,6 +187,8 @@ const grassFragment = /* glsl */ `
   uniform vec3 uSun;
   uniform vec3 uFog;
   uniform float uBacklight;
+  uniform float uGrid;
+  varying vec2 vRoot;
   varying float vT;
   varying float vShade;
   varying float vDist;
@@ -179,6 +198,13 @@ const grassFragment = /* glsl */ `
     vec3 col = mix(root, tip, smoothstep(0.0, 1.0, vT));
     col += uSun * pow(vT, 3.0) * uBacklight;     // sun shining through the tips
     col = applyFog(col, vDist, uFog);
+    // Experiment nightGrid: blades standing on a grid line catch the moonlight,
+    // so the same wireframe reads through the grass.
+    if (uGrid > 0.001) {
+      vec2 q = abs(fract(vRoot / 1.6 + 0.5) - 0.5) * 1.6;
+      float line = 1.0 - smoothstep(0.03, 0.1, min(q.x, q.y));
+      col += vec3(0.55, 0.68, 1.0) * line * exp(-vDist * 0.035) * 0.28 * uGrid * (0.35 + 0.65 * vT);
+    }
     gl_FragColor = vec4(ditherOut(toSrgb(col), gl_FragCoord.xy), 1.0);
   }
 `;
@@ -276,6 +302,9 @@ export function Meadow({ reduced = false, lite = false }: { reduced?: boolean; l
     // Sun in front of us (we look toward it), left/right from its screen x.
     uniforms.uSunDir.value.set((s.sunX - 0.5) * 2, Math.max(s.sunY, 0.05) * 1.4, -1).normalize();
     uniforms.uBacklight.value = 0.12 * (1 - Math.min(1, Math.max(0, s.sunY)));
+    // Experiment nightGrid: only deep night (t > 0.9; the home page never passes 0.84).
+    const night = Math.min(1, Math.max(0, (w.t - 0.9) / 0.07));
+    uniforms.uGrid.value = experiments.nightGrid && !reduced ? night * night * (3 - 2 * night) : 0;
 
     // Grass bending around a hovered card (see engine/grass-push.ts).
     const el = grassPush.get();
