@@ -441,3 +441,29 @@ The owner approved the whole recommendation list ("OKE TERAPKAN"). Built, one co
   crickets at night, and the lost-on-the-hill 404.
 - **Not built:** real Jakarta weather (rain on the Opening). It is optional and waits for the
   owner's yes, because it is a new element and rain fights the sunny mood.
+
+### 10.18 Craft pass + liquid glass material (owner's decisions 2026-12-15)
+The owner asked for a craft pass (no new features or effects) with ONE exception: liquid glass
+becomes the site's official material. Built on branch `craft-pass` (on top of the Glisse/lula
+experiment branch, which it relies on for the bent edge of small pills).
+- **Motion tokens.** Five durations (`--dur-press` 120ms, `--dur-quick` 220ms, `--dur-base` 450ms,
+  `--dur-slow` 800ms, `--dur-scene` 1200ms) and three easings (`--ease-soft` arriving, `--ease-drift`
+  travelling, `--ease-press` pressing). Same values in `src/lib/motion/tokens.ts`; GSAP uses them as
+  the eases "soft" and "drift". A bare `transition` class uses the tokens. New motion must use them.
+- **Glass is a material, not an effect.** One material in `globals.css`:
+  - `.glass-thin` (chips, pills, small buttons), `.glass` (cards floating over sky/hill),
+    `.glass-thick` (panels and forms in /admin and /login); `.glass-dark` for white text (tint from
+    the grass colour), `.glass-night` (tint from the night sky).
+  - Blur + saturate(1.8); tint = white mixed with the live `--sky-horizon`; a 1px rim brightest on
+    the side facing the sun (`--rim-angle`, `--rim-strength` from the sky engine, dimmer at night);
+    inner glow + the sun-following shadow; hover brightens, press scales to 0.97.
+  - The bent edge (refraction) only on Chromium: Glisse on the small public pills (fine pointer only,
+    never on phones) and the SVG filter on admin panels. Safari/Firefox get everything but the bend.
+  - **Glass:** pills, the Opening clock, About text cards, the Thanks contact card, the project
+    facts card, night and 404 pills, admin/login panels and bars.
+  - **Solid:** project photos and covers, the project article, Work cards (a "photo print"), the dark
+    portrait card, and anything sitting ON glass (chips, buttons: `btn-soft`). Never glass on glass.
+  - Not glass (yet): the Contents record. It is large (backdrop blur over WebGL is costly) and its
+    look is ref 1 line art.
+- **Readability.** White text straight on the sky uses `sky-halo` (a soft shadow in the live zenith
+  colour). The Contents meta row sits in the bright haze, so it is cobalt ink.
