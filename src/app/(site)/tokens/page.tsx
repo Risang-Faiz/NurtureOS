@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Tokens", robots: { index: false, fol
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="frost-card p-6 md:p-8">
+    <section className="glass p-6 md:p-8">
       <h2 className="meta-label mb-5 text-ink-soft">{title}</h2>
       {children}
     </section>
@@ -119,7 +119,7 @@ export default function TokensPage() {
 
       <Section title="Shape · shadow · motion">
         <div className="flex flex-wrap items-end gap-6">
-          <div className="frost-card w-56 p-5">
+          <div className="glass w-56 p-5">
             <p className="text-sm font-medium">Frost card</p>
             <p className="text-xs text-ink-soft">radius-card · shadow-card (follows the sun)</p>
           </div>
@@ -129,7 +129,7 @@ export default function TokensPage() {
           </div>
           <button
             type="button"
-            className="rounded-pill bg-ink px-5 py-2.5 text-sm text-white transition duration-300 ease-soft hover:-translate-y-0.5"
+            className="rounded-pill bg-ink px-5 py-2.5 text-sm text-white transition duration-(--dur-base) ease-soft hover:-translate-y-0.5"
           >
             Pill button
           </button>

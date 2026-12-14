@@ -32,7 +32,7 @@ export function ProjectRowActions({
   return (
     <div className="flex flex-wrap items-center justify-end gap-1" aria-busy={pending}>
       {error && (
-        <p role="alert" className="w-full text-right text-xs text-red-700 sm:order-last">
+        <p role="alert" className="appear w-full text-right text-xs text-red-700 sm:order-last">
           {error}
         </p>
       )}

@@ -8,6 +8,7 @@
  * at "next up". Every word and picture comes from the content layer.
  */
 import Image from "next/image";
+import { FadeImage } from "@/components/FadeImage";
 import { Emphasis } from "@/components/Emphasis";
 import { GlassPill } from "@/components/GlassPill";
 import { Markdown } from "@/components/Markdown";
@@ -87,9 +88,9 @@ export function ProjectView({
               <TransitionLink
                 href="/#work"
                 transitionLabel={copy.project.back}
-                className="group inline-flex items-center gap-2 rounded-pill border border-white/60 bg-white/80 px-4 py-2 text-sm font-semibold text-ink shadow-card backdrop-blur-md transition duration-500 ease-soft hover:-translate-y-0.5 hover:bg-white"
+                className="glass-thin group inline-flex items-center gap-2 rounded-pill px-4 py-2 text-sm font-semibold text-ink"
               >
-                <Arrow className="size-4 rotate-180 transition duration-500 ease-soft group-hover:-translate-x-0.5" />
+                <Arrow className="size-4 rotate-180 transition duration-(--dur-base) ease-soft group-hover:-translate-x-0.5" />
                 {copy.project.back}
               </TransitionLink>
             }
@@ -99,29 +100,29 @@ export function ProjectView({
                 transitionLabel={copy.project.back}
                 className="glisse-pill-face group inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold"
               >
-                <Arrow className="size-4 rotate-180 transition duration-500 ease-soft group-hover:-translate-x-0.5" />
+                <Arrow className="size-4 rotate-180 transition duration-(--dur-base) ease-soft group-hover:-translate-x-0.5" />
                 {copy.project.back}
               </TransitionLink>
             }
           />
-          <p className="meta-label tabular-nums opacity-85">{copy.project.position(position, total)}</p>
+          <p className="meta-label sky-halo tabular-nums opacity-85">{copy.project.position(position, total)}</p>
         </nav>
 
         <header className="mx-auto mt-[11svh] max-w-6xl">
-          <p className="meta-label tabular-nums opacity-85">
+          <p className="meta-label sky-halo tabular-nums opacity-85">
             {project.year} — {project.role}
           </p>
           <h1
             id="project-title"
-            className="mt-4 text-[clamp(3rem,9vw,8.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-balance drop-shadow-[0_2px_30px_rgb(10_42_143/0.3)] [text-shadow:0_1px_16px_rgb(10_42_143/0.45)]"
+            className="mt-4 text-[clamp(3rem,9vw,8.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-balance [text-shadow:0_1px_16px_rgb(10_42_143/0.45)]"
           >
             <Emphasis text={project.title} />
           </h1>
           <div className="mt-8 grid gap-6 md:mt-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-end md:gap-10">
-            <p className="max-w-2xl text-xl leading-snug drop-shadow-[0_1px_12px_rgb(10_42_143/0.35)] md:text-2xl">
+            <p className="max-w-2xl text-xl leading-snug sky-halo md:text-2xl">
               {project.summary}
             </p>
-            <dl className="frost-card grid grid-cols-2 gap-x-5 gap-y-4 p-5 text-ink md:p-6">
+            <dl className="glass grid grid-cols-2 gap-x-5 gap-y-4 p-5 text-ink md:p-6">
               <div>
                 <dt className="meta-label text-ink-soft">{copy.project.year}</dt>
                 <dd className="mt-1 font-semibold tabular-nums">{project.year}</dd>
@@ -154,7 +155,7 @@ export function ProjectView({
         </header>
 
         <figure className="relative mx-auto mt-12 max-w-6xl md:mt-16">
-          <div className="rounded-[2.25rem] border border-white/80 bg-[#fbf9f4]/92 p-2.5 shadow-lift backdrop-blur-md md:p-3">
+          <div className="rounded-[2.25rem] border border-white/80 bg-[#fbf9f4] p-2.5 shadow-lift md:p-3">
             <DitherCover image={project.cover} preload flightTarget className="aspect-[4/3] rounded-[1.75rem] md:aspect-[16/9]" />
           </div>
           {project.cover.caption && (
@@ -168,7 +169,7 @@ export function ProjectView({
 
       {/* ── The story, on a paper sheet laid on the grass ──────────────── */}
       <SkySection world={PROJECT_WORLD.story} aria-label={copy.project.story} className="px-3 py-[6svh] md:px-12">
-        <article className="mx-auto max-w-6xl rounded-[2.5rem] border border-white/80 bg-[#fbf9f4]/95 px-6 py-12 text-ink shadow-lift backdrop-blur-md md:px-14 md:py-20">
+        <article className="mx-auto max-w-6xl rounded-[2.5rem] border border-white/80 bg-[#fbf9f4] px-6 py-12 text-ink shadow-lift md:px-14 md:py-20">
           {intro && <Markdown className="mb-14 max-w-2xl text-lg md:mb-20 md:text-xl">{intro}</Markdown>}
 
           <div className="space-y-16 md:space-y-24">
@@ -199,10 +200,10 @@ export function ProjectView({
                       href={l.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-2 rounded-pill bg-ink px-5 py-2.5 font-semibold text-white transition duration-500 ease-soft hover:-translate-y-0.5 hover:bg-sky-900"
+                      className="group inline-flex items-center gap-2 rounded-pill bg-ink px-5 py-2.5 font-semibold text-white transition duration-(--dur-base) ease-soft hover:-translate-y-0.5 hover:bg-sky-900"
                     >
                       {l.label}
-                      <Arrow className="size-4 -rotate-45 transition duration-500 ease-soft group-hover:rotate-0" />
+                      <Arrow className="size-4 -rotate-45 transition duration-(--dur-base) ease-soft group-hover:rotate-0" />
                     </a>
                   </li>
                 ))}
@@ -216,25 +217,25 @@ export function ProjectView({
       <SkySection world={PROJECT_WORLD.next} aria-label={copy.project.next} className="px-4 pt-[10svh] pb-8 text-[var(--on-sky)] md:px-12">
         {next && (
           <TransitionLink href={`/work/${next.slug}`} transitionLabel={next.title} className="group mx-auto block max-w-6xl">
-            <p className="meta-label opacity-85">
+            <p className="meta-label sky-halo opacity-85">
               {copy.project.next} · {next.year}
             </p>
             <div className="mt-3 flex items-end justify-between gap-6">
-              <p className="text-[clamp(2.8rem,8vw,7.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] drop-shadow-[0_2px_30px_rgb(51_64_127/0.35)] transition duration-700 ease-soft group-hover:translate-x-2">
+              <p className="text-[clamp(2.8rem,8vw,7.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] drop-shadow-[0_2px_30px_rgb(51_64_127/0.35)] transition duration-(--dur-base) ease-soft group-hover:translate-x-2">
                 <Emphasis text={next.title} />
               </p>
-              <span className="mb-2 grid size-14 shrink-0 place-items-center rounded-full bg-white text-ink shadow-card transition duration-500 ease-soft group-hover:-rotate-45 md:size-20">
+              <span className="mb-2 grid size-14 shrink-0 place-items-center rounded-full bg-white text-ink shadow-card transition duration-(--dur-base) ease-soft group-hover:-rotate-45 md:size-20">
                 <Arrow className="size-6" />
               </span>
             </div>
             <div className="relative mt-8 h-[26svh] overflow-hidden rounded-[2rem] border border-white/70 shadow-lift md:h-[34svh]">
-              <Image
+              <FadeImage
                 src={next.cover.url}
                 alt={next.cover.alt}
                 fill
                 unoptimized={skipOptimizer(next.cover.url)}
                 sizes="(min-width: 1280px) 1150px, 92vw"
-                className="object-cover transition duration-[1.2s] ease-soft group-hover:scale-[1.04]"
+                className="object-cover transition duration-(--dur-slow) ease-soft group-hover:scale-[1.04]"
               />
             </div>
           </TransitionLink>

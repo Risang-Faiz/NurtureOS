@@ -30,6 +30,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { worldStore } from "@/engine/world-store";
 import { gsap } from "@/lib/motion/gsap";
+import { DUR } from "@/lib/motion/tokens";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { Sparkle } from "./Sparkle";
 
@@ -163,7 +164,7 @@ export function RecordIndex({
         return;
       }
       speed = Math.max(-720, Math.min(720, vel)); // the flick carries on, then slows
-      gsap.to(scrub, { v: 0, duration: 1.6, ease: "power2.inOut", onUpdate: () => worldStore.setScrub(scrub.v) });
+      gsap.to(scrub, { v: 0, duration: 1.6, ease: "drift", onUpdate: () => worldStore.setScrub(scrub.v) });
     };
     svg.addEventListener("pointerdown", onDown);
     svg.addEventListener("pointermove", onMove);
@@ -211,7 +212,7 @@ export function RecordIndex({
       firstArm.current = false;
       gsap.set(arm, { rotation, svgOrigin: `${PIVOT.x} ${PIVOT.y}` });
     } else {
-      gsap.to(arm, { rotation, svgOrigin: `${PIVOT.x} ${PIVOT.y}`, duration: 0.7, ease: "power3.out" });
+      gsap.to(arm, { rotation, svgOrigin: `${PIVOT.x} ${PIVOT.y}`, duration: DUR.slow, ease: "soft" });
     }
   }, [activeId, rings, restRadius]);
 
@@ -266,13 +267,13 @@ export function RecordIndex({
                   stroke="white"
                   strokeOpacity={active ? 0.9 : 0.3}
                   strokeWidth={active ? 1.6 : 1}
-                  style={{ transition: "stroke-opacity .3s, stroke-width .3s" }}
+                  style={{ transition: "stroke-opacity var(--dur-quick) var(--ease-soft), stroke-width var(--dur-quick) var(--ease-soft)" }}
                 />
                 <text
                   dy="-9"
                   fill="white"
                   fillOpacity={active ? 1 : 0.82}
-                  style={{ transition: "fill-opacity .3s" }}
+                  style={{ transition: "fill-opacity var(--dur-quick) var(--ease-soft)" }}
                 >
                   <textPath href={`#${pathId}`} startOffset={ring.offset}>
                     <tspan fontSize="15" fontWeight="600" letterSpacing="1.5">

@@ -47,9 +47,9 @@ export function NightView({ profile, stars = [] }: { profile: Pick<Profile, "nam
             <TransitionLink
               href="/"
               transitionLabel={copy.night.back}
-              className="group mt-10 inline-flex items-center gap-2 rounded-pill border border-white/25 bg-white/10 px-5 py-2.5 font-semibold text-white backdrop-blur-md transition duration-500 ease-soft hover:-translate-y-0.5 hover:bg-white hover:text-ink"
+              className="glass-thin glass-dark glass-night group mt-10 inline-flex items-center gap-2 rounded-pill px-5 py-2.5 font-semibold"
             >
-              <Sparkle size={12} className="text-sun-200 transition group-hover:text-sun-600" />
+              <Sparkle size={12} className="text-sun-200 transition-colors duration-(--dur-base) group-hover:text-sun-400" />
               {copy.night.back}
             </TransitionLink>
           </div>

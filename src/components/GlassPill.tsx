@@ -8,16 +8,20 @@
  * for reduced motion, the Glisse package is fetched on its own (so it never
  * delays the first paint) and the pill is swapped for a piece of Glass that
  * holds `face`: the same link or button, minus its painted background.
- * Chrome/Edge bend the sky behind it; Safari/Firefox get frosted glass. With
- * a mouse the glass answers a press (`interactive`); on touch it stays still.
+ * Chrome/Edge bend the sky behind it; Safari/Firefox get frosted glass, and
+ * the glass answers a press (`interactive`).
+ *
+ * The plain pill is the site's shared glass material (.glass-thin in
+ * globals.css), so it is what touch screens (no bending on phones: it costs
+ * battery), reduced motion and the switch-off path show.
  */
 import type { GlassProps } from "glisse";
 import { useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { experiments } from "@/lib/experiments";
 import { usePrefersReducedMotion } from "@/lib/motion/reduced-motion";
 
-/** The site's cloud white with a breath of sky, see-through enough for the glass to read. */
-const TINT = "rgb(240 245 253 / 0.74)";
+/** The shared glass tint (white + the live horizon colour), set in globals.css on .glisse-pill. */
+const TINT = "var(--glisse-pill-tint)";
 
 const FINE = "(hover: hover) and (pointer: fine)";
 function subscribeFine(onChange: () => void) {
@@ -38,7 +42,7 @@ let loaded: GlassComponent | null = null;
 export function GlassPill({ wrapClassName, plain, face }: { wrapClassName?: string; plain: ReactNode; face: ReactNode }) {
   const reduced = usePrefersReducedMotion();
   const fine = useFinePointer();
-  const want = experiments.glassPills && !reduced;
+  const want = experiments.glassPills && !reduced && fine;
   const [Glass, setGlass] = useState<GlassComponent | null>(null);
 
   useEffect(() => {
@@ -60,7 +64,7 @@ export function GlassPill({ wrapClassName, plain, face }: { wrapClassName?: stri
 
   if (!want || !Glass) return plain;
   const glass = (
-    <Glass data-theme="light" interactive={fine} tint={TINT} className="glisse-pill">
+    <Glass data-theme="light" interactive tint={TINT} className="glisse-pill">
       {face}
     </Glass>
   );

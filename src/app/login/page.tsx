@@ -8,7 +8,7 @@ export default function LoginPage() {
   return (
     <main className="admin-root backstage grid min-h-dvh place-items-center px-4">
       <BackstageWorld />
-      <div className="glass-sheet w-full max-w-sm p-7">
+      <div className="glass-thick w-full max-w-sm p-7">
         <p className="meta-label text-ink-soft">Polaris · backstage</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink">
           Welcome <span className="serif-accent">back</span>

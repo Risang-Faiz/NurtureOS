@@ -19,7 +19,7 @@ export function Hero({ profile }: { profile: Pick<Profile, "name" | "headline" |
       <CloudSliceOverlay labels={profile.skills} />
 
       <div className="sticky top-0 flex h-[100svh] flex-col px-6 pt-[11svh] text-[var(--on-sky)] md:px-12">
-        <p className="meta-label opacity-80">
+        <p className="meta-label sky-halo opacity-80">
           {chapter.number} / {chapter.title}
         </p>
         <SplitRise
@@ -28,7 +28,7 @@ export function Hero({ profile }: { profile: Pick<Profile, "name" | "headline" |
           trigger={`#${chapter.id}`}
           className="text-display mt-3 -ml-[0.04em] font-semibold drop-shadow-[0_2px_24px_rgb(10_42_143/0.18)]"
         />
-        <p className="mt-5 max-w-md text-lg leading-snug font-medium drop-shadow-[0_1px_10px_rgb(10_42_143/0.45)] md:text-xl">
+        <p className="mt-5 max-w-md text-lg leading-snug font-medium sky-halo md:text-xl">
           <Emphasis text={profile.headline} />
         </p>
       </div>

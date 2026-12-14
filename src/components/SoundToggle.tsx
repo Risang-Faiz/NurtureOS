@@ -102,7 +102,7 @@ export function SoundToggle({ defaultOn }: { defaultOn: boolean }) {
   return (
     <GlassPill
       plain={button(
-        "group fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-pill border border-white/60 bg-white/80 py-2 pr-3.5 pl-3 text-xs font-semibold text-ink shadow-card backdrop-blur-md transition duration-500 ease-soft hover:-translate-y-0.5 hover:bg-white md:bottom-6 md:left-8",
+        "glass-thin group fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-pill py-2 pr-3.5 pl-3 text-xs font-semibold text-ink md:bottom-6 md:left-8",
       )}
       wrapClassName="fixed bottom-4 left-4 z-40 md:bottom-6 md:left-8"
       face={button("glisse-pill-face group inline-flex items-center gap-2 py-2 pr-3.5 pl-3 text-xs font-semibold")}

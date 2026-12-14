@@ -34,7 +34,7 @@ export function Opening({ profile }: { profile: Pick<Profile, "name" | "location
 
       <header className="rise-in meta-label flex items-center justify-between" style={{ animationDelay: "0.9s" }}>
         <span>{profile.name}</span>
-        <span className="rounded-pill bg-white/15 px-3 py-1 tabular-nums backdrop-blur-sm">
+        <span className="glass-thin glass-dark rounded-pill px-3 py-1 tabular-nums">
           {clock ? copy.opening.localTime(clock.text, profile.location) : profile.location}
         </span>
         <span className="hidden md:inline">

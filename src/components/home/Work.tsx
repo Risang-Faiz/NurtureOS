@@ -11,7 +11,7 @@
  *   the card's picture flies through the clouds onto the project's cover.
  * - Cards rise out of the grass once as they come into view.
  */
-import Image from "next/image";
+import { FadeImage } from "@/components/FadeImage";
 import { useEffect, useRef } from "react";
 import { Emphasis } from "@/components/Emphasis";
 import { TransitionLink } from "@/components/TransitionLink";
@@ -24,6 +24,7 @@ import { HOME_CHAPTERS } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
 import { skipOptimizer } from "@/lib/images";
 import { gsap } from "@/lib/motion/gsap";
+import { DUR } from "@/lib/motion/tokens";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 
 const chapter = HOME_CHAPTERS[4];
@@ -61,18 +62,18 @@ function ProjectCard({ project, index }: { project: WorkCard; index: number }) {
           onFocus={(e) => grassPush.set(e.currentTarget)}
           onBlur={(e) => grassPush.clear(e.currentTarget)}
           style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}
-          className="group relative block rotate-[var(--tilt)] rounded-[2rem] border border-white/80 bg-[#fbf9f4]/92 p-2.5 text-ink shadow-card backdrop-blur-md transition duration-700 ease-soft hover:-translate-y-2 hover:rotate-0 hover:shadow-lift focus-visible:-translate-y-2 focus-visible:rotate-0 focus-visible:shadow-lift md:p-3"
+          className="group relative block rotate-[var(--tilt)] rounded-[2rem] border border-white/80 bg-[#fbf9f4] p-2.5 text-ink shadow-card transition duration-(--dur-base) ease-soft hover:-translate-y-2 hover:rotate-0 hover:shadow-lift focus-visible:-translate-y-2 focus-visible:rotate-0 focus-visible:shadow-lift active:scale-[0.985] md:p-3"
         >
           {/* Framed cover */}
           <div data-fly-source className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-sky-100">
-            <Image
+            <FadeImage
               src={project.cover.url}
               alt={project.cover.alt}
               width={project.cover.width}
               height={project.cover.height}
               unoptimized={skipOptimizer(project.cover.url)}
               sizes="(min-width: 768px) 52vw, 100vw"
-              className="h-full w-full object-cover transition duration-[1.2s] ease-soft group-hover:scale-[1.04]"
+              className="h-full w-full object-cover transition duration-(--dur-slow) ease-soft group-hover:scale-[1.04]"
             />
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-transparent" />
             <span className="meta-label absolute top-4 left-5 text-white tabular-nums drop-shadow-[0_1px_6px_rgb(0_0_0/0.35)]">
@@ -96,7 +97,7 @@ function ProjectCard({ project, index }: { project: WorkCard; index: number }) {
               </div>
               <span
                 aria-hidden
-                className="mt-1 grid size-12 shrink-0 place-items-center rounded-full bg-ink text-white transition duration-500 ease-soft group-hover:-rotate-45 group-hover:bg-sky-900 md:size-14"
+                className="mt-1 grid size-12 shrink-0 place-items-center rounded-full bg-ink text-white transition duration-(--dur-base) ease-soft group-hover:-rotate-45 group-hover:bg-sky-900 md:size-14"
               >
                 <svg viewBox="0 0 16 16" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 8h10M9 4l4 4-4 4" />
@@ -133,8 +134,8 @@ export function Work({ projects }: { projects: WorkCard[] }) {
         gsap.from(card, {
           y: 110,
           opacity: 0,
-          duration: 1.3,
-          ease: "power3.out",
+          duration: DUR.scene,
+          ease: "soft",
           clearProps: "transform,opacity",
           scrollTrigger: { trigger: card, start: "top 88%", once: true },
         });
@@ -151,17 +152,17 @@ export function Work({ projects }: { projects: WorkCard[] }) {
       className="relative px-4 pt-[14svh] pb-[24svh] md:px-12"
     >
       <header className="mx-auto max-w-6xl text-[var(--on-sky)]">
-        <p className="meta-label opacity-80">
+        <p className="meta-label sky-halo opacity-80">
           {chapter.number} / {chapter.title}
         </p>
         <h2 id="work-title" className="text-headline mt-3 font-semibold drop-shadow-[0_1px_14px_rgb(10_42_143/0.25)]">
           <Emphasis text={copy.work.title} />
         </h2>
-        <p className="mt-4 max-w-md text-lg leading-snug drop-shadow-[0_1px_10px_rgb(15_26_43/0.3)]">{copy.work.intro}</p>
+        <p className="mt-4 max-w-md text-lg leading-snug sky-halo">{copy.work.intro}</p>
       </header>
 
       {projects.length === 0 ? (
-        <div className="frost-card mx-auto mt-16 max-w-xl p-7 text-ink md:mt-20 md:p-9">
+        <div className="glass mx-auto mt-16 max-w-xl p-7 text-ink md:mt-20 md:p-9">
           <p className="text-2xl font-semibold tracking-tight">
             <Emphasis text={copy.work.emptyTitle} />
           </p>

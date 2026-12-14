@@ -37,7 +37,7 @@ const CLICKS = 7;
 const WORD = "polaris";
 const GAP_MS = 1600;
 const HIT_PX = 46;
-const IGNORE = "a,button,input,textarea,select,label,summary,[role=button],[contenteditable],.frost-card,[data-no-egg]";
+const IGNORE = "a,button,input,textarea,select,label,summary,[role=button],[contenteditable],.glass,.glass-thick,[data-no-egg]";
 
 function sunOnScreen() {
   const w = worldStore.getWorld();
@@ -94,7 +94,7 @@ export function SecretEgg({ path }: { path: string }) {
       gsap.fromTo(
         ring,
         { scale: 0.5, opacity: 0.55 + n * 0.06 },
-        { scale: 1.6 + n * 0.35, opacity: 0, duration: 0.9 + n * 0.05, ease: "power2.out" },
+        { scale: 1.6 + n * 0.35, opacity: 0, duration: 0.9 + n * 0.05, ease: "soft" },
       );
     };
 
@@ -195,7 +195,7 @@ export function SecretEgg({ path }: { path: string }) {
               d={d}
               pathLength={1}
               style={{ transitionDelay: `${i * 0.35}s` }}
-              className="[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-700 ease-out group-data-[shown]:[stroke-dashoffset:0] motion-reduce:[stroke-dashoffset:0] motion-reduce:transition-none"
+              className="[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-(--dur-base) ease-out group-data-[shown]:[stroke-dashoffset:0] motion-reduce:[stroke-dashoffset:0] motion-reduce:transition-none"
             />
           ))}
         </svg>

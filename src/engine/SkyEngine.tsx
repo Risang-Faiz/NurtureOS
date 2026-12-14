@@ -37,8 +37,16 @@ export function writeSkyVars(t: number, root: HTMLElement = document.documentEle
   st.setProperty("--sun-y", s.sunY.toFixed(4));
   // Shadows fall away from the sun and stretch as it gets lower.
   const height = Math.max(0, Math.min(1, s.sunY));
-  st.setProperty("--light-x", `${((0.5 - s.sunX) * 44).toFixed(1)}px`);
-  st.setProperty("--light-y", `${(12 + (1 - height) * 16).toFixed(1)}px`);
+  const lx = (0.5 - s.sunX) * 44;
+  const ly = 12 + (1 - height) * 16;
+  st.setProperty("--light-x", `${lx.toFixed(1)}px`);
+  st.setProperty("--light-y", `${ly.toFixed(1)}px`);
+  // The glass rim (globals.css .glass*) is brightest on the side facing the
+  // sun: a CSS gradient angle pointing away from the sun (along the shadow).
+  st.setProperty("--rim-angle", `${((Math.atan2(lx, -ly) * 180) / Math.PI).toFixed(1)}deg`);
+  // ...and it dims after sunset (1 by day, 0.35 at night).
+  const dusk = Math.max(0, Math.min(1, (s.t - 0.8) / 0.2));
+  st.setProperty("--rim-strength", (1 - 0.65 * dusk * dusk * (3 - 2 * dusk)).toFixed(3));
 }
 
 function blend(points: Point[], y: number, fallback: number): number {

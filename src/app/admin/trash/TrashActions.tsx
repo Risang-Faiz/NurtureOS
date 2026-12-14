@@ -25,7 +25,7 @@ export function TrashActions({ id, title }: { id: number | "all"; title: string 
   return (
     <div className="flex flex-wrap items-center gap-1.5" aria-busy={pending}>
       {error && (
-        <p role="alert" className="w-full text-sm text-red-700">
+        <p role="alert" className="appear w-full text-sm text-red-700">
           {error}
         </p>
       )}

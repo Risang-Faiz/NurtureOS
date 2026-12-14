@@ -32,7 +32,7 @@ function BarButton({ wrapClassName = "", children }: { wrapClassName?: string; c
 
 function Bar({ children }: { children: ReactNode }) {
   const cls = "flex items-center gap-3 rounded-full px-4 py-2.5";
-  if (!GLASS) return <div className={`glass-bar ${cls}`}>{children}</div>;
+  if (!GLASS) return <div className={`glass ${cls}`}>{children}</div>;
   return <Glass className={`glisse-bar ${cls}`}>{children}</Glass>;
 }
 
@@ -64,7 +64,7 @@ async function Gate({ children }: { children: ReactNode }) {
           </div>
         </Bar>
       </header>
-      <main className="glass-sheet mx-3 my-6 max-w-5xl px-4 py-7 sm:px-7 md:mx-auto md:my-8 md:py-9">
+      <main className="glass-thick mx-3 my-6 max-w-5xl px-4 py-7 sm:px-7 md:mx-auto md:my-8 md:py-9">
         {db ? (
           children
         ) : (

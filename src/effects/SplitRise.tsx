@@ -36,7 +36,7 @@ export function SplitRise({
           yPercent: 0,
           opacity: 1,
           filter: "blur(0px)",
-          ease: "power2.out",
+          ease: "soft",
           stagger: 0.06,
           scrollTrigger: {
             trigger: trigger ? document.querySelector(trigger) : el,

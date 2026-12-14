@@ -26,7 +26,7 @@ import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { Sparkle } from "./Sparkle";
 
 type Phase = "idle" | "placing" | "done" | "already" | "error";
-const SKIP = "a,button,input,textarea,select,label,[role=button],.frost-card";
+const SKIP = "a,button,input,textarea,select,label,[role=button],.glass,.glass-thin";
 
 export function LeaveStar() {
   const [phase, setPhase] = useState<Phase>("idle");
@@ -108,7 +108,7 @@ export function LeaveStar() {
         <button
           ref={buttonRef}
           type="button"
-          className="admin-btn"
+          className="btn-soft"
           disabled={pending || phase === "done" || phase === "already"}
           aria-pressed={phase === "placing"}
           onClick={() => {

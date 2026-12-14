@@ -15,15 +15,15 @@ export function HillNotFound({ title, lead, href, label }: { title: string; lead
         aria-labelledby="nf-title"
         className="flex min-h-[100svh] flex-col items-start justify-center px-6 text-[var(--on-sky)] md:px-12"
       >
-        <p className="meta-label opacity-85">404</p>
+        <p className="meta-label sky-halo opacity-85">404</p>
         <h1 id="nf-title" className="text-headline mt-3 max-w-4xl font-semibold drop-shadow-[0_2px_30px_rgb(10_42_143/0.3)]">
           <Emphasis text={title} />
         </h1>
-        <p className="mt-4 max-w-md text-lg leading-snug">{lead}</p>
+        <p className="mt-4 max-w-md text-lg leading-snug sky-halo">{lead}</p>
         <TransitionLink
           href={href}
           transitionLabel={label}
-          className="mt-8 inline-flex items-center gap-2 rounded-pill bg-white/85 px-5 py-2.5 font-semibold text-ink shadow-card backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white"
+          className="glass-thin mt-8 inline-flex items-center gap-2 rounded-pill px-5 py-2.5 font-semibold text-ink"
         >
           ← {label}
         </TransitionLink>

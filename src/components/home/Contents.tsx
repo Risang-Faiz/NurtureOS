@@ -21,6 +21,7 @@ import { SkySection } from "@/engine/SkySection";
 import { worldStore } from "@/engine/world-store";
 import { experiments } from "@/lib/experiments";
 import { gsap } from "@/lib/motion/gsap";
+import { DUR } from "@/lib/motion/tokens";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { useSmoothScroll } from "@/lib/motion/SmoothScroll";
 
@@ -55,11 +56,11 @@ function usePeek(active: string | null, release: () => void) {
     const apply = () => worldStore.setPeek(p.t, p.amount);
     const target = active ? HOME_CHAPTERS.find((c) => c.id === active)?.world.t : undefined;
     if (target === undefined) {
-      gsap.to(p, { amount: 0, duration: 1.2, ease: "power2.inOut", overwrite: true, onUpdate: apply });
+      gsap.to(p, { amount: 0, duration: DUR.scene, ease: "drift", overwrite: true, onUpdate: apply });
       return;
     }
     if (p.amount < 0.01) p.t = target;
-    gsap.to(p, { t: target, amount: 1, duration: 1.4, ease: "power2.inOut", overwrite: true, onUpdate: apply });
+    gsap.to(p, { t: target, amount: 1, duration: DUR.scene, ease: "drift", overwrite: true, onUpdate: apply });
 
     // Scrolling away from the list lets go (no mouseleave fires until the mouse moves).
     const y0 = window.scrollY;
@@ -106,16 +107,16 @@ export function Contents({
       {/* Phone: title, record, list. Desktop: title + list left, record right. */}
       <div className="grid flex-1 content-center gap-x-10 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_auto]">
         <div className="md:self-end">
-          <p className="meta-label opacity-80">
+          <p className="meta-label sky-halo opacity-80">
             {chapter.number} / {chapter.title}
           </p>
-          <h2 id="contents-title" className="text-headline mt-3 font-semibold">
+          <h2 id="contents-title" className="text-headline sky-halo mt-3 font-semibold">
             <span className="mr-1 align-top text-[0.55em]">*</span>
             {title}
             <span className="ml-1">{copy.contents.smile}</span>
           </h2>
           <Scribble mark="underline" className="mt-1 h-4 w-48 opacity-80" />
-          <p className="mt-5 max-w-sm text-lg leading-snug opacity-90">{intro}</p>
+          <p className="mt-5 max-w-sm text-lg leading-snug sky-halo opacity-90">{intro}</p>
         </div>
 
         <RecordIndex
@@ -143,13 +144,13 @@ export function Contents({
                     onMouseLeave={() => setActive(null)}
                     onFocus={() => setActive(e.id)}
                     onBlur={() => setActive(null)}
-                    className={`group flex items-baseline gap-4 rounded-xl px-3 py-2 -mx-3 transition duration-300 ease-soft hover:bg-white/10 ${
+                    className={`group flex items-baseline gap-4 rounded-xl px-3 py-2 -mx-3 transition-colors duration-(--dur-quick) ease-soft hover:bg-white/10 active:bg-white/20 ${
                       active === e.id ? "bg-white/10" : ""
                     }`}
                   >
                     <span className="meta-label w-6 opacity-70 tabular-nums">{e.number}</span>
                     <span className="text-xl font-semibold">{e.title}</span>
-                    <span className="serif-accent text-lg opacity-75 transition group-hover:opacity-100">{e.line}</span>
+                    <span className="serif-accent text-lg opacity-75 transition-opacity duration-(--dur-quick) group-hover:opacity-100">{e.line}</span>
                   </a>
                 </li>
               ))}
@@ -158,7 +159,8 @@ export function Contents({
         </div>
       </div>
 
-      <div className="meta-label mt-10 flex flex-wrap justify-between gap-x-8 gap-y-2 drop-shadow-[0_1px_6px_rgb(15_26_43/0.45)]">
+      {/* Sits low in the bright haze near the hill, so it is cobalt ink, not white. */}
+      <div className="meta-label mt-10 flex flex-wrap justify-between gap-x-8 gap-y-2 text-sky-900/80">
         <span>{name}</span>
         <span>{copy.contents.meta.portfolio}</span>
         <span>{copy.contents.meta.projects(projectCount)}</span>

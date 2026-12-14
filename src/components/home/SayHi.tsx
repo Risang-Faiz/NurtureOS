@@ -50,9 +50,9 @@ export function SayHi() {
   return (
     <GlassPill
       plain={link(
-        `fixed top-4 right-4 z-40 inline-flex items-center gap-2 rounded-pill border border-white/60 bg-white/80 px-4 py-2 text-sm font-semibold text-ink shadow-card backdrop-blur-md transition duration-500 ease-soft hover:-translate-y-0.5 hover:bg-white md:top-6 md:right-8 ${visibility}`,
+        `glass-thin fixed top-4 right-4 z-40 inline-flex items-center gap-2 rounded-pill px-4 py-2 text-sm font-semibold text-ink transition-[opacity,translate,scale,--glass-fill] duration-(--dur-base) ease-soft md:top-6 md:right-8 ${visibility}`,
       )}
-      wrapClassName={`fixed top-4 right-4 z-40 transition duration-500 ease-soft md:top-6 md:right-8 ${visibility}`}
+      wrapClassName={`fixed top-4 right-4 z-40 transition duration-(--dur-base) ease-soft md:top-6 md:right-8 ${visibility}`}
       face={link("glisse-pill-face inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold")}
     />
   );

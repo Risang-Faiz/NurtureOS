@@ -19,6 +19,7 @@ import { Sparkle } from "@/effects/Sparkle";
 import { HOME_CHAPTERS } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
 import { gsap } from "@/lib/motion/gsap";
+import { DUR } from "@/lib/motion/tokens";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { partOfDay, useLocalClock } from "@/lib/use-local-clock";
 
@@ -38,11 +39,8 @@ function Card({
   return (
     <div data-card className={className}>
       <div className="drift h-full" style={{ animationDelay: `${-delay}s` }}>
-        <div
-          className={`h-full transition duration-500 ease-soft hover:-translate-y-1.5 hover:shadow-lift ${inner}`}
-        >
-          {children}
-        </div>
+        {/* No hover lift: these cards are not links. Glass ones brighten a touch instead. */}
+        <div className={`h-full ${inner}`}>{children}</div>
       </div>
     </div>
   );
@@ -63,8 +61,8 @@ export function About({
       gsap.from("[data-card]", {
         y: 90,
         opacity: 0,
-        duration: 1.2,
-        ease: "power3.out",
+        duration: DUR.scene,
+        ease: "soft",
         stagger: 0.09,
         clearProps: "transform,opacity",
         scrollTrigger: { trigger: grid, start: "top 80%", once: true },
@@ -80,7 +78,7 @@ export function About({
       aria-labelledby="about-title"
       className="relative px-4 pt-[14svh] pb-[22svh] md:px-12"
     >
-      <p className="meta-label mb-6 text-[var(--on-sky)] opacity-80">
+      <p className="meta-label sky-halo mx-auto mb-6 max-w-6xl text-[var(--on-sky)] opacity-80">
         {chapter.number} / {chapter.title}
       </p>
 
@@ -100,7 +98,7 @@ export function About({
         </Card>
 
         {/* Bio */}
-        <Card className="col-span-2 md:col-span-8" delay={1.3} inner="frost-card p-6 md:p-8">
+        <Card className="col-span-2 md:col-span-8" delay={1.3} inner="glass glass-hover p-6 md:p-8">
           <h2 id="about-title" className="text-headline text-[clamp(2rem,4.2vw,3.6rem)] font-semibold text-ink">
             <Emphasis text={copy.about.title(profile.name)} />
           </h2>
@@ -108,13 +106,13 @@ export function About({
         </Card>
 
         {/* Skills */}
-        <Card className="col-span-2 md:col-span-5" delay={2.1} inner="frost-card-clear p-6">
+        <Card className="col-span-2 md:col-span-5" delay={2.1} inner="glass glass-dark glass-hover p-6">
           <p className="meta-label opacity-85">{copy.about.skills}</p>
           <ul className="mt-4 flex flex-wrap gap-2">
             {profile.skills.map((s) => (
               <li
                 key={s}
-                className="rounded-pill bg-white/85 px-3.5 py-1.5 text-sm font-medium text-ink shadow-sm transition duration-300 ease-soft hover:-translate-y-0.5 hover:bg-white"
+                className="rounded-pill bg-white/85 px-3.5 py-1.5 text-sm font-medium text-ink shadow-sm"
               >
                 {s}
               </li>
@@ -123,7 +121,7 @@ export function About({
         </Card>
 
         {/* Currently */}
-        <Card className="col-span-1 md:col-span-3" delay={0.7} inner="frost-card-clear p-5 md:p-6">
+        <Card className="col-span-1 md:col-span-3" delay={0.7} inner="glass glass-dark glass-hover p-5 md:p-6">
           <p className="meta-label flex items-center gap-2 opacity-85">
             <span className="pulse-dot inline-block size-2 rounded-full bg-grass-300" aria-hidden />
             {copy.about.currently}
@@ -132,7 +130,7 @@ export function About({
         </Card>
 
         {/* Based in */}
-        <Card className="col-span-1 md:col-span-8" delay={2.8} inner="frost-card flex flex-col justify-between p-5 md:flex-row md:items-end md:p-6">
+        <Card className="col-span-1 md:col-span-8" delay={2.8} inner="glass glass-hover flex flex-col justify-between p-5 md:flex-row md:items-end md:p-6">
           <div>
             <p className="meta-label text-ink-soft">{copy.about.basedIn}</p>
             <p className="mt-1 text-2xl font-semibold text-ink md:text-3xl">{profile.location}</p>

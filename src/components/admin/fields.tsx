@@ -152,7 +152,7 @@ function useUpload(folder: "projects" | "profile", { shareable = false } = {}) {
 function UploadErrors({ errors }: { errors: string[] }) {
   if (!errors.length) return null;
   return (
-    <ul role="alert" className="space-y-1 text-sm text-red-700">
+    <ul role="alert" className="appear space-y-1 text-sm text-red-700">
       {errors.map((e, i) => (
         <li key={i}>{e}</li>
       ))}
@@ -329,9 +329,9 @@ export function SaveBar({
   dirty?: boolean;
 }) {
   return (
-    <div className="glass-bar sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-black/5 bg-white/90 p-3 shadow-lg backdrop-blur">
+    <div className="glass-thick sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-2xl p-3">
       {error && (
-        <p role="alert" className="mr-auto text-sm text-red-700">
+        <p role="alert" className="appear mr-auto text-sm text-red-700">
           {error}
         </p>
       )}

@@ -115,7 +115,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
       width: w,
       height: h,
       duration: 0.9,
-      ease: "power3.inOut",
+      ease: "drift",
     });
   }, []);
 
@@ -128,7 +128,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
       gsap.set(fly, { display: "none" });
       overlayRef.current?.removeAttribute("data-flight");
     };
-    const fade = () => gsap.to(fly, { opacity: 0, duration: 0.55, delay: 0.1, ease: "power1.out", onComplete: done });
+    const fade = () => gsap.to(fly, { opacity: 0, duration: 0.55, delay: 0.1, ease: "soft", onComplete: done });
     const target = document.querySelector<HTMLElement>("[data-flight-target]");
     const t = target?.getBoundingClientRect();
     if (!target || !t) {
@@ -142,7 +142,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
       height: t.height,
       borderRadius: getComputedStyle(target).borderTopLeftRadius,
       duration: 0.95,
-      ease: "power3.inOut",
+      ease: "drift",
       onComplete: fade,
     });
   }, []);
@@ -167,7 +167,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
     gsap.to(strips(), {
       yPercent: (i: number) => (i % 2 ? 104 : -104),
       duration: 0.95,
-      ease: "power3.inOut",
+      ease: "drift",
       stagger: { each: 0.045, from: "edges" },
       onComplete: () => {
         if (overlay) delete overlay.dataset.state;
@@ -216,7 +216,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
         {
           yPercent: 0,
           duration: 0.75,
-          ease: "power3.inOut",
+          ease: "drift",
           stagger: { each: 0.045, from: "center" },
           onComplete: () => {
             pulseSignal(); // experiment signalGlitch: a blip as the clouds shut (no-op when off)
@@ -253,7 +253,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
           </div>
         ))}
         {label && (
-          <p className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 group-data-[flight]:top-[86%] items-center justify-center gap-3 text-sky-900 opacity-0 transition-opacity duration-300 group-data-[state=busy]:opacity-100 group-data-[state=busy]:delay-500">
+          <p className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 group-data-[flight]:top-[86%] items-center justify-center gap-3 text-sky-900 opacity-0 transition-opacity duration-(--dur-base) group-data-[state=busy]:opacity-100 group-data-[state=busy]:delay-500">
             <Sparkle size={14} className="text-sun-600" />
             <span className="meta-label">{label}</span>
             <Sparkle size={14} delay={0.8} className="text-sun-600" />

@@ -51,7 +51,7 @@ export default function WorldCanvas({ lite = false }: { lite?: boolean }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-0 -z-10 transition-opacity duration-1000 ease-soft"
+      className="pointer-events-none fixed inset-0 -z-10 transition-opacity duration-(--dur-scene) ease-soft"
       style={{ opacity: ready ? 1 : 0 }}
     >
       <Canvas

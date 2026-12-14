@@ -35,7 +35,7 @@ async function Preview({ params }: Pick<PageProps<"/preview/[id]">, "params">) {
     <>
       <div
         role="status"
-        className="fixed inset-x-0 top-0 z-50 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-ink/90 px-4 py-2 text-center text-sm text-white backdrop-blur"
+        className="fixed inset-x-0 top-0 z-50 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-ink px-4 py-2 text-center text-sm text-white"
       >
         <span>{project.published ? copy.preview.bannerLive : copy.preview.bannerDraft}</span>
         <Link href={`/admin/projects/${row.id}`} className="font-semibold underline underline-offset-4">
