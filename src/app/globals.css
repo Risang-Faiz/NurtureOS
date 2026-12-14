@@ -536,6 +536,46 @@ html[data-refract] .backstage .glass-bar {
   cursor: pointer;
 }
 
+/* Experiment signalGlitch (docs/experiments.md, effects/SignalGlitch.tsx):
+   ~220 ms of "bad signal" while <html data-signal> is on. Headings (and the
+   destination name on the cloud strips) split into a red and a blue copy
+   with a stepped jitter; thin scan lines flicker over the screen. */
+.signal-scan {
+  opacity: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 2px,
+    rgb(10 20 60 / 0.16) 2px 3px
+  );
+  mix-blend-mode: multiply;
+}
+html[data-signal] .signal-scan {
+  animation: signal-scan 220ms steps(4) both;
+}
+html[data-signal] :is(h1, h2, .cloud-slice .meta-label) {
+  filter: drop-shadow(2px 0 rgb(255 40 80 / 0.6)) drop-shadow(-2px 0 rgb(40 110 255 / 0.6));
+  animation: signal-jitter 220ms steps(3) both;
+}
+@keyframes signal-scan {
+  0% { opacity: 0.9; }
+  40% { opacity: 0.5; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes signal-jitter {
+  0% { translate: 0 0; }
+  33% { translate: 3px 0; }
+  66% { translate: -2px 0; }
+  100% { translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-signal] .signal-scan,
+  html[data-signal] :is(h1, h2, .cloud-slice .meta-label) {
+    animation: none;
+    filter: none;
+  }
+}
+
 /* Rendered markdown (project stories, admin preview). */
 .prose-polaris {
   color: var(--color-ink);

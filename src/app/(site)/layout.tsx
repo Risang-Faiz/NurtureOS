@@ -3,6 +3,7 @@ import { SoundToggle } from "@/components/SoundToggle";
 import { TabMood } from "@/components/TabMood";
 import { getProfile, getSettings } from "@/content";
 import { CloudSliceTransition } from "@/effects/CloudSliceTransition";
+import { SignalGlitch } from "@/effects/SignalGlitch";
 import { DevTimeSlider } from "@/engine/DevTimeSlider";
 import { SkyEngine } from "@/engine/SkyEngine";
 import { WorldCanvasLazy } from "@/effects/WorldCanvasLazy";
@@ -35,6 +36,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <CloudSliceTransition>{children}</CloudSliceTransition>
       <Sound />
       <Mood />
+      <SignalGlitch />
       {isDev && <DevTimeSlider />}
     </SmoothScroll>
   );

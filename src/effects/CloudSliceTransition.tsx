@@ -23,6 +23,9 @@
  * - Reduced motion: plain navigation, no overlay.
  * - Modifier-clicks / new tabs are left to the browser (see TransitionLink).
  *
+ * Experiment signalGlitch: a short signal shake as the strips shut
+ * (pulseSignal, effects/SignalGlitch.tsx); it does nothing when switched off.
+ *
  * Also marks <html data-opened> after the first route change, so the home
  * page's opening veil doesn't replay when you come back to it.
  */
@@ -42,6 +45,7 @@ import {
 import { gsap, ScrollTrigger } from "@/lib/motion/gsap";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { useSmoothScroll } from "@/lib/motion/SmoothScroll";
+import { pulseSignal } from "./SignalGlitch";
 import { Sparkle } from "./Sparkle";
 
 type TransitionApi = { go: (href: string, label?: string, flyFrom?: HTMLElement | null) => void };
@@ -215,6 +219,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
           ease: "power3.inOut",
           stagger: { each: 0.045, from: "center" },
           onComplete: () => {
+            pulseSignal(); // experiment signalGlitch: a blip as the clouds shut (no-op when off)
             startTransition(() => router.push(dest, { scroll: false }));
             safety.current = window.setTimeout(() => void open(), SAFETY_MS);
           },
