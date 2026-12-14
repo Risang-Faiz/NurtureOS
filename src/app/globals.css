@@ -481,6 +481,44 @@ html[data-refract] .backstage .glass-bar {
   }
 }
 
+/* Experiment glassAdmin (docs/experiments.md): the /admin top bar and its
+   buttons as Glisse liquid glass. Glisse does the frost, the bent rim
+   (Chromium) and the lit edge; these rules only tune it to the site: a
+   whiter, softer glass so ink text keeps its contrast, and the site's blue
+   shadow. The buttons keep their own element (focus ring, hover) and drop
+   their painted background, so the glass behind them shows. */
+.backstage .glisse-bar.lg-glass {
+  --lg-glass: rgb(255 255 255 / 0.66);
+  --lg-blur: 18px;
+  --lg-rim-shine: 0.45;
+  --lg-foreground: var(--color-ink);
+  box-shadow: 0 14px 40px -24px rgb(10 42 143 / 0.5);
+}
+.backstage .glisse-btn.lg-glass {
+  --lg-glass: rgb(255 255 255 / 0.5);
+  --lg-blur: 10px;
+  --lg-rim-shine: 0.6;
+  box-shadow: 0 6px 16px -10px rgb(10 42 143 / 0.5);
+}
+.backstage .admin-btn.glisse-face {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  &::before {
+    display: none;
+  }
+  &:hover {
+    background: rgb(255 255 255 / 0.35);
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .backstage .glisse-bar.lg-glass,
+  .backstage .glisse-btn.lg-glass {
+    --lg-glass: rgb(255 255 255 / 0.96);
+  }
+}
+
 /* Rendered markdown (project stories, admin preview). */
 .prose-polaris {
   color: var(--color-ink);
