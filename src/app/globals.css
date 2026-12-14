@@ -958,3 +958,27 @@ html[data-placing-star] body * {
   animation: none;
   transition: height 90ms linear;
 }
+
+/* Experiment recordMusic (effects/RecordIndex.tsx): a soft glint on the
+   needle head while a record plays, and the small dashed ring that turns
+   round the centre while the song loads. Reduced motion: both still. */
+.needle-glint {
+  animation: needle-glint 2.4s var(--ease-drift) infinite;
+}
+@keyframes needle-glint {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+.record-loading {
+  animation: record-loading 1.6s linear infinite;
+}
+@keyframes record-loading {
+  to {
+    transform: rotate(360deg);
+  }
+}

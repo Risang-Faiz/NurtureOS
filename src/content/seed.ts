@@ -90,7 +90,7 @@ export const seedTracks: Track[] = [
   {
     id: "placeholder-loop",
     title: "Placeholder loop",
-    credit: "placeholder, made by a script",
+    credit: "placeholder",
     license: "own work",
     src: "/music/placeholder-loop.mp3",
     durationSec: 24,

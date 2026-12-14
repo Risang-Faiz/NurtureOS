@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState } from "react";
 import { copy } from "@/content/copy";
 import type { ContentsText } from "@/content/types";
+import { music, useMusic } from "@/effects/music";
 import { RecordIndex, type RecordEntry } from "@/effects/RecordIndex";
 import { Scribble } from "@/effects/Scribble";
 import { HOME_CHAPTERS } from "@/engine/schedule";
@@ -24,6 +25,8 @@ import { gsap } from "@/lib/motion/gsap";
 import { DUR } from "@/lib/motion/tokens";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { useSmoothScroll } from "@/lib/motion/SmoothScroll";
+
+const MUSIC = experiments.recordMusic;
 
 const chapter = HOME_CHAPTERS[2];
 const LISTED = ["hero", "about", "work", "ending"] as const;
@@ -93,6 +96,8 @@ export function Contents({
 }) {
   const { title, intro, entries: ENTRIES } = words(text);
   const [active, setActive] = useState<string | null>(null);
+  const record = useMusic();
+  const musicOn = record.status === "playing" || record.status === "loading";
   const { scrollTo } = useSmoothScroll();
   const go = (id: string) => scrollTo(`#${id}`);
   usePeek(active, () => setActive(null));
@@ -156,11 +161,27 @@ export function Contents({
               ))}
             </ol>
           </nav>
+          {MUSIC && record.track && (
+            <button
+              type="button"
+              aria-pressed={musicOn}
+              aria-label={musicOn ? copy.contents.music.pauseLabel(record.track.title) : copy.contents.music.playLabel(record.track.title)}
+              onClick={() => music.toggle()}
+              className="group -mx-3 mt-2 flex items-baseline gap-4 rounded-xl px-3 py-1.5 transition-colors duration-(--dur-quick) ease-soft hover:bg-white/10 active:bg-white/20"
+            >
+              <span aria-hidden className="meta-label w-6 opacity-70">
+                ♪
+              </span>
+              <span className="serif-accent text-base opacity-80 transition-opacity duration-(--dur-quick) group-hover:opacity-100">
+                {musicOn ? copy.contents.music.stop : copy.contents.music.play}
+              </span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Sits low in the bright haze near the hill, so it is cobalt ink, not white. */}
-      <div className="meta-label mt-10 flex flex-wrap justify-between gap-x-8 gap-y-2 text-sky-900/80">
+      {/* Sits low, in the bright haze or over the grass: cobalt ink with a light glow reads on both. */}
+      <div className="meta-label mt-10 flex flex-wrap justify-between gap-x-8 gap-y-2 text-sky-900 [text-shadow:0_0_10px_rgb(255_255_255/0.7)]">
         <span>{name}</span>
         <span>{copy.contents.meta.portfolio}</span>
         <span>{copy.contents.meta.projects(projectCount)}</span>

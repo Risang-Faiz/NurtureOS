@@ -37,13 +37,15 @@ export type MusicState = {
 };
 
 const MUSIC_VOLUME = 0.8;
+/** What the server renders (and the first client render, so hydration matches). */
+const INITIAL: MusicState = { status: "idle", index: 0, track: null, count: 0, recordVisible: true };
 const smooth = (a: number, b: number, x: number) => {
   const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return k * k * (3 - 2 * k);
 };
 
 class Music {
-  private state: MusicState = { status: "idle", index: 0, track: null, count: 0, recordVisible: true };
+  private state: MusicState = INITIAL;
   private listeners = new Set<() => void>();
   private tracks: Track[] = [];
   private ambience: Ambience | null = null;
@@ -305,5 +307,5 @@ class Music {
 export const music = new Music();
 
 export function useMusic(): MusicState {
-  return useSyncExternalStore(music.subscribe, music.getState, music.getState);
+  return useSyncExternalStore(music.subscribe, music.getState, () => INITIAL);
 }
