@@ -81,3 +81,59 @@ Tabel ini diisi seiring kerja: hash commit dan dampak fps ditulis setelah tiap f
   1. Brief diperbarui.
   2. Branch di-merge ke `main`.
   3. Push hanya dengan izin pemilik, karena push ke `main` langsung tayang di production.
+
+---
+
+# Eksperimen: piringan yang memutar musik
+
+Status: **percobaan** di branch `try/record-music`. Belum masuk `main`, belum di-push.
+
+Urutan branch:
+- `try/glisse-lula` (eksperimen Glisse + lula.gg)
+- `craft-pass` (token gerak + material kaca, commit `e530f38` dan `d286983`)
+- `try/record-music` (musik)
+
+Titik aman sebelum musik: tag `before-record-music`. Tag ini sekarang menunjuk ke `d286983`, yaitu
+craft pass, karena musik dibangun di atasnya. `docs/brief.md` belum diubah untuk musik.
+
+## Saklar
+
+| Saklar | Apa |
+|---|---|
+| `recordMusic` | Piringan di Contents bisa memutar musik. `false` = piringan, suara, dan tampilan persis seperti sebelumnya (sudah dicek: tidak ada tombol play, tidak ada baris "put on a record", jarak di HP sama). |
+| `recordMusicSparkle` | ✦ kecil terlepas dari tepi piringan saat ada ketukan. Paling sering 1 per 1,5 detik. Tanpa reduced motion. |
+
+## Apa yang dibuat
+
+| Langkah | Apa | File | Commit |
+|---|---|---|---|
+| 1. Data | Tipe `Track`, daftar lagu di seed + `getTracks()`, semua teks di `copy.ts`. Satu lagu placeholder buatan script (24 detik, akor lembut, 128 kbps). | `src/content/types.ts`, `src/content/seed.ts`, `src/content/index.ts`, `src/content/copy.ts`, `scripts/make-placeholder-music.mjs`, `public/music/placeholder-loop.mp3` | `62a31f7` |
+| 2. Mesin suara | Musik memakai AudioContext yang sama dengan suara alam. Angin turun ke ~30%, burung/jangkrik diam saat musik main. Musik makin teredam menjelang senja dan malam. Sound off = musik berhenti pelan. Pil Sound jadi equalizer, dan berubah jadi "♪ Judul ❚❚" saat piringan di luar layar. | `src/effects/music.ts`, `src/effects/ambience.ts`, `src/components/SoundToggle.tsx`, `src/app/(site)/layout.tsx` | `499be40` |
+| 3. Piringan | Titik tengah = tombol play (hover: ▶, main: ❚❚, loading: cincin putus-putus). Saat main: piringan berputar ikut lagu, tonearm diam di groove luar dengan kilau, busur progres di tepi, caption "now playing". Drag saat main = scratch. Baris "put on a record" untuk keyboard. | `src/effects/RecordIndex.tsx`, `src/components/home/Contents.tsx`, `src/app/globals.css` | `05f40ae` |
+| 4. Polesan | Jarak caption di HP, equalizer lebih hidup, sparkle ketukan. | `src/components/home/Contents.tsx`, `src/effects/music.ts`, `src/effects/RecordIndex.tsx`, `src/app/globals.css` | `bf7541f` |
+
+## Sudah dicek (Chrome, dev server)
+- Tidak ada request mp3 sebelum klik play (tab Network / resource timing: 0).
+- Klik titik tengah: lagu dimuat, sound otomatis on, busur progres jalan, equalizer bergerak.
+- Scroll ke Work: pil jadi "♪ Placeholder loop ❚❚", klik = pause.
+- Sound off saat main: musik berhenti, tombol kembali ke "put on a record".
+- Layar 375 px: caption tidak menabrak daftar bab (jarak 33 px). Area tap tombol play 51 px.
+- Tidak ada error console dari fitur ini.
+- fps saat musik + sparkle main: 106–138 (sebelumnya 110–130). Tidak berubah.
+
+## Belum dicek
+- Safari asli dan HP asli (iPhone butuh tap untuk audio; sudah ditangani lewat klik play).
+- Tab tersembunyi: kodenya mem-pause, tapi belum dites manual.
+
+## Ganti lagu placeholder dengan lagu asli
+1. Taruh file MP3/AAC (128–160 kbps) di `public/music/`.
+2. Ubah `seedTracks` di `src/content/seed.ts`: judul, kredit, lisensi, nama file, durasi.
+3. Hanya musik buatan sendiri atau royalty-free dengan lisensi untuk web.
+
+## Cara batal, matikan, atau simpan
+- **Batal semua musik:** `git switch craft-pass`, lalu `git branch -D try/record-music`.
+  Craft pass dan eksperimen Glisse/lula tetap ada di branch masing-masing.
+- **Matikan lewat saklar:** `recordMusic: false` di `src/lib/experiments.ts`.
+  Sparkle saja: `recordMusicSparkle: false`.
+- **Simpan:** pemilik bilang "simpan". Brief diperbarui, lalu branch di-merge ke `main`.
+  Push hanya dengan izin, karena push ke `main` langsung tayang di production.
