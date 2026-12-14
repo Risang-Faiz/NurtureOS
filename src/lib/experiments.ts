@@ -31,5 +31,5 @@ export const experiments: Record<
   /** Music (branch try/record-music): the Contents record plays music (files in public/music). */
   recordMusic: true,
   /** Music, optional: little ✦ fly off the record on the beat. */
-  recordMusicSparkle: false,
+  recordMusicSparkle: true,
 };

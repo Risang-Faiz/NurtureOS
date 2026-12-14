@@ -32,6 +32,9 @@
  *   the edge draws the song's progress, and dragging scratches: the playback
  *   speed follows the hand (forward only, 0.3–2.5×) while the day still turns,
  *   then eases back to 1×. The caption under the record says what is playing.
+ *   With recordMusicSparkle on, a small ✦ flies off the rim on beats (a quick
+ *   jump in the analyser's mid bands, at most one every 1.5 s; never with
+ *   reduced motion).
  *
  * Decorative + pointer only: the accessible way in is the chapter list next
  * to it (and its "put on a record" button), so the SVG is aria-hidden and its
@@ -419,6 +422,7 @@ export function RecordIndex({
           </p>
         )
       )}
+      {MUSIC && experiments.recordMusicSparkle && playing && <BeatSparkles />}
       <Sparkle size={16} delay={0.2} className="absolute top-[6%] left-[8%] text-white" />
       <Sparkle size={11} delay={1.1} className="absolute top-[38%] -left-[2%] text-white" />
       <Sparkle size={13} delay={1.8} className="absolute right-[4%] bottom-[10%] text-white" />
@@ -518,6 +522,47 @@ function NowPlaying() {
       <p className="meta-label mt-1 whitespace-nowrap opacity-75 tabular-nums">
         {copy.contents.music.side} · {pad(m.index + 1)}/{pad(m.count)} · {fmt(time)} · {m.track.credit}
       </p>
+    </div>
+  );
+}
+
+/** ✦ flying off the record on strong beats (experiment recordMusicSparkle). */
+function BeatSparkles() {
+  const [sparks, setSparks] = useState<{ id: number; angle: number }[]>([]);
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const levels = [0, 0, 0, 0];
+    let last = 0;
+    let prev = 0;
+    let id = 0;
+    const tick = () => {
+      const now = performance.now();
+      music.levels(levels);
+      // A beat = a quick jump in the mid bands (plucks, drums), not a steady pad.
+      const e = levels[1] * 0.6 + levels[2] * 0.4;
+      const jump = e - prev;
+      prev = e;
+      if (jump > 0.25 && now - last > 1500) {
+        last = now;
+        const spark = { id: ++id, angle: Math.random() * 360 };
+        setSparks((list) => [...list.slice(-3), spark]);
+        window.setTimeout(() => setSparks((list) => list.filter((x) => x.id !== spark.id)), 1300);
+      }
+    };
+    gsap.ticker.add(tick);
+    return () => gsap.ticker.remove(tick);
+  }, []);
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 [container-type:size]">
+      {sparks.map((s) => (
+        <span
+          key={s.id}
+          className="beat-spark absolute top-1/2 left-1/2"
+          style={{ "--a": `${s.angle}deg` } as React.CSSProperties}
+        >
+          <Sparkle size={12} className="text-white" />
+        </span>
+      ))}
     </div>
   );
 }

@@ -61,6 +61,8 @@ class Music {
   private timer = 0;
   private pauseTimer = 0;
   private resumeOnShow = false;
+  private lo = [1, 1, 1, 1];
+  private hi = [0, 0, 0, 0];
 
   // ── store ──────────────────────────────────────────────────────────────
   subscribe = (l: () => void) => {
@@ -159,7 +161,11 @@ class Music {
     return { at: duration ? Math.min(1, time / duration) : 0, time, duration };
   }
 
-  /** Four 0…1 levels (low → high) for the little equalizer; zeros when silent. */
+  /**
+   * Four 0…1 levels (low → high) for the little equalizer; zeros when silent.
+   * Each band is scaled between its own recent quietest and loudest moment,
+   * so the bars dance for soft and loud records alike.
+   */
   levels(out: number[]) {
     const an = this.analyser;
     if (!an || !this.bins || this.state.status !== "playing") {
@@ -168,11 +174,14 @@ class Music {
     }
     an.getByteFrequencyData(this.bins);
     const n = this.bins.length;
-    const edges = [1, 4, 12, 32, Math.min(n, 96)];
+    const edges = [1, 3, 8, 24, Math.min(n, 80)];
     for (let b = 0; b < 4; b++) {
       let sum = 0;
       for (let i = edges[b]; i < edges[b + 1]; i++) sum += this.bins[i];
-      out[b] = sum / (edges[b + 1] - edges[b]) / 255;
+      const v = sum / (edges[b + 1] - edges[b]) / 255;
+      this.lo[b] = Math.min(v, this.lo[b] + 0.002);
+      this.hi[b] = Math.max(v, this.hi[b] - 0.002, this.lo[b] + 0.05);
+      out[b] = (v - this.lo[b]) / (this.hi[b] - this.lo[b]);
     }
     return out;
   }

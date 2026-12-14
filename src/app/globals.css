@@ -982,3 +982,20 @@ html[data-placing-star] body * {
     transform: rotate(360deg);
   }
 }
+/* recordMusicSparkle: a ✦ leaves the rim along angle --a and fades. */
+.beat-spark {
+  animation: beat-spark 1.2s var(--ease-soft) both;
+}
+@keyframes beat-spark {
+  from {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(40cqw) rotate(calc(-1 * var(--a))) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(50cqw) rotate(calc(-1 * var(--a))) scale(1);
+  }
+}

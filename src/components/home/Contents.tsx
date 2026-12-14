@@ -110,7 +110,11 @@ export function Contents({
       className="relative flex min-h-[115svh] flex-col px-6 pt-[10svh] pb-[30svh] text-[var(--on-sky)] md:px-12"
     >
       {/* Phone: title, record, list. Desktop: title + list left, record right. */}
-      <div className="grid flex-1 content-center gap-x-10 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_auto]">
+      <div
+        className={`grid flex-1 content-center gap-x-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_auto] ${
+          MUSIC ? "gap-y-16 md:gap-y-8" : "gap-y-8" // room for the "now playing" caption on phones
+        }`}
+      >
         <div className="md:self-end">
           <p className="meta-label sky-halo opacity-80">
             {chapter.number} / {chapter.title}
