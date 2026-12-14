@@ -8,6 +8,7 @@
  * The sound itself: src/effects/ambience.ts.
  */
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { GlassPill } from "@/components/GlassPill";
 import { copy } from "@/content/copy";
 import { Ambience } from "@/effects/ambience";
 
@@ -79,14 +80,14 @@ export function SoundToggle({ defaultOn }: { defaultOn: boolean }) {
     };
   }, [on]);
 
-  return (
+  const button = (className: string) => (
     <button
       type="button"
       aria-pressed={on}
       title={copy.sound.label}
       onClick={() => writeChoice(on ? "off" : "on")}
       data-no-egg
-      className="group fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-pill border border-white/60 bg-white/80 py-2 pr-3.5 pl-3 text-xs font-semibold text-ink shadow-card backdrop-blur-md transition duration-500 ease-soft hover:-translate-y-0.5 hover:bg-white md:bottom-6 md:left-8"
+      className={className}
     >
       <span aria-hidden className={`sound-bars ${on ? "is-on" : ""}`}>
         <i />
@@ -96,5 +97,15 @@ export function SoundToggle({ defaultOn }: { defaultOn: boolean }) {
       </span>
       <span className="meta-label">{on ? copy.sound.on : copy.sound.off}</span>
     </button>
+  );
+
+  return (
+    <GlassPill
+      plain={button(
+        "group fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-pill border border-white/60 bg-white/80 py-2 pr-3.5 pl-3 text-xs font-semibold text-ink shadow-card backdrop-blur-md transition duration-500 ease-soft hover:-translate-y-0.5 hover:bg-white md:bottom-6 md:left-8",
+      )}
+      wrapClassName="fixed bottom-4 left-4 z-40 md:bottom-6 md:left-8"
+      face={button("glisse-pill-face group inline-flex items-center gap-2 py-2 pr-3.5 pl-3 text-xs font-semibold")}
+    />
   );
 }

@@ -9,6 +9,7 @@
  */
 import Image from "next/image";
 import { Emphasis } from "@/components/Emphasis";
+import { GlassPill } from "@/components/GlassPill";
 import { Markdown } from "@/components/Markdown";
 import { TransitionLink } from "@/components/TransitionLink";
 import { copy } from "@/content/copy";
@@ -81,14 +82,28 @@ export function ProjectView({
         className="relative px-4 pt-5 pb-[8svh] text-[var(--on-sky)] md:px-12 md:pt-8"
       >
         <nav aria-label="Project" className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <TransitionLink
-            href="/#work"
-            transitionLabel={copy.project.back}
-            className="group inline-flex items-center gap-2 rounded-pill border border-white/60 bg-white/80 px-4 py-2 text-sm font-semibold text-ink shadow-card backdrop-blur-md transition duration-500 ease-soft hover:-translate-y-0.5 hover:bg-white"
-          >
-            <Arrow className="size-4 rotate-180 transition duration-500 ease-soft group-hover:-translate-x-0.5" />
-            {copy.project.back}
-          </TransitionLink>
+          <GlassPill
+            plain={
+              <TransitionLink
+                href="/#work"
+                transitionLabel={copy.project.back}
+                className="group inline-flex items-center gap-2 rounded-pill border border-white/60 bg-white/80 px-4 py-2 text-sm font-semibold text-ink shadow-card backdrop-blur-md transition duration-500 ease-soft hover:-translate-y-0.5 hover:bg-white"
+              >
+                <Arrow className="size-4 rotate-180 transition duration-500 ease-soft group-hover:-translate-x-0.5" />
+                {copy.project.back}
+              </TransitionLink>
+            }
+            face={
+              <TransitionLink
+                href="/#work"
+                transitionLabel={copy.project.back}
+                className="glisse-pill-face group inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold"
+              >
+                <Arrow className="size-4 rotate-180 transition duration-500 ease-soft group-hover:-translate-x-0.5" />
+                {copy.project.back}
+              </TransitionLink>
+            }
+          />
           <p className="meta-label tabular-nums opacity-85">{copy.project.position(position, total)}</p>
         </nav>
 

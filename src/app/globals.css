@@ -519,6 +519,23 @@ html[data-refract] .backstage .glass-bar {
   }
 }
 
+/* Experiment glassPills (docs/experiments.md): the small public pills
+   (Say hi, Sound, Back) as Glisse liquid glass, see components/GlassPill.tsx.
+   The glass carries the shape, rim and the site's soft card shadow; the face
+   (the real link or button inside) only carries the text and focus ring. */
+.glisse-pill.lg-glass {
+  border-radius: 999px;
+  --lg-blur: 12px;
+  --lg-rim-shine: 0.55;
+  --lg-glass-dispersion: 0.4;
+  box-shadow: 0 10px 30px -18px rgb(10 42 143 / 0.55);
+}
+.glisse-pill-face {
+  border-radius: 999px;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
 /* Rendered markdown (project stories, admin preview). */
 .prose-polaris {
   color: var(--color-ink);
