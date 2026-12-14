@@ -4,14 +4,24 @@
  * Noon. The clouds have drifted off; the record floats in the open sky.
  * Two ways in: the record (hover a groove, click to jump) and a plain numbered
  * list, which is the accessible / keyboard path. Both drive the same tonearm.
+ *
+ * Experiment contentsPeek (docs/experiments.md): while a chapter is hovered or
+ * focused, the sky slowly leans toward that chapter's hour (worldStore.setPeek)
+ * and eases back when let go. Daylight only (the store clamps it), mouse only,
+ * off for reduced motion; scrolling away lets go. Dragging the record still
+ * turns the day on top of it.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copy } from "@/content/copy";
 import type { ContentsText } from "@/content/types";
 import { RecordIndex, type RecordEntry } from "@/effects/RecordIndex";
 import { Scribble } from "@/effects/Scribble";
 import { HOME_CHAPTERS } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
+import { worldStore } from "@/engine/world-store";
+import { experiments } from "@/lib/experiments";
+import { gsap } from "@/lib/motion/gsap";
+import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { useSmoothScroll } from "@/lib/motion/SmoothScroll";
 
 const chapter = HOME_CHAPTERS[2];
@@ -30,6 +40,45 @@ function words(text: ContentsText) {
   };
 }
 
+/** Experiment contentsPeek: lean the sky toward the hovered chapter's hour. */
+function usePeek(active: string | null, release: () => void) {
+  const peek = useRef({ t: 0, amount: 0 });
+  const releaseRef = useRef(release);
+  useEffect(() => {
+    releaseRef.current = release;
+  });
+
+  useEffect(() => {
+    if (!experiments.contentsPeek || prefersReducedMotion()) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const p = peek.current;
+    const apply = () => worldStore.setPeek(p.t, p.amount);
+    const target = active ? HOME_CHAPTERS.find((c) => c.id === active)?.world.t : undefined;
+    if (target === undefined) {
+      gsap.to(p, { amount: 0, duration: 1.2, ease: "power2.inOut", overwrite: true, onUpdate: apply });
+      return;
+    }
+    if (p.amount < 0.01) p.t = target;
+    gsap.to(p, { t: target, amount: 1, duration: 1.4, ease: "power2.inOut", overwrite: true, onUpdate: apply });
+
+    // Scrolling away from the list lets go (no mouseleave fires until the mouse moves).
+    const y0 = window.scrollY;
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - y0) > 120) releaseRef.current();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [active]);
+
+  useEffect(
+    () => () => {
+      gsap.killTweensOf(peek.current);
+      worldStore.setPeek(0, 0);
+    },
+    [],
+  );
+}
+
 export function Contents({
   name,
   years,
@@ -45,6 +94,7 @@ export function Contents({
   const [active, setActive] = useState<string | null>(null);
   const { scrollTo } = useSmoothScroll();
   const go = (id: string) => scrollTo(`#${id}`);
+  usePeek(active, () => setActive(null));
 
   return (
     <SkySection

@@ -19,6 +19,8 @@
  * `setScrub(dt)` adds a temporary offset to `t` (the Contents record, dragged
  * round, turns the day); it is clamped to daylight (0…SCRUB_MAX_T) so the
  * secret night never shows, and goes back to 0 when the record is let go.
+ * `setPeek(t, amount)` (experiment contentsPeek) leans the time toward one
+ * chapter's hour, 0 = not at all, 1 = fully; the same daylight clamp applies.
  * WebGL reads `getWorld()` every frame without React; UI uses the hooks.
  */
 import { useSyncExternalStore } from "react";
@@ -76,6 +78,8 @@ const scroll: WorldState = { ...WORLD_DEFAULTS };
 const view: WorldState = { ...WORLD_DEFAULTS }; // scroll + override, what everyone reads
 let overrideT: number | null = null;
 let scrubT = 0;
+let peekT = 0;
+let peekAmount = 0;
 /** Scrubbing never goes past dusk: the night stays the secret page's. */
 const SCRUB_MAX_T = 0.84;
 const listeners = new Set<Listener>();
@@ -85,7 +89,8 @@ const emit = () => listeners.forEach((l) => l());
 function refreshView() {
   Object.assign(view, scroll);
   if (overrideT !== null) view.t = overrideT;
-  if (scrubT !== 0) view.t = Math.min(SCRUB_MAX_T, Math.max(0, view.t + scrubT));
+  if (peekAmount > 0) view.t += (peekT - view.t) * peekAmount;
+  if (scrubT !== 0 || peekAmount > 0) view.t = Math.min(SCRUB_MAX_T, Math.max(0, view.t + scrubT));
 }
 
 export const worldStore = {
@@ -114,6 +119,14 @@ export const worldStore = {
   setScrub(dt: number) {
     if (dt === scrubT) return;
     scrubT = dt;
+    refreshView();
+    emit();
+  },
+  /** Lean the time toward `t` by `amount` (0…1); 0 = none. Experiment contentsPeek. */
+  setPeek(t: number, amount: number) {
+    if (t === peekT && amount === peekAmount) return;
+    peekT = t;
+    peekAmount = amount;
     refreshView();
     emit();
   },
