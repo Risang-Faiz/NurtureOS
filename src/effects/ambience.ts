@@ -19,6 +19,9 @@
  * - Everything runs through one master volume that fades in and out, and the
  *   audio pauses while the tab is hidden. Browsers only allow sound after the
  *   visitor has clicked or pressed a key, so start() must follow a gesture.
+ * - Music (experiment recordMusic, effects/music.ts) shares this AudioContext
+ *   through musicBus(), which bypasses the master volume. While a record
+ *   plays, setDuck(1) lowers the wind to ~30% and silences birds and crickets.
  */
 import { worldStore } from "@/engine/world-store";
 
@@ -40,6 +43,8 @@ export class Ambience {
   private timer = 0;
   private stopTimer = 0;
   private playing = false;
+  private duck = 0;
+  private bus: GainNode | null = null;
 
   private build() {
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -121,7 +126,7 @@ export class Ambience {
     void ctx.resume();
     const g = this.master!.gain;
     g.cancelScheduledValues(ctx.currentTime);
-    g.setTargetAtTime(VOLUME, ctx.currentTime, 0.6);
+    g.setTargetAtTime(VOLUME * (1 - 0.7 * this.duck), ctx.currentTime, 0.6);
     if (!this.timer) this.timer = window.setInterval(() => this.tick(), 250);
   }
 
@@ -150,6 +155,32 @@ export class Ambience {
     void this.ctx?.close();
     this.ctx = null;
     this.master = null;
+    this.bus = null;
+  }
+
+  /** The shared AudioContext (built on first use; call from a click / key press). */
+  context(): AudioContext | null {
+    if (!this.ctx) this.build();
+    return this.ctx;
+  }
+
+  /** Where music plugs in: straight to the speakers, not through the wind's master volume. */
+  musicBus(): GainNode | null {
+    const ctx = this.context();
+    if (!ctx) return null;
+    if (!this.bus) {
+      this.bus = ctx.createGain();
+      this.bus.connect(ctx.destination);
+    }
+    return this.bus;
+  }
+
+  /** 0 = normal; 1 = a record is playing: wind down to ~30%, no birds or crickets. */
+  setDuck(amount: number) {
+    this.duck = amount;
+    const ctx = this.ctx;
+    if (!ctx || !this.master || !this.playing) return;
+    this.master.gain.setTargetAtTime(VOLUME * (1 - 0.7 * amount), ctx.currentTime, 0.8);
   }
 
   private tick() {
@@ -170,6 +201,7 @@ export class Ambience {
     // The wind gets darker after sunset, and a little higher while rushing.
     this.windHigh?.frequency.setTargetAtTime(900 - 380 * night + 320 * this.rushLevel, ctx.currentTime, 0.6);
 
+    if (this.duck > 0.5) return; // a record is playing: the animals listen too
     if (day > 0 && Math.random() < 0.05 * day) this.bird(day);
     if (night > 0 && Math.random() < 0.22 * night) this.cricket(night);
   }

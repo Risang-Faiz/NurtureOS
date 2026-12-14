@@ -952,3 +952,9 @@ html[data-placing-star] body * {
 @media (prefers-reduced-motion: reduce) {
   .sound-bars.is-on i { animation: none; height: 9px; }
 }
+/* Experiment recordMusic: while a record plays the bars follow the music
+   (heights set from SoundToggle, ~20 fps), so the idle bounce stops. */
+.sound-bars.is-music i {
+  animation: none;
+  transition: height 90ms linear;
+}
