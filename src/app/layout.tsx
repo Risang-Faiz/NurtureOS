@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Instrument_Serif } from "next/font/google";
+import { NIGHT_CRT_SEEN_SCRIPT } from "@/effects/night-crt-seen";
+import { experiments } from "@/lib/experiments";
 import { SITE_NAME, siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -32,7 +34,13 @@ export const viewport: Viewport = {
 /** Root: fonts + global CSS only. The hill world lives in (site)/layout.tsx; /admin has its own calm layout. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    // suppressHydrationWarning: experiment nightCrt's head script may add data-crt-seen before React loads.
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning={experiments.nightCrt}>
+      {experiments.nightCrt && (
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: NIGHT_CRT_SEEN_SCRIPT }} />
+        </head>
+      )}
       <body>{children}</body>
     </html>
   );

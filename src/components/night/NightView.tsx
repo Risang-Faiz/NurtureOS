@@ -4,13 +4,15 @@
  * note, Polaris "up close" assembles from dithered pixel crosses (ref 12, the
  * third and last dither moment). The stars visitors left at the Ending
  * (VisitorStars) twinkle around it. One way out: back to the morning.
- * Every word comes from the content layer.
+ * Every word comes from the content layer. Experiment nightCrt: the page
+ * switches on like a tube TV on arrival (effects/NightCrt.tsx).
  */
 import { Emphasis } from "@/components/Emphasis";
 import { TransitionLink } from "@/components/TransitionLink";
 import { copy } from "@/content/copy";
 import type { Profile, SkyStar } from "@/content/types";
 import { DitherPortrait } from "@/effects/DitherPortrait";
+import { NightCrt } from "@/effects/NightCrt";
 import { Sparkle } from "@/effects/Sparkle";
 import { VisitorStars } from "@/effects/VisitorStars";
 import { NIGHT_WORLD } from "@/engine/schedule";
@@ -22,6 +24,7 @@ const STAR_PICTURE = "/night/polaris.svg";
 export function NightView({ profile, stars = [] }: { profile: Pick<Profile, "name">; stars?: SkyStar[] }) {
   return (
     <main>
+      <NightCrt />
       <VisitorStars stars={stars} />
       <SkySection
         world={NIGHT_WORLD}
