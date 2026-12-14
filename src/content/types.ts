@@ -81,3 +81,21 @@ export type SiteSettings = {
 
 /** A visitor's star: x 0…1 across the screen, y 0…1 down the sky (1 = horizon). */
 export type SkyStar = { x: number; y: number };
+
+/**
+ * A record the Contents turntable can play (experiment recordMusic).
+ * Only the owner's own music or royalty-free music licensed for the web.
+ * Static files in public/music for now; later the same shape can come from
+ * the database / Vercel Blob without touching components.
+ */
+export type Track = {
+  id: string;
+  title: string;
+  /** Who made it, shown small under "now playing". */
+  credit: string;
+  /** Short licence note, e.g. "own work" or "CC0". */
+  license: string;
+  /** URL of the audio file (MP3/AAC, 128–160 kbps). */
+  src: string;
+  durationSec: number;
+};

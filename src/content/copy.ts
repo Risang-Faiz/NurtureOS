@@ -30,6 +30,20 @@ export const copy = {
     navLabel: "Chapters",
     /** Under the record, for mouse users: it can be spun to turn the day. */
     dragHint: "give it a spin, the day turns with it",
+    /** Experiment recordMusic: the record plays music. */
+    music: {
+      /** Caption while the pointer is on the centre dot. */
+      dropHint: "…or drop the needle ♪",
+      nowPlaying: "now playing",
+      side: "Side A",
+      /** The keyboard / screen-reader button under the chapter list. */
+      play: "put on a record",
+      stop: "lift the needle",
+      /** Accessible names. */
+      playLabel: (title: string) => `Play ${title}`,
+      pauseLabel: (title: string) => `Pause ${title}`,
+      loading: "dropping the needle…",
+    },
     /** One short line per chapter, shown on the record and in the list. */
     chapters: {
       hero: "say hello",

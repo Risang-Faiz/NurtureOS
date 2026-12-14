@@ -6,7 +6,14 @@
  * To drop one experiment for good, `git revert` its `exp(...)` commit.
  */
 export const experiments: Record<
-  "glassAdmin" | "glassPills" | "signalGlitch" | "contentsPeek" | "nightCrt" | "nightGrid",
+  | "glassAdmin"
+  | "glassPills"
+  | "signalGlitch"
+  | "contentsPeek"
+  | "nightCrt"
+  | "nightGrid"
+  | "recordMusic"
+  | "recordMusicSparkle",
   boolean
 > = {
   /** A1: /admin top bar + its buttons are Glisse liquid glass. */
@@ -21,4 +28,8 @@ export const experiments: Record<
   nightCrt: true,
   /** B4: a faint wireframe grid on the night hill. */
   nightGrid: true,
+  /** Music (branch try/record-music): the Contents record plays music (files in public/music). */
+  recordMusic: true,
+  /** Music, optional: little ✦ fly off the record on the beat. */
+  recordMusicSparkle: false,
 };

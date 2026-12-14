@@ -10,7 +10,8 @@
     "hash-password": "node scripts/hash-password.mjs",
     "gen-secret": "node -e \"console.log('SESSION_SECRET='+require('crypto').randomBytes(32).toString('base64url'))\"",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "music:placeholder": "node scripts/make-placeholder-music.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.0",
@@ -33,6 +34,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

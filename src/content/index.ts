@@ -9,10 +9,10 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { seedProfile, seedProjects, seedSettings } from "./seed";
-import type { Profile, Project, SiteSettings, SkyStar } from "./types";
+import { seedProfile, seedProjects, seedSettings, seedTracks } from "./seed";
+import type { Profile, Project, SiteSettings, SkyStar, Track } from "./types";
 
-export type { ContentsText, ImageAsset, LinkItem, Profile, Project, SiteSettings, SkyStar } from "./types";
+export type { ContentsText, ImageAsset, LinkItem, Profile, Project, SiteSettings, SkyStar, Track } from "./types";
 
 export const CONTENT_TAG = "content";
 /** Visitors' stars change on their own (not from /admin), so they have their own tag. */
@@ -143,4 +143,15 @@ export async function getNextProject(slug: string): Promise<Project | null> {
   const i = list.findIndex((p) => p.slug === slug);
   if (i === -1 || list.length < 2) return null;
   return list[(i + 1) % list.length];
+}
+
+/**
+ * Records for the Contents turntable (experiment recordMusic). Static seed for
+ * now (files in public/music); the same function can later read the database.
+ */
+export async function getTracks(): Promise<Track[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(CONTENT_TAG);
+  return seedTracks;
 }

@@ -3,7 +3,7 @@
  * Everything here gets replaced from /admin once Phase 4 lands.
  * Images point at /placeholder/* which renders a generated stand-in.
  */
-import type { Profile, Project, SiteSettings } from "./types";
+import type { Profile, Project, SiteSettings, Track } from "./types";
 
 const placeholder = (label: string, width = 1600, height = 1000) => ({
   url: `/placeholder/${encodeURIComponent(label)}?v=2&w=${width}&h=${height}`,
@@ -80,3 +80,19 @@ export const seedSettings: SiteSettings = {
   contents: {},
   starsEnabled: true,
 };
+
+/**
+ * Records for the Contents turntable (experiment recordMusic). The one entry
+ * is a PLACEHOLDER made by scripts/make-placeholder-music.mjs; replace it with
+ * the owner's own music (or royalty-free music licensed for the web).
+ */
+export const seedTracks: Track[] = [
+  {
+    id: "placeholder-loop",
+    title: "Placeholder loop",
+    credit: "placeholder, made by a script",
+    license: "own work",
+    src: "/music/placeholder-loop.mp3",
+    durationSec: 24,
+  },
+];
