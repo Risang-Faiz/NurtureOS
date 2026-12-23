@@ -9,18 +9,20 @@
  * hill). On phones, tilting the phone (engine/tilt.ts) slides the camera a
  * little sideways and turns it back towards the middle, so the near grass
  * moves more than the far hills against the sky (parallax); eased, never
- * shaky. Renders nothing.
+ * shaky. When a sundial letter lands, the camera takes a short knock.
+ * Reduced motion: never lifted high above the hill. Renders nothing.
  */
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import type { PerspectiveCamera } from "three";
 import { CAMERA_Z, FOV, hillHeight, pitchForHorizon } from "@/engine/projection";
+import { sundial } from "@/engine/sundial";
 import { phoneTilt } from "@/engine/tilt";
 import { worldStore } from "@/engine/world-store";
 
 const GROUND_AT_CAMERA = hillHeight(0, CAMERA_Z);
 
-export function CameraRig() {
+export function CameraRig({ reduced = false }: { reduced?: boolean }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
 
   useEffect(() => {
@@ -41,7 +43,7 @@ export function CameraRig() {
     lean.current.x += (tilt.x - lean.current.x) * k;
     lean.current.y += (tilt.y - lean.current.y) * k;
     const { x, y } = lean.current;
-    camera.position.set(x * 0.35, GROUND_AT_CAMERA + w.eye, CAMERA_Z);
+    camera.position.set(x * 0.35, GROUND_AT_CAMERA + (reduced ? Math.min(w.eye, 7) : w.eye) - sundial.jolt(), CAMERA_Z);
     camera.rotation.set(pitchForHorizon(w.horizon) + y * 0.012, -x * 0.02, 0);
   });
 

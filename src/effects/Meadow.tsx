@@ -53,6 +53,7 @@ function makeUniforms() {
     uPushSize: { value: new THREE.Vector2(0.3, 0.25) },
     uGust: { value: new THREE.Vector4(0, -2, 0, 0) },
     uHaze: { value: 0.016 },
+    uAbove: { value: 0 },
     ...sundialUniforms,
   };
 }
@@ -92,6 +93,7 @@ const groundFragment = /* glsl */ `
   uniform vec3 uGrass;
   uniform vec3 uFog;
   uniform vec3 uSunDir;
+  uniform float uAbove; // 1 = seen from high up
   varying vec3 vWorld;
   varying vec3 vNormal2;
   void main() {
@@ -102,7 +104,7 @@ const groundFragment = /* glsl */ `
     col *= mix(vec3(1.0), vec3(0.2, 0.3, 0.42), nameShadow(vWorld, uSunDir));
     float dist = length(vWorld - cameraPosition);
     // From above we see past the last blades: let the far ground be as green as they are.
-    col *= 1.0 + 1.3 * smoothstep(18.0, 60.0, dist) * uNameRise;
+    col *= 1.0 + 1.3 * smoothstep(18.0, 60.0, dist) * uAbove;
     col = applyFog(col, dist, uFog);
     gl_FragColor = vec4(ditherOut(toSrgb(col), gl_FragCoord.xy), 1.0);
   }
@@ -123,6 +125,7 @@ const grassVertex = /* glsl */ `
   uniform vec3 uPush;      // card bottom-centre in NDC (x, y) + strength (z)
   uniform vec2 uPushSize;  // reach of the push in NDC (half-width, height)
   uniform vec4 uGust;      // cursor gust: centre (NDC xy), direction x (-1…1), strength
+  uniform vec4 uThud[4];   // landings: x, z, age (s), strength
   varying float vT;
   varying float vShade;
   varying float vDist;
@@ -162,6 +165,18 @@ const grassVertex = /* glsl */ `
       float f = uGust.w * exp(-dot(g, g) / 0.07) * t * t;
       p.x += uGust.z * f * aHeight * 1.4;
       p.y -= f * aHeight * 0.3;
+    }
+
+    // A letter lands: a ring runs out through the grass and lays it flat for a moment.
+    for (int i = 0; i < 4; i++) {
+      vec4 th = uThud[i];
+      if (th.z > 1.8) continue;
+      vec2 d = root.xz - th.xy;
+      float r = length(d);
+      float ring = (r - th.z * 15.0) / (1.2 + th.z * 1.5);
+      float f = th.w * exp(-ring * ring) * exp(-th.z * 2.0) * t * t;
+      p.xz += d / max(r, 0.01) * f * aHeight * 1.7;
+      p.y -= f * aHeight * 0.55;
     }
 
     vec3 world = root + p;
@@ -288,7 +303,9 @@ export function Meadow({ reduced = false, lite = false }: { reduced?: boolean; l
     uniforms.uSun.value.set(...s.sun);
     uniforms.uFog.value.set(...s.horizon);
     // Seen from above (the sundial) the air is clearer, so the shadow reads.
-    uniforms.uHaze.value = 0.016 - 0.0105 * w.name;
+    const above = Math.min(1, Math.max(0, (w.eye - 2) / 4));
+    uniforms.uAbove.value = above;
+    uniforms.uHaze.value = 0.016 - 0.0105 * above;
     // Sun in front of us (we look toward it), left/right from its screen x.
     uniforms.uSunDir.value.set((s.sunX - 0.5) * 2, Math.max(s.sunY, 0.05) * 1.4, -1).normalize();
     uniforms.uBacklight.value = 0.12 * (1 - Math.min(1, Math.max(0, s.sunY)));

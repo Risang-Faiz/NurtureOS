@@ -24,6 +24,10 @@ export const copy = {
   },
   hero: {
     chapter: "Hello",
+    /** The giant letters in the meadow. */
+    wordmark: "Nurture OS",
+    /** The owner's name, small, beside the headline. */
+    by: (name: string) => `by ${name}`,
   },
   contents: {
     title: "Contents",

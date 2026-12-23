@@ -18,10 +18,11 @@ KERJAKAN BERURUTAN, satu commit per langkah. Berhenti dan minta saya review sete
 Pesan ini adalah "OKE TERAPKAN" untuk tahap 1 dan 2.
 
 Tahap 1: matangkan jam matahari dan tarik matahari
-- Tes nama pendek, nama panjang (15+ huruf), dan huruf berekor (g, y, p). Tidak boleh terpotong,
-  tenggelam di rumput, atau keluar layar.
+- Huruf raksasanya "Nurture OS" (copy.hero.wordmark), jatuh satu per satu setelah kita menembus awan.
+  Rasakan temponya di browser biasa: scroll pelan, cepat, dan balik ke atas. Tidak boleh ada jeda kosong.
+- Cek ulang 768 dan 1024 px, dan saklar mati = tampilan lama.
 - Label skill di potongan awan hilang di versi ini. Usulkan tempat baru yang sederhana, tunggu jawaban saya.
-- Cek reduced motion: nama tetap terbaca, tanpa animasi.
+- Cek reduced motion: huruf langsung berdiri, awan cuma memudar putih, kamera tidak naik tinggi.
 - Ukur fps di jendela browser biasa yang terlihat, saklar nyala dan mati. Target 60 fps. Kalau kurang,
   turunkan jumlah lapisan huruf dulu, baru jumlah rumput.
 - Pastikan klik matahari 7x, ketik "polaris", tombol, tautan, dan pilih teks tetap jalan.
@@ -43,7 +44,8 @@ ATURAN
 - Tanya dulu sebelum menyalakan dev server atau tes di browser.
 - Sebelum commit: npm run lint dan npm run build harus lolos.
 - Tanpa paket baru. Teks masuk src/content/copy.ts. Design References/ tidak boleh disentuh.
-- Jangan pakai nama album, judul lagu, lirik, nama artis, atau gambar albumnya.
+- Jangan pakai nama album, judul lagu, lirik, nama artis, atau gambar albumnya. (Tulisan "Nurture OS" adalah
+  permintaan saya. Tanya saya dulu soal ini sebelum tayang.)
 
 RISIKO YANG SUDAH DIKETAHUI
 - Branch try/glisse-lula, craft-pass, dan try/record-music juga punya src/lib/experiments.ts dan mengubah

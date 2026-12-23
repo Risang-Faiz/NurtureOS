@@ -59,12 +59,14 @@ export function Opening({ profile }: { profile: Pick<Profile, "name" | "location
       </div>
 
       {/* Over the bright cloud sea: dark ink, not white. */}
-      <div
-        className="rise-in mt-auto flex flex-col items-center gap-1 pb-2 text-sky-900"
-        style={{ animationDelay: "2.4s" }}
-      >
-        <p className="serif-accent text-xl md:text-2xl">{copy.opening.scrollCue}</p>
-        <Scribble mark="arrowDown" className="bob h-14 w-10 opacity-80" delay={2.8} />
+      <div data-fall-fade className="mt-auto">
+        <div
+          className="rise-in flex flex-col items-center gap-1 pb-2 text-sky-900"
+          style={{ animationDelay: "2.4s" }}
+        >
+          <p className="serif-accent text-xl md:text-2xl">{copy.opening.scrollCue}</p>
+          <Scribble mark="arrowDown" className="bob h-14 w-10 opacity-80" delay={2.8} />
+        </div>
       </div>
     </SkySection>
   );

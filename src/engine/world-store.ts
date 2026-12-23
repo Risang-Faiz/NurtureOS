@@ -37,8 +37,10 @@ export type WorldState = {
   star: number;
   /** Cursor ripples through the sky (0 none … 1 Opening). */
   ripple: number;
-  /** The sundial name in the meadow (0 sunk … 1 standing). */
+  /** The sundial letters (0 up in the sky … 1 standing in the meadow … 2 back in the ground). */
   name: number;
+  /** The fall through the clouds after the Opening (0 above them … 1 below). */
+  dive: number;
 };
 
 export type WorldChannel = keyof WorldState;
@@ -56,6 +58,7 @@ export const WORLD_CHANNELS: WorldChannel[] = [
   "star",
   "ripple",
   "name",
+  "dive",
 ];
 
 /** Used for pages that never mention a channel. */
@@ -71,7 +74,8 @@ export const WORLD_DEFAULTS: WorldState = {
   labels: 0,
   star: 0,
   ripple: 0,
-  name: 0,
+  name: 2,
+  dive: 0,
 };
 
 type Listener = () => void;

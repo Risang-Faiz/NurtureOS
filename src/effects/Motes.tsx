@@ -4,12 +4,12 @@
 /* eslint-disable react-hooks/immutability */
 /**
  * Motes — tiny pixel specks blown off the grass by the cursor's gust
- * (engine/wind.ts). The brief's "digital particles in the grass": the
+ * (engine/wind.ts), or thrown up where a sundial letter lands. The brief's "digital particles in the grass": the
  * technology layer showing through nature. Not the dither assembly (ref 12),
  * so it doesn't count towards the 3 dither places.
  *
  * How it works:
- * - A pool of 40 points drawn straight in screen space (one draw call, no
+ * - A pool of points drawn straight in screen space (one draw call, no
  *   depth test). While the gust is strong and over the grass, a few specks
  *   spawn near its centre, fly off the way it blows and a little upward,
  *   flicker, and fade within about two seconds.
@@ -21,10 +21,13 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { quality } from "@/engine/quality";
+import { sundial } from "@/engine/sundial";
 import { wind } from "@/engine/wind";
 import { worldStore } from "@/engine/world-store";
 
-const N = 40;
+const N = 160;
+const PER_LANDING = 14;
+const foot = new THREE.Vector3();
 
 export function Motes() {
   const dpr = useThree((s) => s.viewport.dpr);
@@ -84,6 +87,22 @@ export function Motes() {
         vel[i * 2 + 1] = 0.12 + Math.random() * 0.22;
         life[i * 2] = life[i * 2 + 1] = 1.1 + Math.random() * 1.1;
         break;
+      }
+    }
+    // A letter landed: specks jump up along its foot and fall back.
+    for (const d of sundial.takeDust()) {
+      if (quality.level() === 0) continue;
+      let left = PER_LANDING;
+      for (let i = 0; i < N && left > 0; i++) {
+        if (life[i * 2] > 0) continue;
+        left--;
+        const side = Math.random() * 2 - 1;
+        foot.set(d.x + side * d.width * 0.6, d.y, d.z + 0.3).project(state.camera);
+        pos[i * 3] = foot.x;
+        pos[i * 3 + 1] = foot.y;
+        vel[i * 2] = side * (0.12 + Math.random() * 0.3);
+        vel[i * 2 + 1] = (0.15 + Math.random() * 0.4) * (0.4 + d.strength * 0.6);
+        life[i * 2] = life[i * 2 + 1] = 0.7 + Math.random() * 1.1;
       }
     }
     let any = false;

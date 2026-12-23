@@ -616,6 +616,24 @@ html[data-placing-star] body * {
 html[data-sundial] [data-name-title] {
   opacity: 0;
 }
+/* The scroll cue leaves as soon as we fall. */
+[data-fall-fade] {
+  transition: opacity 0.35s ease;
+}
+html[data-falling] [data-fall-fade] {
+  opacity: 0;
+}
+/* The words beside the giant letters wait until those are landing. */
+[data-landing-text] {
+  transition:
+    opacity 0.7s ease 0.35s,
+    transform 0.9s var(--ease-drift) 0.35s;
+}
+html[data-sundial]:not([data-landed]) [data-landing-text] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition-delay: 0s;
+}
 html[data-sun-grab],
 html[data-sun-grab] body * {
   cursor: grab;

@@ -23,6 +23,7 @@ import { experiments } from "@/lib/experiments";
 import { usePrefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { AdaptiveQuality } from "./AdaptiveQuality";
 import { CameraRig } from "./CameraRig";
+import { CloudRush } from "./CloudRush";
 import { Meadow } from "./Meadow";
 import { Motes } from "./Motes";
 import { SkyDome } from "./SkyDome";
@@ -69,10 +70,11 @@ export default function WorldCanvas({ lite = false }: { lite?: boolean }) {
         <InvalidateOnWorld />
         {!reduced && !lite && <AdaptiveQuality />}
         {!reduced && lite && <SlowLoop fps={20} />}
-        <CameraRig />
+        <CameraRig reduced={reduced} />
         <SkyDome reduced={reduced} />
         <Meadow reduced={reduced} lite={lite} />
-        {experiments.sundialName && !lite && <SundialName />}
+        {experiments.sundialName && !lite && <SundialName reduced={reduced} />}
+        {experiments.sundialName && !lite && <CloudRush reduced={reduced} />}
         {!reduced && !lite && <Motes />}
       </Canvas>
     </div>
