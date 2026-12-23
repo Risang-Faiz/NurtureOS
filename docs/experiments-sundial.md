@@ -10,6 +10,7 @@ Branch: `try/sundial-name` (dari `main`, commit `0efaaec`). Status: **prototipe,
    langit satu per satu dan mendarat di rumput: rumput rebah melingkar, serpihan piksel terlempar, kamera
    tersentak sedikit. Scroll hanya memberi aba-aba; jatuhnya punya waktu sendiri. Bayangannya panjang di pagi hari
    dan memendek menjelang siang. Huruf masuk ke tanah sebelum Contents. Nama pemilik jadi baris kecil "by …".
+   Huruf yang sudah mendarat tetap di tanah saat scroll naik; baru kembali ke langit saat layar tertutup awan.
    Di layar sempit kata terakhir turun ke baris kedua, lebih dekat ke kamera.
 3. **Matahari bisa ditarik** (mouse/pen): halaman ikut bergerak ke jam itu. Petunjuk kecil "psst, pull me"
    muncul di Opening. Klik matahari 7× tetap membuka halaman malam. Di layar sentuh tarikan tetap jadi scroll.

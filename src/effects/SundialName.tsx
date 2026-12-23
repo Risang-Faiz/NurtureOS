@@ -211,19 +211,26 @@ type Goal = "sky" | "stand" | "sunk";
 /** y = metres above its place in the grass; lean = tilt in radians. */
 type Body = { y: number; v: number; lean: number; leanV: number; goal: Goal };
 
-/** Left to right: when does letter `f` (0…1) get its cue? */
-function goalFor(name: number, f: number): Goal {
+/** Below this we are inside the white cloud, so letters can go back up unseen. */
+const HIDDEN = 0.02;
+
+/**
+ * Left to right: where does letter `f` (0…1) belong? Once it has its cue it comes
+ * down and stays down: scrolling back a little must never pull it up again. It only
+ * returns to the sky when the clouds hide it.
+ */
+function goalFor(name: number, f: number, now: Goal | undefined): Goal {
   if (name > 1.12 + f * 0.55) return "sunk";
-  return name > 0.3 + f * 0.42 ? "stand" : "sky";
+  if (name <= HIDDEN) return "sky";
+  return name > 0.3 + f * 0.42 || (now && now !== "sky") ? "stand" : "sky";
 }
 
 /** One step of one letter. Returns the speed it hit the ground with, or 0. */
 function move(b: Body, sunk: number, dt: number): number {
   let hit = 0;
   if (b.goal === "sky") {
-    b.v += GRAVITY * 1.2 * dt;
-    b.y = Math.min(SKY, b.y + b.v * dt);
-    if (b.y === SKY) b.v = 0;
+    b.y = SKY;
+    b.v = 0;
   } else if (b.y > 0 || b.v > 0) {
     b.v -= GRAVITY * dt;
     b.y += b.v * dt;
@@ -342,17 +349,16 @@ export function SundialName({ reduced = false }: { reduced?: boolean }) {
     letters.forEach((l, i) => {
       const row = rows[l.row];
       const sunk = -row.w * 1.15;
-      const goal = goalFor(w.name, letters.length > 1 ? i / (letters.length - 1) : 0);
       const x = row.x + ((l.u0 + l.u1) / 2 - 0.5) * row.z;
       const ground = hillHeight(x, row.y) - 0.12;
       let b = bodies.current[i];
+      const goal = goalFor(w.name, letters.length > 1 ? i / (letters.length - 1) : 0, fresh ? undefined : b?.goal);
       if (!b || fresh || reduced) {
         b = { y: goal === "sky" ? SKY : goal === "stand" ? 0 : sunk, v: 0, lean: 0, leanV: 0, goal };
         bodies.current[i] = b;
       } else if (goal !== b.goal && (sinceCue.current >= MIN_GAP || goal !== "stand" || b.y < 0)) {
         // Jumps past the whole chapter: go straight there, out of sight.
         if (goal === "sunk" && b.y === SKY) b.y = sunk;
-        if (goal === "sky" && b.y <= sunk + 0.01) b.y = SKY;
         if (goal === "stand" && b.y === SKY) {
           b.v = PUSH_OFF;
           b.lean = (i % 2 ? 1 : -1) * (0.1 + ((i * 7) % 5) * 0.025);

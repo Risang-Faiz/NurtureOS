@@ -58,8 +58,8 @@ export const HERO_FALL = [
   { at: 40, world: { horizon: 0.72, eye: 8.6 } },
 ] as const satisfies readonly { at: number; world: Partial<WorldState> }[];
 
-/** Sundial (prototype): the end of the Hello chapter. The shadow swings while the name holds still. */
-export const HERO_LATE = { t: 0.2, horizon: 0.62, eye: 6, cloudBase: 0.58, cloudHeight: 0.16, cloudAlpha: 0.5, slice: 1.1, name: 1 } as const satisfies Partial<WorldState>;
+/** Sundial (prototype): the end of the Hello chapter. The shadow swings while the name holds still (same camera, or the letters would creep up the screen). */
+export const HERO_LATE = { t: 0.2, horizon: 0.62, eye: 7, cloudBase: 0.58, cloudHeight: 0.16, cloudAlpha: 0.5, slice: 1.1, name: 1 } as const satisfies Partial<WorldState>;
 
 export type ChapterId = (typeof HOME_CHAPTERS)[number]["id"];
 
