@@ -1,36 +1,60 @@
 "use client";
 /**
- * Loads the WebGL world only in the browser and only after first paint, so the
- * CSS sky shows instantly and three.js never blocks the page. If WebGL2 is not
- * available the CSS sky simply stays.
+ * Loads the WebGL world only in the browser, never as part of the first paint.
+ *
+ * - Public pages: right after the page starts, behind the arrival clouds
+ *   (effects/Arrival.tsx), and it reports there when the code has arrived.
+ * - `lite` (/admin, /login): no clouds there, so it waits for an idle moment.
+ *
+ * If WebGL2 is missing or the code can't be loaded, the CSS sky simply stays
+ * and the clouds don't wait for it.
  */
-import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
+import { arrival } from "@/lib/arrival";
 
-const WorldCanvas = dynamic(() => import("./WorldCanvas"), { ssr: false });
+type World = ComponentType<{ lite?: boolean }>;
 
 function hasWebGL2() {
   try {
-    return !!document.createElement("canvas").getContext("webgl2");
+    const gl = document.createElement("canvas").getContext("webgl2");
+    // Give the test context back at once; browsers allow only a few.
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }
 }
 
 export function WorldCanvasLazy({ lite = false }: { lite?: boolean }) {
-  const [enabled, setEnabled] = useState(false);
+  const [World, setWorld] = useState<World | null>(null);
 
   useEffect(() => {
-    if (!hasWebGL2()) return;
-    // Wait for the browser to be idle so the first paint stays fast.
-    const start = () => setEnabled(true);
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(start, { timeout: 1200 });
-      return () => window.cancelIdleCallback(id);
+    const without = () => arrival.done("world", "shaders", "frames");
+    if (!hasWebGL2()) {
+      without();
+      return;
     }
-    const id = setTimeout(start, 300);
-    return () => clearTimeout(id);
-  }, []);
+    let gone = false;
+    const start = () => {
+      import("./WorldCanvas").then((m) => {
+        arrival.done("world");
+        if (!gone) setWorld(() => m.default);
+      }, without);
+    };
+    let cancel = () => {};
+    if (!lite) start();
+    else if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(start, { timeout: 1200 });
+      cancel = () => window.cancelIdleCallback(id);
+    } else {
+      const id = setTimeout(start, 300);
+      cancel = () => clearTimeout(id);
+    }
+    return () => {
+      gone = true;
+      cancel();
+    };
+  }, [lite]);
 
-  return enabled ? <WorldCanvas lite={lite} /> : null;
+  return World ? <World lite={lite} /> : null;
 }

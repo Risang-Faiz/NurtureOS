@@ -124,8 +124,9 @@ layer and never hard-code content.
 - **Sky engine.** One number `t` (0 = morning … 0.8 = sunset, 1 = night) mapped from scroll position by
   ScrollTrigger. Shaders read it as a uniform; the DOM reads it as CSS variables (`--sky-top`,
   `--sun-x`, `--shadow-x/y`, `--text-on-sky`), so card shadows follow the sun.
-- **CSS sky first.** A plain CSS gradient sky renders instantly; WebGL fades in when ready (protects the
-  5-second "woah" and Core Web Vitals).
+- **CSS clouds first** (changed 2026-12-23, see 10.19). CSS clouds cover the screen from the first paint
+  and part when the site is ready, or after 5 seconds. The plain CSS gradient sky is the fallback under
+  WebGL.
 - **Content layer as a repository** (`getProfile()`, `getProjects()`, `getProject(slug)`, `getSettings()`):
   seed implementation now, Supabase implementation in Phase 4, components unchanged.
 - **Static public pages** with on-demand revalidation when /admin saves.
@@ -259,7 +260,7 @@ layer and never hard-code content.
   the cloud, the route changes underneath, the page jumps to the top or to `#work`, then the
   strips slide away. Ctrl/⌘/middle-click still open new tabs; reduced motion = plain navigation.
   Used by the Work cards, "Back to the hill", "Next up" and "All work".
-- Coming back to the home page no longer replays the opening veil and greeting animation
+- Coming back to the home page doesn't replay the greeting animation
   (`<html data-opened>` after the first route change).
 
 ### 10.9 Phase 5a as built: the secret night page
@@ -441,3 +442,30 @@ The owner approved the whole recommendation list ("OKE TERAPKAN"). Built, one co
   crickets at night, and the lost-on-the-hill 404.
 - **Not built:** real Jakarta weather (rain on the Opening). It is optional and waits for the
   owner's yes, because it is a new element and rain fights the sunny mood.
+
+### 10.19 Arrival clouds (owner's decision 2026-12-23)
+(10.18 is the craft pass, on its own branch.)
+
+This replaces the rule "first paint never waits for WebGL". The first thing on screen is a wall of CSS
+clouds, shown without JavaScript bundles or WebGL. The site behind it opens when it is ready, with a limit.
+
+- **Look:** the same eight cloud strips as the page transition, breathing slowly, with one line
+  (`copy.arrival.waiting`, "combing the grass, one sec…", chosen by the owner) and five ✦.
+- **Progress is real.** One star lights for each finished stage: fonts, the hill's code, compiled
+  shaders, a few smooth frames, and the pictures on the first screen. No percentages.
+- **Time:** at least 1 second, at most 5 seconds. After 5 seconds the clouds part anyway, over the CSS
+  sky, and the hill fades in when it is ready.
+- **When:** opening or refreshing any public page. Not on page changes inside the site, and not on
+  `/admin`, `/login`, `/preview` or `/tokens`.
+- **Entrances wait:** the greeting, sun arc, scribbles, dither pictures and the About and Work cards
+  start when the clouds part. The old white veil is gone.
+- **Safety:**
+  - A small inline script (`src/lib/arrival-script.ts`) holds the 5-second limit, so the clouds part
+    even if the rest of the code fails. Without JavaScript there are no clouds at all.
+  - All text stays in the HTML.
+  - Scroll and Tab are held only while covered, and `<main>` is inert. Links such as `/#work` are
+    placed again just before opening.
+  - Reduced motion: still clouds that fade.
+- **Known cost:** search-speed scores (LCP) can drop, because the content is seen later on purpose.
+- **Files:** `lib/arrival-script.ts`, `lib/arrival.ts`, `effects/Arrival.tsx`, `effects/WarmUp.tsx`,
+  `effects/CloudSliceTransition.tsx`, `effects/WorldCanvas.tsx`, `effects/WorldCanvasLazy.tsx`.

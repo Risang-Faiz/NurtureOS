@@ -53,7 +53,9 @@ src/
 
 ## Quality bar
 - 60fps on a mid-range laptop. Pause offscreen canvases. Lazy-load heavy scenes.
-- First paint never waits for WebGL: a CSS gradient sky shows first, WebGL fades in over it.
+- First paint never waits for JavaScript or WebGL: it is a wall of CSS clouds (`data-arriving`). The site
+  behind it opens once it is truly ready, after 1 s at the least and 5 s at the most (brief 10.19). If WebGL
+  is later than that, the CSS gradient sky shows and WebGL fades in over it.
 - `prefers-reduced-motion` → calm static version (no grass sim, no particles, instant transitions).
 - Desktop first; phones get lighter effects but must still feel good.
 - Readable contrast over the sky, visible keyboard focus, alt text on every image, SEO + OG image per page.

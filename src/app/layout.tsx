@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Instrument_Serif } from "next/font/google";
+import { ARRIVAL_SCRIPT } from "@/lib/arrival-script";
 import { SITE_NAME, siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -29,10 +30,18 @@ export const viewport: Viewport = {
   themeColor: "#3566d6",
 };
 
-/** Root: fonts + global CSS only. The hill world lives in (site)/layout.tsx; /admin has its own calm layout. */
+/**
+ * Root: fonts + global CSS, and the few inline lines that close the arrival
+ * clouds before the first paint (lib/arrival-script.ts). They put an attribute
+ * on <html> before React starts, hence suppressHydrationWarning.
+ * The hill world lives in (site)/layout.tsx; /admin has its own calm layout.
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: ARRIVAL_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

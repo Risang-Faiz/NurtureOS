@@ -3,11 +3,13 @@
  * Scribble — a hand-drawn mark (ref 14) that draws itself when it scrolls into
  * view. Each path gets pathLength=1, so a CSS transition from
  * stroke-dashoffset 1 → 0 "draws" it regardless of its real length.
- * Reduced motion: shown fully drawn.
+ * Reduced motion: shown fully drawn. On a first visit it waits for the arrival
+ * clouds to open.
  *
  * The built-in marks are placeholders until the owner draws real ones.
  */
 import { useEffect, useRef, useState } from "react";
+import { onArrival } from "@/lib/arrival";
 
 export const SCRIBBLES = {
   /** A loose arrow curling down. viewBox 0 0 80 120 */
@@ -50,8 +52,11 @@ export function Scribble({
       },
       { threshold: 0.4 },
     );
-    io.observe(el);
-    return () => io.disconnect();
+    const off = onArrival(() => io.observe(el));
+    return () => {
+      off();
+      io.disconnect();
+    };
   }, []);
 
   return (

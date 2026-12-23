@@ -188,25 +188,8 @@ body {
   }
 }
 
-/* Opening: "the sky opens" — a soft white veil lifts off the screen */
-.sky-veil {
-  animation: sky-veil 1.6s var(--ease-soft) forwards;
-}
-@keyframes sky-veil {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
 /* Coming back to the home page (route change): the opening already happened,
-   don't lift the veil or replay the greeting again. Set by CloudSliceTransition. */
-html[data-opened] .sky-veil {
-  display: none;
-}
+   don't replay the greeting again. Set by CloudSliceTransition. */
 html[data-opened] .rise-in {
   animation: none;
   opacity: 1;
@@ -229,6 +212,94 @@ html[data-opened] .rise-in {
 [data-cloud-strip] {
   /* Thin seam between slices, like the cut-up cloud photo in ref 2. */
   box-shadow: inset -1px 0 0 rgb(10 42 143 / 0.06);
+}
+
+/* ── Arrival: the same clouds cover the first load ──────────────
+   <html data-arriving> = wait / ready / open, set by the inline script
+   (src/lib/arrival-script.ts). Only transform and opacity move here, so it
+   stays smooth while the browser is busy loading the hill. */
+html[data-arriving="wait"] {
+  overflow: hidden;
+  background: #eef3fb;
+}
+html[data-arriving] .cloud-slice {
+  visibility: visible;
+  pointer-events: auto;
+  /* The time of day isn't known yet: keep one tint so it doesn't jump. */
+  --sky-mid: #8bb0ea;
+}
+html[data-arriving="open"] .cloud-slice {
+  pointer-events: none;
+}
+/* All strips show one picture, so moving every copy alike keeps it whole. */
+html[data-arriving] .cloud-slice-picture {
+  animation: cloud-breathe 9s ease-in-out infinite alternate;
+}
+@keyframes cloud-breathe {
+  from {
+    transform: scale(1.03) translateX(-0.8%);
+  }
+  to {
+    transform: scale(1.07) translateX(0.8%);
+  }
+}
+/* Same motion as CloudSliceTransition's open(): 0.95 s, power3.inOut, outer strips first. */
+html[data-arriving="open"] [data-cloud-strip] {
+  animation: cloud-part 0.95s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--edge) * 45ms) both;
+}
+@keyframes cloud-part {
+  to {
+    transform: translateY(var(--away));
+  }
+}
+
+.arrival-note,
+.arrival-status {
+  display: none;
+}
+html[data-arriving] .arrival-status {
+  display: block;
+}
+html[data-arriving] .arrival-note {
+  display: block;
+  position: absolute;
+  inset-inline: 1.5rem;
+  top: 50%;
+  translate: 0 -50%;
+  text-align: center;
+  color: var(--color-sky-900);
+  transition: opacity 0.26s ease;
+}
+html[data-arriving="ready"] .arrival-note,
+html[data-arriving="open"] .arrival-note {
+  opacity: 0;
+}
+.arrival-star {
+  opacity: 0.22;
+  transition:
+    opacity 0.5s var(--ease-soft),
+    transform 0.6s var(--ease-soft);
+}
+.arrival-star[data-star="lit"] {
+  color: var(--color-sun-600);
+  opacity: 1;
+  transform: scale(1.25);
+}
+.arrival-star[data-star="next"] {
+  opacity: 0.6;
+}
+.arrival-star:not([data-star="next"]) .sparkle {
+  animation: none;
+}
+
+/* Behind the clouds the hill is simply there; the fade is for when it comes later. */
+html:is([data-arriving="wait"], [data-arriving="ready"]) .world-fade {
+  transition: none;
+}
+
+/* Entrances wait for the clouds, so they aren't played where nobody sees them. */
+html:is([data-arriving="wait"], [data-arriving="ready"]) :is(.rise-in, .sunarc-draw) {
+  animation-play-state: paused;
 }
 
 /* Gentle bob for the scroll cue */
@@ -556,6 +627,18 @@ html[data-refract] .backstage .glass-bar {
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
+  }
+}
+
+/* Arrival with reduced motion: still clouds that simply fade. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-arriving] .cloud-slice .cloud-slice-picture,
+  html[data-arriving="open"] .cloud-slice [data-cloud-strip] {
+    animation: none !important;
+  }
+  html[data-arriving="open"] .cloud-slice {
+    opacity: 0;
+    transition: opacity 0.7s ease !important;
   }
 }
 

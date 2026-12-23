@@ -35,6 +35,7 @@
  * headers, or getImageData is blocked. The canvas has role="img" + alt text.
  */
 import { useEffect, useRef } from "react";
+import { onArrival } from "@/lib/arrival";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { chargeLevel, LiquidField } from "./liquid";
 
@@ -118,6 +119,7 @@ export function DitherPortrait({
     let cellPx = cell;
     let img: HTMLImageElement | null = null;
     let cancelled = false;
+    let offArrival = () => {};
     let reported = false;
     const report = () => {
       if (reported || cancelled) return;
@@ -378,7 +380,7 @@ export function DitherPortrait({
         draw(performance.now());
         report();
       }
-      io.observe(wrap);
+      offArrival = onArrival(() => io.observe(wrap)); // don't assemble behind the arrival clouds
       seen.observe(wrap);
       ro.observe(wrap);
     };
@@ -395,6 +397,7 @@ export function DitherPortrait({
 
     return () => {
       cancelled = true;
+      offArrival();
       cancelAnimationFrame(raf);
       io.disconnect();
       seen.disconnect();
