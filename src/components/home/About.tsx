@@ -18,6 +18,7 @@ import { DitherPortrait } from "@/effects/DitherPortrait";
 import { Sparkle } from "@/effects/Sparkle";
 import { HOME_CHAPTERS } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
+import { onArrival } from "@/lib/arrival";
 import { gsap } from "@/lib/motion/gsap";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { partOfDay, useLocalClock } from "@/lib/use-local-clock";
@@ -59,18 +60,25 @@ export function About({
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid || prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      gsap.from("[data-card]", {
-        y: 90,
-        opacity: 0,
-        duration: 1.2,
-        ease: "power3.out",
-        stagger: 0.09,
-        clearProps: "transform,opacity",
-        scrollTrigger: { trigger: grid, start: "top 80%", once: true },
-      });
-    }, grid);
-    return () => ctx.revert();
+    const ctx = gsap.context(() => {}, grid);
+    // Landing here directly (/#about): rise as the arrival clouds open, not behind them.
+    const off = onArrival(() =>
+      ctx.add(() => {
+        gsap.from("[data-card]", {
+          y: 90,
+          opacity: 0,
+          duration: 1.2,
+          ease: "power3.out",
+          stagger: 0.09,
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: grid, start: "top 80%", once: true },
+        });
+      }),
+    );
+    return () => {
+      off();
+      ctx.revert();
+    };
   }, []);
 
   return (

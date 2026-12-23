@@ -22,6 +22,7 @@ import { Sparkle } from "@/effects/Sparkle";
 import { grassPush } from "@/engine/grass-push";
 import { HOME_CHAPTERS } from "@/engine/schedule";
 import { SkySection } from "@/engine/SkySection";
+import { onArrival } from "@/lib/arrival";
 import { skipOptimizer } from "@/lib/images";
 import { gsap } from "@/lib/motion/gsap";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
@@ -128,19 +129,26 @@ export function Work({ projects }: { projects: WorkCard[] }) {
   useEffect(() => {
     const list = listRef.current;
     if (!list || prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>("[data-work-card]").forEach((card) => {
-        gsap.from(card, {
-          y: 110,
-          opacity: 0,
-          duration: 1.3,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: { trigger: card, start: "top 88%", once: true },
+    const ctx = gsap.context(() => {}, list);
+    // Landing here directly (/#work): rise as the arrival clouds open, not behind them.
+    const off = onArrival(() =>
+      ctx.add(() => {
+        gsap.utils.toArray<HTMLElement>("[data-work-card]").forEach((card) => {
+          gsap.from(card, {
+            y: 110,
+            opacity: 0,
+            duration: 1.3,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: { trigger: card, start: "top 88%", once: true },
+          });
         });
-      });
-    }, list);
-    return () => ctx.revert();
+      }),
+    );
+    return () => {
+      off();
+      ctx.revert();
+    };
   }, [projects]);
 
   return (
