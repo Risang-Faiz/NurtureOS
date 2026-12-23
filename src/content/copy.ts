@@ -13,6 +13,13 @@ export const copy = {
     /** Shown before the visitor's clock is known (server render). */
     fallback: "Hello",
   },
+  /** On the clouds while the site gets ready (first visit / refresh). */
+  arrival: {
+    waiting: "combing the grass, one sec…",
+    /** For screen readers. */
+    status: "Getting the hill ready",
+    ready: "The hill is ready",
+  },
   opening: {
     today: "Today",
     /** Pill in the top bar: "21.14 in Jakarta" */

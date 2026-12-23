@@ -23,8 +23,14 @@
  * - Reduced motion: plain navigation, no overlay.
  * - Modifier-clicks / new tabs are left to the browser (see TransitionLink).
  *
+ * The same wall of cloud also covers the very first load: while <html
+ * data-arriving> is set, CSS shows the strips and the note in Arrival.tsx, and
+ * CSS slides them away with the motion of open() below (--edge / --away), so
+ * the arrival stays smooth even while the browser is busy. The overlay comes
+ * before the page in the HTML, so the page never peeks through.
+ *
  * Also marks <html data-opened> after the first route change, so the home
- * page's opening veil doesn't replay when you come back to it.
+ * page's greeting doesn't replay when you come back to it.
  */
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -37,11 +43,13 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import { gsap, ScrollTrigger } from "@/lib/motion/gsap";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { useSmoothScroll } from "@/lib/motion/SmoothScroll";
+import { Arrival, ArrivalNote } from "./Arrival";
 import { Sparkle } from "./Sparkle";
 
 type TransitionApi = { go: (href: string, label?: string, flyFrom?: HTMLElement | null) => void };
@@ -54,6 +62,9 @@ export function usePageTransition() {
 
 const STRIPS = 8;
 const SAFETY_MS = 5000;
+
+/** Where a strip goes when the clouds part, in % of its height: up, down, up… */
+const away = (i: number) => (i % 2 ? 104 : -104);
 
 const markOpened = () => {
   document.documentElement.dataset.opened = "";
@@ -161,7 +172,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
     if (overlay) overlay.dataset.state = "leaving";
     land();
     gsap.to(strips(), {
-      yPercent: (i: number) => (i % 2 ? 104 : -104),
+      yPercent: away,
       duration: 0.95,
       ease: "power3.inOut",
       stagger: { each: 0.045, from: "edges" },
@@ -200,6 +211,7 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
         return;
       }
       if (pending.current) return; // already travelling
+      document.documentElement.removeAttribute("data-arriving"); // the strips are GSAP's from here on
 
       pending.current = { path: url.pathname, hash: url.hash };
       setLabel(name ?? "");
@@ -230,23 +242,26 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
 
   return (
     <TransitionContext.Provider value={api}>
-      {children}
-      <Suspense fallback={null}>
-        <RouteWatcher onChange={onRoute} />
-      </Suspense>
+      <Arrival />
       <div
         ref={overlayRef}
         aria-hidden
         className="cloud-slice group invisible pointer-events-none fixed inset-0 z-[70] flex overflow-hidden data-[state=busy]:pointer-events-auto data-[state=busy]:visible data-[state=leaving]:visible"
       >
         {Array.from({ length: STRIPS }, (_, i) => (
-          <div key={i} data-cloud-strip className="relative h-full flex-1 overflow-hidden">
+          <div
+            key={i}
+            data-cloud-strip
+            className="relative h-full flex-1 overflow-hidden"
+            style={{ "--away": `${away(i)}%`, "--edge": Math.min(i, STRIPS - 1 - i) } as CSSProperties}
+          >
             <div
               className="cloud-slice-picture absolute inset-y-0"
               style={{ width: `${STRIPS * 100}%`, left: `${-i * 100}%` }}
             />
           </div>
         ))}
+        <ArrivalNote />
         {label && (
           <p className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 group-data-[flight]:top-[86%] items-center justify-center gap-3 text-sky-900 opacity-0 transition-opacity duration-300 group-data-[state=busy]:opacity-100 group-data-[state=busy]:delay-500">
             <Sparkle size={14} className="text-sun-600" />
@@ -261,6 +276,10 @@ export function CloudSliceTransition({ children }: { children: ReactNode }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img ref={flyImgRef} alt="" className="h-full w-full object-cover" />
       </div>
+      {children}
+      <Suspense fallback={null}>
+        <RouteWatcher onChange={onRoute} />
+      </Suspense>
     </TransitionContext.Provider>
   );
 }

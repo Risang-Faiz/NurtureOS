@@ -1,7 +1,7 @@
 "use client";
 /**
  * 00 · Opening — we arrive high in the sky above a sea of clouds (ref 1).
- * The sky "opens" (a white veil lifts), the sun arc draws itself, and a
+ * Once the arrival clouds part (effects/Arrival), the sun arc draws itself and a
  * greeting uses the owner's real local time: "Good evening / from Jakarta",
  * set large.
  * The hill keeps its own clock on the arc (it always starts at morning).
@@ -28,9 +28,6 @@ export function Opening({ profile }: { profile: Pick<Profile, "name" | "location
       className="relative flex h-[100svh] flex-col px-6 py-6 text-[var(--on-sky)] md:px-12 md:py-8"
     >
       <SunArc todayLabel={copy.opening.today} />
-
-      {/* "The sky opens": a soft veil that lifts on first load. */}
-      <div aria-hidden className="sky-veil pointer-events-none fixed inset-0 z-50 bg-[#eef3fb]" />
 
       <header className="rise-in meta-label flex items-center justify-between" style={{ animationDelay: "0.9s" }}>
         <span>{profile.name}</span>
