@@ -611,3 +611,17 @@ html[data-placing-star] body * {
 @media (prefers-reduced-motion: reduce) {
   .sound-bars.is-on i { animation: none; height: 9px; }
 }
+
+/* ── Prototype: the sundial name, and pulling the sun ── */
+html[data-sundial] [data-name-title] {
+  opacity: 0;
+}
+html[data-sun-grab],
+html[data-sun-grab] body * {
+  cursor: grab;
+}
+html[data-sun-drag],
+html[data-sun-drag] body * {
+  cursor: grabbing;
+  user-select: none;
+}

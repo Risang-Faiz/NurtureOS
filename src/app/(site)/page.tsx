@@ -13,6 +13,8 @@ import { SayHi } from "@/components/home/SayHi";
 import { Work } from "@/components/home/Work";
 import { getFeaturedProjects, getProfile, getProjects, getSettings } from "@/content";
 import { SecretEgg } from "@/effects/SecretEgg";
+import { SunDrag } from "@/effects/SunDrag";
+import { experiments } from "@/lib/experiments";
 import { SITE_NAME, siteUrl } from "@/lib/site-url";
 import { clip, plain } from "@/lib/text";
 import type { Metadata } from "next";
@@ -66,6 +68,7 @@ export default async function Home() {
       />
       <SayHi />
       {settings.secretEnabled && <SecretEgg path={settings.secretPath} />}
+      {experiments.sunDrag && <SunDrag />}
       <Opening profile={profile} />
       <Hero profile={profile} />
       <Contents name={profile.name} years={years} projectCount={projects.length} text={settings.contents} />

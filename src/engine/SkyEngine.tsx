@@ -20,6 +20,7 @@ import { useEffect } from "react";
 import { gsap } from "@/lib/motion/gsap";
 import { linearToHex, sampleSky } from "./palette";
 import { sectionRegistry } from "./sections";
+import { timeScroll } from "./time-scroll";
 import { WORLD_CHANNELS, WORLD_DEFAULTS, worldStore, type WorldChannel, type WorldState } from "./world-store";
 
 type Point = { y: number; v: number };
@@ -81,6 +82,7 @@ export function SkyEngine() {
         }
       }
       for (const k of WORLD_CHANNELS) channels[k].sort((a, b) => a.y - b.y);
+      timeScroll.setPoints(still ? [] : channels.t);
     };
 
     const tick = () => {

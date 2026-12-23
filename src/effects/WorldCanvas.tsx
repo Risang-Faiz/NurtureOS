@@ -19,12 +19,14 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useState } from "react";
 import { worldStore } from "@/engine/world-store";
 import { FOV } from "@/engine/projection";
+import { experiments } from "@/lib/experiments";
 import { usePrefersReducedMotion } from "@/lib/motion/reduced-motion";
 import { AdaptiveQuality } from "./AdaptiveQuality";
 import { CameraRig } from "./CameraRig";
 import { Meadow } from "./Meadow";
 import { Motes } from "./Motes";
 import { SkyDome } from "./SkyDome";
+import { SundialName } from "./SundialName";
 
 function InvalidateOnWorld() {
   const invalidate = useThree((s) => s.invalidate);
@@ -70,6 +72,7 @@ export default function WorldCanvas({ lite = false }: { lite?: boolean }) {
         <CameraRig />
         <SkyDome reduced={reduced} />
         <Meadow reduced={reduced} lite={lite} />
+        {experiments.sundialName && !lite && <SundialName />}
         {!reduced && !lite && <Motes />}
       </Canvas>
     </div>

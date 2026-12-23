@@ -109,6 +109,16 @@ export function sampleSky(rawT: number): SkySample {
   };
 }
 
+/** The other way round: at what time `t` is the sun at screen x (0…1)? */
+export function timeForSunX(x: number): number {
+  const hour = SUNRISE + ((x - 0.12) / 0.76) * (SUNSET - SUNRISE);
+  let i = 0;
+  while (i < FRAMES.length - 2 && hour > FRAMES[i + 1].hour) i++;
+  const a = FRAMES[i];
+  const b = FRAMES[i + 1];
+  return Math.min(HOME_END_T, Math.max(0, lerp(a.t, b.t, (hour - a.hour) / (b.hour - a.hour))));
+}
+
 /** "06.30"-style clock for a time in hours. */
 export function formatClock(hours: number): string {
   const total = Math.round(hours * 60);

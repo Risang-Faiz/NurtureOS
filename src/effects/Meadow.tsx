@@ -34,6 +34,7 @@ import { sampleSky } from "@/engine/palette";
 import { grassPush } from "@/engine/grass-push";
 import { CAMERA_Z } from "@/engine/projection";
 import { quality } from "@/engine/quality";
+import { GLSL_NAME_SHADOW, sundialUniforms } from "@/engine/sundial";
 import { wind } from "@/engine/wind";
 import { worldStore } from "@/engine/world-store";
 import { GLSL_COMMON } from "./glsl/common";
@@ -51,13 +52,16 @@ function makeUniforms() {
     uPush: { value: new THREE.Vector3() },
     uPushSize: { value: new THREE.Vector2(0.3, 0.25) },
     uGust: { value: new THREE.Vector4(0, -2, 0, 0) },
+    uHaze: { value: 0.016 },
+    ...sundialUniforms,
   };
 }
 type Uniforms = ReturnType<typeof makeUniforms>;
 
 const FOG = /* glsl */ `
+  uniform float uHaze; // fog per metre
   vec3 applyFog(vec3 col, float dist, vec3 fogCol) {
-    float f = 1.0 - exp(-dist * 0.016);
+    float f = 1.0 - exp(-dist * uHaze);
     return mix(col, fogCol, clamp(f, 0.0, 1.0));
   }
 `;
@@ -84,6 +88,7 @@ const groundFragment = /* glsl */ `
   precision highp float;
   ${GLSL_COMMON}
   ${FOG}
+  ${GLSL_NAME_SHADOW}
   uniform vec3 uGrass;
   uniform vec3 uFog;
   uniform vec3 uSunDir;
@@ -94,7 +99,10 @@ const groundFragment = /* glsl */ `
     vec3 col = uGrass * (0.26 + 0.16 * n);
     float diff = 0.65 + 0.35 * max(dot(vNormal2, uSunDir), 0.0);
     col *= diff;
+    col *= mix(vec3(1.0), vec3(0.2, 0.3, 0.42), nameShadow(vWorld, uSunDir));
     float dist = length(vWorld - cameraPosition);
+    // From above we see past the last blades: let the far ground be as green as they are.
+    col *= 1.0 + 1.3 * smoothstep(18.0, 60.0, dist) * uNameRise;
     col = applyFog(col, dist, uFog);
     gl_FragColor = vec4(ditherOut(toSrgb(col), gl_FragCoord.xy), 1.0);
   }
@@ -104,6 +112,9 @@ const groundFragment = /* glsl */ `
 
 const grassVertex = /* glsl */ `
   ${GLSL_COMMON}
+  ${GLSL_NAME_SHADOW}
+  uniform vec3 uSunDir;
+  varying float vShadow;
   attribute vec2 aOffset;
   attribute float aAngle;
   attribute float aHeight;
@@ -154,6 +165,7 @@ const grassVertex = /* glsl */ `
     }
 
     vec3 world = root + p;
+    vShadow = nameShadow(root, uSunDir);
     vec4 mv = viewMatrix * vec4(world, 1.0);
     vT = t;
     vShade = aShade;
@@ -170,6 +182,7 @@ const grassFragment = /* glsl */ `
   uniform vec3 uSun;
   uniform vec3 uFog;
   uniform float uBacklight;
+  varying float vShadow;
   varying float vT;
   varying float vShade;
   varying float vDist;
@@ -178,6 +191,7 @@ const grassFragment = /* glsl */ `
     vec3 tip = uGrass * (0.95 + vShade * 0.35) + uSun * 0.05;
     vec3 col = mix(root, tip, smoothstep(0.0, 1.0, vT));
     col += uSun * pow(vT, 3.0) * uBacklight;     // sun shining through the tips
+    col *= mix(vec3(1.0), vec3(0.2, 0.3, 0.42), vShadow);
     col = applyFog(col, vDist, uFog);
     gl_FragColor = vec4(ditherOut(toSrgb(col), gl_FragCoord.xy), 1.0);
   }
@@ -273,6 +287,8 @@ export function Meadow({ reduced = false, lite = false }: { reduced?: boolean; l
     uniforms.uGrass.value.set(...s.grass);
     uniforms.uSun.value.set(...s.sun);
     uniforms.uFog.value.set(...s.horizon);
+    // Seen from above (the sundial) the air is clearer, so the shadow reads.
+    uniforms.uHaze.value = 0.016 - 0.0105 * w.name;
     // Sun in front of us (we look toward it), left/right from its screen x.
     uniforms.uSunDir.value.set((s.sunX - 0.5) * 2, Math.max(s.sunY, 0.05) * 1.4, -1).normalize();
     uniforms.uBacklight.value = 0.12 * (1 - Math.min(1, Math.max(0, s.sunY)));

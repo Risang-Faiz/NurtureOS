@@ -17,6 +17,8 @@ export const copy = {
     today: "Today",
     /** Pill in the top bar: "21.14 in Jakarta" */
     localTime: (time: string, place: string) => `${time} in ${place}`,
+    /** Next to the sun, for mouse users: it can be pulled along its arc. */
+    sunHint: "psst, pull me",
     scrollCue: "scroll to start the day :)",
     hillNote: "on this hill the day always starts in the morning",
   },

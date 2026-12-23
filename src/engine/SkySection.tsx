@@ -19,6 +19,13 @@ export function SkySection({ world, ...rest }: Props) {
   return <section ref={ref} {...rest} />;
 }
 
+/** One extra moment inside a section: the world shows `world` when this spot is mid-screen. */
+export function SkyPoint({ world, top }: { world: AnchorValues; top: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useRegisterSkyAnchor(ref, JSON.stringify(world));
+  return <div ref={ref} aria-hidden className="pointer-events-none absolute h-px w-px" style={{ top }} />;
+}
+
 export function SkyStill({ world }: { world: AnchorValues }) {
   const ref = useRef<HTMLSpanElement>(null);
   useRegisterSkyAnchor(ref, JSON.stringify(world), true);
